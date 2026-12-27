@@ -1048,7 +1048,7 @@ const talk = [
 
 <script>
   import { body, neck, passage, type Box } from "../scripts/liquid.ts";
-  import { relay } from "../scripts/relay.ts";
+  import { takeTurns } from "../scripts/turns.ts";
   import { MERJA, sky } from "../scripts/sky.ts";
 
   const bento = document.querySelector<HTMLElement>("[data-bento]");
@@ -1160,7 +1160,7 @@ const talk = [
       clock.textContent = `${Math.floor(seconds / 60)} min ${String(seconds % 60).padStart(2, "0")}`;
     };
 
-    const show = relay(bento, {
+    const show = takeTurns(bento, {
       question: () => lean(1 - leaning),
       modes: () => modes.forEach((mode) => (mode.checked = !mode.checked)),
       tick,

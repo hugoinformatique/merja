@@ -15,7 +15,7 @@ export function after<T>(order: readonly T[], seen: ReadonlySet<T>, current: T |
 
 type Actions = Record<string, () => void> & { tick: () => void };
 
-export function relay(stage: HTMLElement, actions: Actions) {
+export function takeTurns(stage: HTMLElement, actions: Actions) {
   const cells = [...stage.querySelectorAll<HTMLElement>("[data-play]")];
   // L'ordre de lecture à l'écran, pas celui du code.
   const order = () =>

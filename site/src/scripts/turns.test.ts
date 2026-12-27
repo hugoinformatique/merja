@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { after } from "./relay.ts";
+import { after } from "./turns.ts";
 
 const order = ["question", "limits", "agents", "keys"];
 
