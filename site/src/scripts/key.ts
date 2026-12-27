@@ -37,16 +37,10 @@ float line(vec2 p, vec2 a, vec2 b) {
   return length(q - d * clamp(dot(q, d) / dot(d, d), 0.0, 1.0));
 }
 
-// Le fil de Merja, frappé dans l'anneau comme la marque d'un serrurier.
+// Les deux gouttes de Merja, frappées dans l'anneau comme la marque d'un serrurier.
 float emblem(vec2 p) {
-  p /= 0.027;
-  vec2 q = p.x < 0.0 ? -p : p;
-  float thread = q.x > 6.0 && q.y > -7.0
-    ? abs(length(q - vec2(6.0, -7.0)) - 7.0)
-    : min(line(q, vec2(0.0), vec2(6.0, 0.0)), line(q, vec2(13.0, -7.0), vec2(13.0, -8.0)));
-  float full = length(p - vec2(-13.0, 13.0)) - 5.4;
-  float ring = abs(length(p - vec2(13.0, -13.0)) - 4.2) - 1.7;
-  return min(min(thread - 1.7, full), ring) * 0.027;
+  p /= 0.0066;
+  return smin(length(p - vec2(-19.6, 8.7)) - 45.9, length(p - vec2(34.2, -23.2)) - 31.4, 33.7) * 0.0066;
 }
 
 // L'anneau : entre le rond et le carré.
