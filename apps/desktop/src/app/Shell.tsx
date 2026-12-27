@@ -9,29 +9,42 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ConfigView } from "@/features/config/ConfigView";
 import { LibraryView } from "@/features/library/LibraryView";
+import { NewsDialog } from "@/features/news/NewsDialog";
+import { installed, type News } from "@/features/news/notes";
+import type { useNews } from "@/features/news/useNews";
 import { AddProject } from "@/features/projects/AddProject";
 import { useApps } from "@/features/ports/ports";
 import { GitPanel } from "@/features/projects/GitPanel";
 import { ProjectView } from "@/features/projects/ProjectView";
+import { IssueView } from "@/features/issues/IssueView";
+import { PullsView } from "@/features/pulls/PullsView";
+import { PullView } from "@/features/pulls/PullView";
+import { ReviewView } from "@/features/review/ReviewView";
+import { plan, type Preset } from "@/features/routines/plan";
+import { RoutinesView } from "@/features/routines/RoutinesView";
+import type { Found } from "@/features/search/search";
+import { ServicesView } from "@/features/services/ServicesView";
+import { TodayView } from "@/features/today/TodayView";
 import { SettingsView } from "@/features/settings/SettingsView";
 import { UsageView } from "@/features/usage/UsageView";
-import type { Server, Session } from "@/lib/api";
+import type { Project, Server, Session } from "@/lib/api";
 import { api, client, useAction, useLink } from "@/lib/server";
 import { useMedia } from "@/lib/media";
 import { isAppShortcut } from "@/lib/shortcuts";
 import { t } from "@/lib/text";
-import { call, transport } from "@/lib/transport";
+import { transport } from "@/lib/transport";
 import { Button, Empty, Ends, FailureNotice, IconButton } from "@/ui";
 import { Drop } from "@/ui/Water";
 import { Banner } from "./Banner";
-import { useProjects, useSessions } from "./data";
+import { useHealth, useProjects, useSessions } from "./data";
 import {
   chats,
   inChat,
+  inMode,
   isActive,
   closeTab,
+  homeOf,
   modeOf,
-  projectOf,
   setMode,
   show,
   stepTab,
@@ -42,6 +55,7 @@ import {
 import { NewSessionDialog, useLaunch } from "./NewSession";
 import { Palette } from "./Palette";
 import css from "./shell.module.css";
+import { Linked } from "./Servers";
 import { gather, SessionStage } from "./SessionStage";
 import { Sidebar } from "./Sidebar";
 import { SwitchAccount } from "./SwitchAccount";
@@ -54,7 +68,21 @@ const NO_SESSION: Session[] = [];
 
 type Overlay = "palette" | "session" | "project";
 
-export function Shell({ server }: { server: Server }) {
+export function Shell({
+  server,
+  servers,
+  news,
+  onServer,
+  onAddServer,
+}: {
+  server: Server;
+  /** Tous ceux que ce Mac connaît, configurés ou non. */
+  servers: Server[];
+  /** Nouveautés à annoncer après une mise à jour. */
+  news: ReturnType<typeof useNews>;
+  onServer: (id: string) => void;
+  onAddServer: () => void;
+}) {
   const [layout, change] = useLayout(server.id);
   const [overlay, setOverlay] = useState<Overlay>();
   const appUpdate = useAppUpdate();
@@ -65,13 +93,13 @@ export function Shell({ server }: { server: Server }) {
   const projects = useProjects(server.id).data ?? [];
   const sessions = list.data ?? NO_SESSION;
 
-  useEffect(() => {
-    // Un échec arrive aussi par l'état de la liaison, que le bandeau affiche.
-    void call("connect", { server: server.id }).catch(() => undefined);
-  }, [server.id]);
-
   const { view } = layout;
   const go = useCallback((next: View) => change((now) => show(now, next)), [change]);
+  // Depuis une demande enregistrée ou un projet : le réglage d'une tâche s'ouvre prérempli.
+  const program = (preset: Preset) => {
+    plan(preset);
+    go({ kind: "routines" });
+  };
   // Une session vient d'être créée : la liste ne la connaît pas encore.
   const opened = useCallback(
     (session: Session) => {
@@ -105,8 +133,25 @@ export function Shell({ server }: { server: Server }) {
   const reopen = useAction((session: Session) =>
     api<Session>(server.id, "POST", `/v1/sessions/${session.id}/reopen`).then(restarted),
   );
+  // Projet dont une copie est demandée depuis un menu.
+  const [apart, setApart] = useState<Project>();
+  const openApart = (project: Project) => {
+    setApart(project);
+    setOverlay("session");
+  };
   const [switching, setSwitching] = useState<{ id: string; account?: string }>();
   const moving = sessions.find((item) => item.id === switching?.id);
+  // Une conversation passée reprend dans son dossier et avec son compte, choisis par l'agent.
+  const resume = useAction(({ kind, conversation_id, account_id }: Found) =>
+    api<Session>(server.id, "POST", "/v1/conversations/open", {
+      kind,
+      conversation_id,
+      account_id,
+    }).then((session) => {
+      if (chats(session.kind)) change((now) => setMode(now, session.id, "chat"));
+      opened(session);
+    }),
+  );
 
   // Les onglets d'une session terminée, ici ou depuis un autre appareil, disparaissent.
   const tabs = layout.tabs.flatMap((id) => sessions.find((session) => session.id === id) ?? []);
@@ -123,7 +168,15 @@ export function Shell({ server }: { server: Server }) {
   const project =
     view.kind === "project"
       ? projects.find((item) => item.id === view.id)
-      : session && projectOf(session.cwd, projects);
+      : session && homeOf(session, projects);
+  const reviewed =
+    view.kind === "review" ? projects.find((item) => item.id === view.project) : undefined;
+  const canCommit = useHealth(server.id).data?.capabilities.includes("projects.commit");
+  const pullProject =
+    view.kind === "pull" ? projects.find((item) => item.id === view.project) : undefined;
+  const openPull = (project: string, number: number) => go({ kind: "pull", project, number });
+  const issueProject =
+    view.kind === "issue" ? projects.find((item) => item.id === view.project) : undefined;
   const [peeking, setPeeking] = useState(false);
   const inspecting = narrow ? peeking : layout.inspector;
   const inspected = Boolean(session && project?.git && inspecting);
@@ -137,6 +190,7 @@ export function Shell({ server }: { server: Server }) {
       return;
     }
     if (id === "palette") setOverlay((open) => (open === "palette" ? undefined : "palette"));
+    else if (id === "search") setOverlay("palette");
     else if (id === "session") setOverlay("session");
     else if (id === "terminal") launch.mutate({ kind: "shell", cwd: project?.path });
     else if (id === "close" && session) change((now) => closeTab(now, session.id));
@@ -155,7 +209,9 @@ export function Shell({ server }: { server: Server }) {
       go({ kind: "settings" });
       void appUpdate.check.refetch();
     } else if (id === "find") {
-      window.dispatchEvent(new Event("relay:find"));
+      window.dispatchEvent(new Event("merja:find"));
+    } else if (id === "dictate") {
+      window.dispatchEvent(new Event("merja:dictate"));
     }
   };
   // Un raccourci peut arriver deux fois : par la page et par le menu du Mac.
@@ -167,9 +223,12 @@ export function Shell({ server }: { server: Server }) {
     act(id);
   };
   const run = useRef(once);
-  // Choisie dans la barre de menus, qui montre tous les serveurs.
-  const choose = (chosen: { server: string; session: string }) => {
-    if (chosen.server === server.id) go({ kind: "session", id: chosen.session });
+  // Choisie dans la barre de menus. Celle d'un autre serveur arrive par `App`, qui en change.
+  const choose = (chosen: { server: string; session: string; mode?: Mode | null }) => {
+    if (chosen.server !== server.id) return;
+    const { session: id, mode } = chosen;
+    if (mode) change((now) => inMode(now, id, mode));
+    go({ kind: "session", id });
   };
   const open = useRef(choose);
   useEffect(() => {
@@ -208,20 +267,33 @@ export function Shell({ server }: { server: Server }) {
     previous.current = shown;
   }, [shown]);
 
+  // D'elles-mêmes, les nouveautés ne passent jamais par-dessus une autre fenêtre.
+  const [reread, setReread] = useState<{ news: News; installed: boolean }>();
+  const announced = !reread && !overlay && !moving ? news.pending : undefined;
+  const { seen } = news;
+  useEffect(() => {
+    if (announced) seen();
+  }, [announced, seen]);
+  const whatsNew = announced ?? reread?.news;
+
   const mode = session && modeOf(layout, session);
   const awake = useCallback(() => undefined, []);
   const install = () => go({ kind: "settings" });
   const apps = useApps(server.id);
-  const unseen = launch.error ?? reopen.error ?? apps.error;
+  const unseen = launch.error ?? reopen.error ?? resume.error ?? apps.error;
   return (
     <div
       className={css.window}
       data-wide={!layout.sidebar || undefined}
       data-solid={session ? true : undefined}
     >
+      {servers.map(({ id, step }) => step === "done" && <Linked key={id} server={id} />)}
       {layout.sidebar && (
         <Sidebar
           server={server}
+          servers={servers}
+          onServer={onServer}
+          onAddServer={onAddServer}
           sessions={sessions}
           projects={projects}
           apps={apps}
@@ -233,6 +305,7 @@ export function Shell({ server }: { server: Server }) {
             change((now) => inChat(show(now, { kind: "session", id }), id));
           }}
           onLaunch={launch.mutate}
+          onApart={openApart}
           onInstall={install}
           onReopen={reopen.mutate}
           onSwitch={({ id }) => setSwitching({ id })}
@@ -240,7 +313,7 @@ export function Shell({ server }: { server: Server }) {
           onHide={() => act("sidebar")}
         />
       )}
-      <div className={css.main}>
+      <div className={css.main} data-shore-sheet>
         <div className={css.strip} data-tauri-drag-region>
           {!layout.sidebar && (
             <div className={`glass ${css.tools}`}>
@@ -307,9 +380,15 @@ export function Shell({ server }: { server: Server }) {
           agent={agentUpdate}
           session={session}
           onSwitch={({ id }, account) => setSwitching({ id, account })}
+          onServices={() => go({ kind: "services" })}
         />
         {/* Les réglages disent déjà la même chose. */}
-        {layout.view.kind !== "settings" && <UpdateCard app={appUpdate} />}
+        {layout.view.kind !== "settings" && (
+          <UpdateCard
+            app={appUpdate}
+            onNotes={(latest) => setReread({ news: { latest, skipped: [] }, installed: false })}
+          />
+        )}
         <main className={css.panel} data-inspected={(inspected && !narrow) || undefined}>
           <div className={css.stack}>
             {tabs.map((tab) => (
@@ -321,7 +400,7 @@ export function Shell({ server }: { server: Server }) {
                 <SessionStage
                   server={server.id}
                   session={tab}
-                  project={projectOf(tab.cwd, projects)?.name}
+                  project={homeOf(tab, projects)?.name}
                   active={tab === session}
                   mode={modeOf(layout, tab)}
                   waking={tab.id === waking}
@@ -342,14 +421,64 @@ export function Shell({ server }: { server: Server }) {
                     key={project.id}
                     server={server.id}
                     project={project}
-                    sessions={sessions.filter(
-                      (item) => projectOf(item.cwd, projects)?.id === project.id,
-                    )}
+                    sessions={sessions.filter((item) => homeOf(item, projects)?.id === project.id)}
                     apps={apps}
                     onShow={go}
                     onLaunch={launch.mutate}
+                    onApart={openApart}
                     onInstall={install}
+                    onPull={openPull}
+                    onPlan={program}
                   />
+                ) : view.kind === "review" && reviewed ? (
+                  <ReviewView
+                    key={`${reviewed.id} ${view.folder}`}
+                    server={server.id}
+                    project={reviewed}
+                    folder={view.folder}
+                    session={tabs.find((tab) => tab.id === view.session)}
+                    onBack={() =>
+                      go(
+                        tabs.some((tab) => tab.id === view.session)
+                          ? { kind: "session", id: view.session ?? "" }
+                          : { kind: "project", id: reviewed.id },
+                      )
+                    }
+                    onAsk={(id) => change((now) => inChat(show(now, { kind: "session", id }), id))}
+                  />
+                ) : view.kind === "pull" && pullProject ? (
+                  <PullView
+                    key={`${pullProject.id} ${view.number}`}
+                    server={server.id}
+                    project={pullProject}
+                    number={view.number}
+                    onBack={() => go({ kind: "pulls" })}
+                    onLaunch={launch.mutate}
+                  />
+                ) : view.kind === "issue" && issueProject ? (
+                  <IssueView
+                    key={`${issueProject.id} ${view.number}`}
+                    server={server.id}
+                    project={issueProject}
+                    number={view.number}
+                    onBack={() => go({ kind: "pulls", tab: "issues" })}
+                    onPull={(number) => openPull(issueProject.id, number)}
+                    onSession={(id) => go({ kind: "session", id })}
+                    onStarted={opened}
+                  />
+                ) : view.kind === "pulls" || view.kind === "pull" || view.kind === "issue" ? (
+                  <PullsView
+                    server={server.id}
+                    projects={projects}
+                    tab={view.kind === "issue" ? "issues" : "tab" in view ? view.tab : undefined}
+                    onTab={(tab) => go({ kind: "pulls", tab })}
+                    onOpen={openPull}
+                    onIssue={(project, number) => go({ kind: "issue", project, number })}
+                  />
+                ) : view.kind === "today" ? (
+                  <TodayView server={server.id} sessions={sessions} onShow={go} onOpened={opened} />
+                ) : view.kind === "routines" ? (
+                  <RoutinesView server={server.id} onShow={go} />
                 ) : view.kind === "usage" ? (
                   <UsageView
                     server={server.id}
@@ -361,8 +490,16 @@ export function Shell({ server }: { server: Server }) {
                   <LibraryView server={server.id} />
                 ) : view.kind === "config" ? (
                   <ConfigView server={server.id} />
+                ) : view.kind === "services" ? (
+                  <ServicesView server={server.id} />
                 ) : view.kind === "settings" ? (
-                  <SettingsView server={server} app={appUpdate} agent={agentUpdate} />
+                  <SettingsView
+                    server={server}
+                    app={appUpdate}
+                    agent={agentUpdate}
+                    onNews={(version) => setReread({ news: installed(version), installed: true })}
+                    onPlan={program}
+                  />
                 ) : (
                   <div ref={home} className={css.home}>
                     <div>
@@ -399,7 +536,12 @@ export function Shell({ server }: { server: Server }) {
                 )}
               </div>
             )}
-            {unseen && !overlay && (
+            {resume.isPending && (
+              <div className={`glass ${css.alert}`} role="status">
+                {t.search.opening}
+              </div>
+            )}
+            {unseen && !overlay && !resume.isPending && (
               <div className={`glass ${css.alert}`}>
                 <FailureNotice
                   failure={unseen}
@@ -409,6 +551,7 @@ export function Shell({ server }: { server: Server }) {
                       onClick={() => {
                         launch.reset();
                         reopen.reset();
+                        resume.reset();
                         apps.reset();
                       }}
                     >
@@ -428,17 +571,46 @@ export function Shell({ server }: { server: Server }) {
                 <GitPanel
                   server={server.id}
                   project={project}
+                  folder={session?.project_path ? session.cwd : undefined}
                   apps={apps}
                   working={session !== undefined && isActive(session)}
+                  onReview={
+                    canCommit && session
+                      ? () =>
+                          go({
+                            kind: "review",
+                            project: project.id,
+                            session: session.id,
+                            ...(session.project_path && { folder: session.cwd }),
+                          })
+                      : undefined
+                  }
                 />
               </div>
             </aside>
           )}
         </main>
       </div>
+      {whatsNew && (
+        <NewsDialog
+          news={whatsNew}
+          places={
+            reread?.installed === false
+              ? undefined
+              : { show: go, newSession: () => setOverlay("session") }
+          }
+          onClose={() => {
+            setReread(undefined);
+            news.close();
+          }}
+        />
+      )}
       {overlay === "palette" && (
         <Palette
           server={server.id}
+          others={servers.filter(({ id }) => id !== server.id)}
+          onServer={onServer}
+          onAddServer={onAddServer}
           sessions={sessions}
           projects={projects}
           apps={apps}
@@ -446,6 +618,11 @@ export function Shell({ server }: { server: Server }) {
           onLaunch={launch.mutate}
           onNewSession={() => setOverlay("session")}
           onAddProject={() => setOverlay("project")}
+          onConversation={(found) => {
+            if (sessions.some(({ id }) => id === found.session_id)) {
+              go({ kind: "session", id: found.session_id ?? "" });
+            } else resume.mutate(found);
+          }}
           onClose={() => setOverlay(undefined)}
         />
       )}
@@ -453,7 +630,8 @@ export function Shell({ server }: { server: Server }) {
         <NewSessionDialog
           server={server.id}
           projects={projects}
-          project={project}
+          project={apart ?? project}
+          apart={apart !== undefined}
           mode={layout.mode}
           launch={launch}
           onInstall={() => {
@@ -462,6 +640,7 @@ export function Shell({ server }: { server: Server }) {
           }}
           onClose={() => {
             setOverlay(undefined);
+            setApart(undefined);
             launch.reset();
           }}
         />

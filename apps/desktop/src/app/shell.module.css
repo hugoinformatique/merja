@@ -41,7 +41,7 @@
 
 .server {
   display: grid;
-  grid-template-columns: 38px minmax(0, 1fr);
+  grid-template-columns: 38px minmax(0, 1fr) auto;
   align-items: center;
   gap: 11px;
   width: calc(100% - var(--inset));
@@ -68,6 +68,27 @@
 .server small {
   font-size: var(--text-s);
   color: var(--ink-2);
+}
+
+.server > svg:last-child {
+  color: var(--ink-2);
+}
+
+.server[data-popup-open] {
+  background: var(--active);
+}
+
+/* Demandes en attente sur un autre serveur. */
+.elsewhere {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: var(--pill);
+  background: var(--accent-soft);
+  font-size: var(--text-s);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--accent);
 }
 
 .scroll {
@@ -123,6 +144,24 @@
 .link svg {
   flex: none;
   color: var(--ink-2);
+}
+
+.link:has(> .meta[data-tone="waiting"]) svg {
+  color: var(--accent);
+}
+
+.link:has(> .meta[data-tone="warn"]) svg {
+  color: var(--warn);
+}
+
+/* Barre étroite : le nom reste entier, l'icône suffit à signaler. */
+@media (max-width: 960px) {
+  .link > .meta {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
 }
 
 .name {
@@ -203,6 +242,11 @@
 /* Les sessions d'un projet se tiennent en retrait, sous lui. */
 .sessions {
   margin: 0 0 6px 20px;
+}
+
+/* L'équipe d'une session, en retrait sous elle comme les sessions sous leur projet. */
+.team {
+  margin-left: 16px;
 }
 
 /* Une app en développement, sous son projet comme les sessions. */
@@ -712,6 +756,17 @@
 .form {
   display: grid;
   gap: 16px;
+}
+
+.place {
+  display: grid;
+  gap: 8px;
+}
+
+.place > p {
+  margin: 0;
+  font-size: var(--text-s);
+  color: var(--ink-2);
 }
 
 .choices {

@@ -395,6 +395,13 @@ export const pourInto = (goal: typeof bound) => {
   bound = goal;
 };
 
+/** La fenêtre suivante remplace celle-ci sur place : rien ne se referme ni ne se rouvre. */
+let swapped = false;
+let origin: ReturnType<typeof lastPress>;
+export const swapDialog = () => {
+  swapped = true;
+};
+
 const CORNER = 30;
 
 /** La fenêtre sort du bouton touché, et y retourne quand elle se ferme. */
@@ -402,10 +409,13 @@ function usePour() {
   const popup = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const element = popup.current;
-    const press = lastPress();
+    const follows = swapped;
+    const press = follows ? origin : lastPress();
+    swapped = false;
     bound = undefined;
     let stop: (() => void) | undefined;
-    if (element && press) {
+    if (element && follows) element.dataset.swapped = "";
+    else if (element && press) {
       element.dataset.poured = "coming";
       stop = pour({
         from: press.box,
@@ -416,6 +426,10 @@ function usePour() {
     }
     return () => {
       stop?.();
+      if (swapped) {
+        origin = press;
+        return;
+      }
       const from = boxOfElement(element);
       const goal = bound ?? (press && { to: () => boxOfElement(press.element) });
       bound = undefined;
@@ -431,18 +445,25 @@ export function Dialog({
   title,
   children,
   footer,
+  wide = false,
+  ...popup
 }: {
   open: boolean;
   onClose: () => void;
-  title: string;
+  title: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
+  className?: string | undefined;
+  initialFocus?: ComponentProps<typeof Base.Popup>["initialFocus"];
+  onKeyDown?: (event: KeyboardEvent) => void;
+  /** Pour ce qui se lit en colonnes larges : des différences, un extrait. */
+  wide?: boolean;
 }) {
   return (
     <Base.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <Base.Portal>
         <Base.Backdrop className={css.backdrop} />
-        <Popup className={names("glass", css.dialog)}>
+        <Popup {...popup} className={names("glass", css.dialog, wide && css.wide, popup.className)}>
           <Base.Title>{title}</Base.Title>
           <div className={css.content}>{children}</div>
           {footer && <footer>{footer}</footer>}
@@ -504,6 +525,8 @@ export function MenuItem({
   icon,
   children,
   combo,
+  note,
+  current,
   tone,
   disabled,
   onSelect,
@@ -511,14 +534,25 @@ export function MenuItem({
   icon?: ReactNode;
   children: ReactNode;
   combo?: string;
+  /** Précision courte, au bout de la ligne. */
+  note?: string | undefined;
+  /** Déjà choisi. */
+  current?: boolean;
   tone?: "danger";
   disabled?: boolean;
   onSelect: () => void;
 }) {
   return (
-    <BaseMenu.Item className={css.item} data-tone={tone} disabled={disabled} onClick={onSelect}>
+    <BaseMenu.Item
+      className={css.item}
+      data-tone={tone}
+      aria-current={current ?? undefined}
+      disabled={disabled}
+      onClick={onSelect}
+    >
       {icon}
       <span>{children}</span>
+      {note && <small>{note}</small>}
       {combo && <Kbd combo={combo} />}
     </BaseMenu.Item>
   );

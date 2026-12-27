@@ -35,7 +35,7 @@ test.describe("nouvelle version de l'app", () => {
   }) => {
     await setup(page, stage, "done");
     const card = page.getByRole("status", { name: "Nouvelle mise à jour disponible" });
-    await expect(card).toContainText("Relay 0.2.0 s’installe puis se relance");
+    await expect(card).toContainText("Merja 0.2.0 s’installe puis se relance");
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/maj-1.png` });
     await card.getByRole("button", { name: "Plus tard" }).click();
     await expect(card).toBeHidden();
@@ -46,7 +46,7 @@ test.describe("nouvelle version de l'app", () => {
     const auto = page.getByRole("checkbox", { name: "Installer les mises à jour automatiquement" });
     await auto.click();
     await expect(auto).toBeChecked();
-    await expect(page.getByText("Relay 0.2.0 s’ouvrira au prochain lancement")).toBeVisible();
+    await expect(page.getByText("Merja 0.2.0 s’ouvrira au prochain lancement")).toBeVisible();
     await auto.scrollIntoViewIfNeeded();
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/maj-2.png` });
     // Les réglages le disent déjà : la petite fenêtre attend qu'on en sorte.
@@ -56,6 +56,6 @@ test.describe("nouvelle version de l'app", () => {
 
     // Au lancement suivant, plus aucune question avant que tout soit prêt.
     await page.reload();
-    await expect(card).toContainText("Relay 0.2.0 s’ouvrira au prochain lancement");
+    await expect(card).toContainText("Merja 0.2.0 s’ouvrira au prochain lancement");
   });
 });

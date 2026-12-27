@@ -265,6 +265,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/conversations/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rouvre une conversation passée. Rend la session déjà ouverte sur elle, s'il y en a une. */
+        post: operations["post_conversations_open"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/devices": {
         parameters: {
             query?: never;
@@ -294,6 +311,23 @@ export interface paths {
         post?: never;
         /** Retire un appareil. Ses connexions ouvertes sont coupées. */
         delete: operations["delete_devices_id"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/digest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ce que les agents ont fait dans la journée. */
+        get: operations["get_digest"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -334,6 +368,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/github/install": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Installe `gh`, l'outil officiel de GitHub, dans le home. */
+        post: operations["post_github_install"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/github/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ouvre un terminal sur la connexion à GitHub. */
+        post: operations["post_github_login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/health": {
         parameters: {
             query?: never;
@@ -343,6 +411,23 @@ export interface paths {
         };
         /** État de l'agent et de la machine. */
         get: operations["get_health"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tickets ouverts des projets hébergés sur GitHub. */
+        get: operations["get_issues"];
         put?: never;
         post?: never;
         delete?: never;
@@ -429,7 +514,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Retire une skill installée par Relay. */
+        /** Retire une skill installée par Merja. */
         delete: operations["delete_library_installed_id"];
         options?: never;
         head?: never;
@@ -445,6 +530,23 @@ export interface paths {
         };
         /** Tout ce qu'installerait une skill. */
         get: operations["get_library_skill"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ce que font les agents, en bref */
+        get: operations["get_live"];
         put?: never;
         post?: never;
         delete?: never;
@@ -521,6 +623,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/pairing/phones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** iPhone à qui proposer ce serveur. L'app Mac leur remet le lien quand l'agent ne peut pas les joindre. */
+        get: operations["get_pairing_phones"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/ports": {
         parameters: {
             query?: never;
@@ -530,6 +649,26 @@ export interface paths {
         };
         /** Apps en développement ouvertes par l'utilisateur depuis un projet ou un de ses worktrees. */
         get: operations["get_ports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ports/{port}/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Une connexion vers une app en développement, sur WebSocket. Seuls les ports rendus par `/v1/ports`
+         *     sont joignables.
+         */
+        get: operations["get_ports_port_stream"];
         put?: never;
         post?: never;
         delete?: never;
@@ -589,6 +728,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/projects/{id}/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fichiers pas encore enregistrés et leur contenu, pour les relire. */
+        get: operations["get_projects_id_changes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{id}/commit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Enregistre dans un commit les fichiers relus. Refusé si l'un d'eux a changé depuis. Les hooks du
+         *     dépôt s'appliquent : la réponse peut prendre plusieurs minutes.
+         */
+        post: operations["post_projects_id_commit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/projects/{id}/commits": {
         parameters: {
             query?: never;
@@ -600,6 +776,26 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{id}/copies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Retire une copie de travail. Refusé si une session y est ouverte ou si elle contient du travail
+         *     non enregistré.
+         */
+        delete: operations["delete_projects_id_copies"];
         options?: never;
         head?: never;
         patch?: never;
@@ -622,6 +818,231 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/projects/{id}/issues/{number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Un ticket et sa discussion. */
+        get: operations["get_projects_id_issues_number"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{id}/issues/{number}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confie un ticket à un agent, dans une copie du projet. */
+        post: operations["post_projects_id_issues_number_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{id}/pulls/{number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Une pull request, avec ses fichiers, ses vérifications et sa discussion. */
+        get: operations["get_projects_id_pulls_number"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{id}/pulls/{number}/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Fusionne une pull request, selon les règles du dépôt. */
+        post: operations["post_projects_id_pulls_number_merge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{id}/pulls/{number}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publie un avis sur GitHub, au nom du compte connecté. */
+        post: operations["post_projects_id_pulls_number_reviews"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/prompts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Demandes enregistrées, par nom. */
+        get: operations["get_prompts"];
+        put?: never;
+        /** Enregistre une demande. */
+        post: operations["post_prompts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/prompts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change une demande enregistrée. */
+        put: operations["put_prompts_id"];
+        post?: never;
+        /** Retire une demande enregistrée. */
+        delete: operations["delete_prompts_id"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/pulls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pull requests ouvertes des projets hébergés sur GitHub. */
+        get: operations["get_pulls"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/push": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** État des notifications de cet appareil */
+        get: operations["get_push"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/push/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Annoncer l'activité en direct affichée par cet appareil */
+        put: operations["put_push_activity"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/push/device": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Inscrire cet appareil */
+        put: operations["put_push_device"];
+        post?: never;
+        /** Ne plus rien envoyer à cet appareil */
+        delete: operations["delete_push_device"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/push/key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Enregistrer la clé APNs du compte développeur */
+        put: operations["put_push_key"];
+        post?: never;
+        /** Oublier la clé APNs */
+        delete: operations["delete_push_key"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/push/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Envoyer une notification d'essai à cet appareil */
+        post: operations["post_push_test"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/roots": {
         parameters: {
             query?: never;
@@ -633,6 +1054,76 @@ export interface paths {
         get: operations["get_roots"];
         /** Remplace les dossiers de projets. Ils restent dans le home et sont créés au besoin. */
         put: operations["put_roots"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/routines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tâches programmées, la prochaine d'abord. */
+        get: operations["get_routines"];
+        put?: never;
+        /** Programme une tâche. */
+        post: operations["post_routines"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/routines/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change une tâche, l'arrête ou la relance. */
+        put: operations["put_routines_id"];
+        post?: never;
+        /** Retire une tâche. Les sessions qu'elle a ouvertes restent. */
+        delete: operations["delete_routines_id"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/routines/{id}/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lance une tâche tout de suite, sans changer son prochain passage. */
+        post: operations["post_routines_id_run"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cherche dans toutes les conversations du serveur. */
+        get: operations["get_search"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -671,7 +1162,7 @@ export interface paths {
         /** Terminaux connus, y compris ceux que le redémarrage du VPS a interrompus. */
         get: operations["get_sessions"];
         put?: never;
-        /** Ouvre un terminal. */
+        /** Ouvre un terminal, dans une copie du projet si la demande en contient une. */
         post: operations["post_sessions"];
         delete?: never;
         options?: never;
@@ -819,6 +1310,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/sessions/{id}/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dépose une image (PNG, JPEG, GIF ou WebP, 5 Mo au plus) pour un prochain message de la session. */
+        post: operations["post_sessions_id_images"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sessions/{id}/points": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** États des fichiers gardés avant chaque demande d'une session. */
+        get: operations["get_sessions_id_points"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sessions/{id}/points/{point}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ce que changerait un retour à cet état. */
+        get: operations["get_sessions_id_points_point"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sessions/{id}/points/{point}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Remet les fichiers dans cet état. Refusé tant qu'un outil travaille dans le dossier. */
+        post: operations["post_sessions_id_points_point_restore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sessions/{id}/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Demandes à la suite d'une session. */
+        get: operations["get_sessions_id_queue"];
+        /** Met la suite en pause, ou la reprend. */
+        put: operations["put_sessions_id_queue"];
+        /** Met une demande à la suite. Elle part quand l'outil a fini les précédentes, app fermée ou non. */
+        post: operations["post_sessions_id_queue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sessions/{id}/queue/{item}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Retire une demande qui n'est pas encore partie. */
+        delete: operations["delete_sessions_id_queue_item"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/sessions/{id}/reopen": {
         parameters: {
             query?: never;
@@ -939,6 +1534,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/voice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Service de transcription choisi pour la dictée */
+        get: operations["get_voice"];
+        /** Choisir le service. Il est essayé avant d'être enregistré. */
+        put: operations["put_voice"];
+        post?: never;
+        /** Oublier le service et sa clé */
+        delete: operations["delete_voice"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/voice/transcript": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Transcrire un enregistrement : WAV mono, 16 bits, 16 kHz, six minutes au plus. Il n'est pas gardé. */
+        post: operations["post_voice_transcript"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -986,6 +1617,13 @@ export interface components {
             label: string;
             tool: components["schemas"]["ToolId"];
         };
+        AddToQueue: {
+            images?: string[];
+            /** @description Voir `QueuedMessage::resume`. */
+            resume?: boolean;
+            /** @description Peut être vide si une image est jointe. */
+            text: string;
+        };
         Advice: {
             findings: components["schemas"]["Finding"][];
         };
@@ -1009,7 +1647,7 @@ export interface components {
             /** @description Fait pour les modèles de plusieurs éditeurs, pas seulement du sien. */
             open: boolean;
             path?: string | null;
-            /** @description `null` si Relay ne sait pas mettre à jour la copie trouvée. */
+            /** @description `null` si Merja ne sait pas mettre à jour la copie trouvée. */
             update_command?: string | null;
             vendor: string;
             version?: string | null;
@@ -1065,6 +1703,18 @@ export interface components {
             change: components["schemas"]["ChangeKind"];
             path: string;
             staged: boolean;
+        };
+        /** @description Travail pas encore enregistré, tel qu'il le serait : `GET /v1/projects/{id}/changes`. */
+        Changes: {
+            /** @description `null` si HEAD est détaché. */
+            branch?: string | null;
+            files: components["schemas"]["UnsavedFile"][];
+            /** @description Commit d'où partent ces modifications. `null` dans un dépôt sans commit. */
+            head?: string | null;
+            /** @description Vrai si la liste des fichiers a été raccourcie. */
+            truncated: boolean;
+            /** @description Une fusion ou un déplacement de commits est à finir d'abord, dans le terminal. */
+            unfinished: boolean;
         };
         Chat: {
             /** @description Sous-agents de la conversation. Toujours complet. */
@@ -1211,6 +1861,8 @@ export interface components {
             title?: string | null;
         };
         /** @enum {string} */
+        CheckState: "passed" | "failed" | "running" | "skipped";
+        /** @enum {string} */
         ChoiceEffect: "allow_once" | "allow_session" | "allow_always" | "accept_edits" | "deny";
         ClaimPairing: {
             code: string;
@@ -1237,6 +1889,14 @@ export interface components {
             short_hash: string;
             subject: string;
         };
+        /** @description `POST /v1/projects/{id}/commit`. */
+        CommitChanges: {
+            /** @description Fichiers à enregistrer, en entier. Les autres restent comme ils sont. */
+            files: components["schemas"]["ReadFile"][];
+            /** @description `head` de la relecture. */
+            head?: string | null;
+            message: string;
+        };
         /** @description Fichier de configuration illisible : signalé plutôt qu'ignoré. */
         ConfigProblem: {
             message: string;
@@ -1257,6 +1917,7 @@ export interface components {
             assistant?: string | null;
             /** Format: int32 */
             cols?: number | null;
+            copy?: components["schemas"]["NewCopy"] | null;
             /** @description Dossier de départ. Par défaut, le home. */
             cwd?: string | null;
             kind: components["schemas"]["SessionKind"];
@@ -1264,6 +1925,8 @@ export interface components {
             name?: string | null;
             /** Format: int32 */
             rows?: number | null;
+            /** @description Diriger une équipe. Claude et Codex seulement, avec la capacité `team`. */
+            team?: boolean;
         };
         /** @description Résultat d'une création : le projet, ou l'opération de clonage à suivre. */
         CreatedProject: {
@@ -1300,6 +1963,57 @@ export interface components {
             /** @description Remis une seule fois : l'agent n'en conserve que l'empreinte. */
             token: string;
         };
+        /** @description `GET /v1/digest?day=2026-12-26&timezone=Europe/Paris`. */
+        Digest: {
+            /** @description Consommation de la journée, par compte. */
+            accounts: components["schemas"]["DigestAccount"][];
+            day: string;
+            /** @description Conversations hors d'un projet connu. */
+            elsewhere: components["schemas"]["DigestConversation"][];
+            /** @description Le projet touché en dernier d'abord. */
+            projects: components["schemas"]["DigestProject"][];
+            routines: components["schemas"]["DigestRoutine"][];
+        };
+        DigestAccount: {
+            account_id: string;
+            usage: components["schemas"]["TokenUsage"];
+        };
+        /** @description Une conversation où quelque chose s'est passé dans la journée. */
+        DigestConversation: {
+            account_id?: string | null;
+            /** @description Début de la dernière réponse. */
+            answered?: string | null;
+            /** @description Début de la dernière demande. */
+            asked?: string | null;
+            conversation_id: string;
+            kind: components["schemas"]["SessionKind"];
+            /** Format: int64 */
+            last_at_ms?: number | null;
+            name?: string | null;
+            /**
+             * Format: int32
+             * @description Demandes de l'utilisateur ce jour-là.
+             */
+            requests: number;
+            session_id?: string | null;
+            state: components["schemas"]["DigestState"];
+        };
+        DigestProject: {
+            /** @description Commits de la journée, toutes branches locales et copies confondues. */
+            commits: components["schemas"]["Commit"][];
+            /** Format: int32 */
+            commits_total: number;
+            conversations: components["schemas"]["DigestConversation"][];
+            name: string;
+            path: string;
+        };
+        DigestRoutine: {
+            name: string;
+            routine_id: string;
+            run: components["schemas"]["RoutineRun"];
+        };
+        /** @enum {string} */
+        DigestState: "working" | "waiting" | "limited" | "done";
         /** @description Corps de toute réponse d'erreur. */
         ErrorBody: {
             error: components["schemas"]["ErrorDetail"];
@@ -1355,6 +2069,25 @@ export interface components {
         };
         /** @enum {string} */
         FindingKind: "cache_off" | "cache_short" | "tools_upfront" | "compaction_off" | "long_instructions";
+        /** @description Une conversation qui contient les mots cherchés. */
+        FoundConversation: {
+            account_id?: string | null;
+            conversation_id: string;
+            folder?: string | null;
+            /** @description Les premières phrases trouvées, les plus récentes d'abord. */
+            hits: components["schemas"]["SearchHit"][];
+            /** Format: int32 */
+            hits_total: number;
+            /** @description Claude ou Codex. */
+            kind: components["schemas"]["SessionKind"];
+            /** Format: int64 */
+            last_at_ms?: number | null;
+            /** @description Nom de la session, à défaut le début de la première demande. */
+            name?: string | null;
+            project_path?: string | null;
+            /** @description Session ouverte sur cette conversation. Sinon, `POST /v1/conversations/open` la rouvre. */
+            session_id?: string | null;
+        };
         GitSummary: {
             /** Format: int32 */
             ahead?: number | null;
@@ -1500,12 +2233,12 @@ export interface components {
             /** @description Celui de l'aperçu accepté. */
             commit: string;
             path: string;
-            /** @description Remplace aussi une skill installée par Relay puis modifiée à la main. */
+            /** @description Remplace aussi une skill installée par Merja puis modifiée à la main. */
             replace?: boolean;
             source: string;
             tools: components["schemas"]["ToolId"][];
         };
-        /** @description Skill installée par Relay. */
+        /** @description Skill installée par Merja. */
         InstalledSkill: {
             commit: string;
             folders: string[];
@@ -1544,6 +2277,64 @@ export interface components {
         Instructions: {
             files: components["schemas"]["InstructionFile"][];
         };
+        Issue: {
+            assignees: string[];
+            author?: string | null;
+            /** Format: int32 */
+            comments?: number | null;
+            /** Format: int64 */
+            created_at_ms?: number | null;
+            labels: components["schemas"]["IssueLabel"][];
+            /** @description Confié au compte connecté. */
+            mine: boolean;
+            /** Format: int32 */
+            number: number;
+            /** @description Pull requests ouvertes qui le fermeraient. */
+            pulls: number[];
+            /** @description Session que Merja a ouverte pour lui, tant qu'elle existe. */
+            session_id?: string | null;
+            title: string;
+            /** Format: int64 */
+            updated_at_ms?: number | null;
+            url: string;
+        };
+        /** @description `GET /v1/projects/{id}/issues/{number}`. */
+        IssueDetail: components["schemas"]["Issue"] & {
+            body: string;
+            comments_list: components["schemas"]["PullComment"][];
+            /** @description Des commentaires plus anciens manquent. */
+            discussion_truncated: boolean;
+            open: boolean;
+            repository: string;
+        };
+        IssueLabel: {
+            /** @description Six chiffres hexadécimaux, sans dièse. */
+            color: string;
+            name: string;
+        };
+        IssueRepository: {
+            /** @description Tickets ouverts, le dernier modifié d'abord. */
+            issues: components["schemas"]["Issue"][];
+            /** @description `proprietaire/depot`. */
+            name: string;
+            /**
+             * Format: int32
+             * @description Nombre total de tickets ouverts : `issues` peut en montrer moins.
+             */
+            open?: number | null;
+            /** @description Projets du serveur dont c'est le dépôt distant, au moins un. */
+            projects: string[];
+            /** @description Faux si GitHub n'a pas montré ce dépôt à ce compte, ou si ses tickets sont fermés. */
+            readable: boolean;
+        };
+        /** @description `GET /v1/issues`. */
+        Issues: {
+            access: components["schemas"]["PullAccess"];
+            me?: string | null;
+            /** Format: int64 */
+            read_at_ms: number;
+            repositories: components["schemas"]["IssueRepository"][];
+        };
         /** @description Opération longue, suivie par `/v1/events` ou `/v1/jobs/{id}`. */
         Job: {
             /** @description Commande exécutée, telle qu'affichée à l'utilisateur. */
@@ -1574,6 +2365,123 @@ export interface components {
             banks: components["schemas"]["Bank"][];
             installed: components["schemas"]["InstalledSkill"][];
             picks: components["schemas"]["Pick"][];
+        };
+        Live: {
+            ask?: components["schemas"]["LiveAsk"] | null;
+            /** Format: int64 */
+            at_ms: number;
+            /** @description Les plus pressantes d'abord. Les sessions au repos n'y figurent pas. */
+            lines: components["schemas"]["LiveLine"][];
+            /**
+             * Format: int32
+             * @description Sessions actives qui n'ont pas tenu dans `lines`.
+             */
+            more: number;
+            /** @description Nom du serveur, tel qu'il se nomme lui-même. */
+            server: string;
+            /** Format: int32 */
+            waiting: number;
+            /** Format: int32 */
+            working: number;
+        };
+        LiveAsk: {
+            /** Format: int64 */
+            at_ms: number;
+            content: components["schemas"]["LiveAskContent"];
+            /**
+             * Format: int32
+             * @description Autres demandes en attente, toutes sessions confondues.
+             */
+            others: number;
+            /** @description À renvoyer à `POST /v1/sessions/{session}/chat/requests/{request}`. */
+            request: string;
+            session: string;
+        };
+        /** @description Une demande raccourcie. `partial` : le texte a été coupé, ou la réponse demande l'app. */
+        LiveAskContent: {
+            action: components["schemas"]["ToolAction"];
+            /**
+             * Format: int32
+             * @description Lignes ajoutées et retirées, quand la demande porte sur des fichiers.
+             */
+            added?: number | null;
+            choices: components["schemas"]["ApprovalChoice"][];
+            partial: boolean;
+            /** Format: int32 */
+            removed?: number | null;
+            /** @description Commande, fichier ou adresse. */
+            subject?: string | null;
+            title?: string | null;
+            /** @description Nom donné par l'outil : `Bash`, `Edit`… */
+            tool: string;
+            /** @enum {string} */
+            type: "approval";
+        } | {
+            /** @description Identifiant de la question, clé de la réponse. */
+            id: string;
+            options: string[];
+            /** @description Plusieurs questions, plusieurs réponses ou réponse secrète : à régler dans l'app. */
+            partial: boolean;
+            text: string;
+            /** @enum {string} */
+            type: "question";
+        } | {
+            choices: components["schemas"]["ApprovalChoice"][];
+            path: string;
+            /** @enum {string} */
+            type: "folder";
+        } | {
+            choices: components["schemas"]["ApprovalChoice"][];
+            excerpt: string;
+            partial: boolean;
+            /** @enum {string} */
+            type: "plan";
+        };
+        LiveLine: {
+            /**
+             * Format: int32
+             * @description Sous-agents au travail.
+             */
+            agents: number;
+            assistant?: string | null;
+            /** @description Nom du dossier de travail. */
+            folder?: string | null;
+            kind: components["schemas"]["SessionKind"];
+            mood: components["schemas"]["LiveMood"];
+            name: string;
+            session: string;
+            /**
+             * Format: int64
+             * @description Depuis quand elle est dans cet état.
+             */
+            since_ms: number;
+            step?: components["schemas"]["LiveStep"] | null;
+            tasks?: components["schemas"]["LiveTasks"] | null;
+            /**
+             * Format: int64
+             * @description Durée du travail qui vient de finir.
+             */
+            worked_ms?: number | null;
+        };
+        /**
+         * @description Du moins pressant au plus pressant.
+         * @enum {string}
+         */
+        LiveMood: "done" | "limited" | "working" | "asking";
+        /** @description Dernière action de l'outil. */
+        LiveStep: {
+            action: components["schemas"]["ToolAction"];
+            /** @description Phrase du modèle, sinon ce sur quoi porte l'action. Coupé. */
+            text?: string | null;
+        };
+        /** @description Avancement annoncé par l'outil dans sa propre liste de tâches. Jamais estimé. */
+        LiveTasks: {
+            /** @description Tâche en cours. */
+            current?: string | null;
+            /** Format: int32 */
+            done: number;
+            /** Format: int32 */
+            total: number;
         };
         /** @enum {string} */
         LoginState: "logged_in" | "logged_out" | "unknown";
@@ -1633,10 +2541,28 @@ export interface components {
         /** @enum {string} */
         McpTransport: "stdio" | "http" | "sse" | "unknown";
         /**
-         * @description Réglage de sécurité que Relay sait appliquer.
+         * @description Réglage de sécurité que Merja sait appliquer.
          * @enum {string}
          */
         Measure: "ssh" | "firewall" | "bans" | "updates";
+        /** @enum {string} */
+        MergeMethod: "merge" | "squash" | "rebase";
+        MergePull: {
+            /** @description Commit lu : GitHub refuse la fusion si un autre a été poussé depuis. */
+            head: string;
+            method: components["schemas"]["MergeMethod"];
+        };
+        /**
+         * @description Ce que GitHub répondrait à une demande de fusion.
+         * @enum {string}
+         */
+        MergeReadiness: "ready" | "unstable" | "blocked" | "behind" | "conflict" | "draft" | "unknown";
+        /** @description État relu sur GitHub après une demande de fusion. */
+        Merged: {
+            /** @description Acceptée, mais pas encore faite. */
+            pending: boolean;
+            state: components["schemas"]["PullState"];
+        };
         /**
          * @description Ce qui manque au serveur et que seul un administrateur peut ajouter.
          * @enum {string}
@@ -1645,22 +2571,43 @@ export interface components {
         Needs: {
             /** @description Vrai si l'utilisateur semble pouvoir l'exécuter lui-même. */
             can_run: boolean;
-            /** @description Commande unique qui règle tout. `null` si Relay ne sait pas l'écrire pour ce système. */
+            /** @description Commande unique qui règle tout. `null` si Merja ne sait pas l'écrire pour ce système. */
             command?: string | null;
             missing: components["schemas"]["Need"][];
+        };
+        /** @description Copie de travail : un worktree Git, sur sa propre branche, à partir du dernier commit. */
+        NewCopy: {
+            /**
+             * @description Écrit librement, l'agent en fait un nom de branche. Une branche de ce nom est reprise si elle
+             *     existe. Par défaut, `merja-1`, `merja-2` et ainsi de suite.
+             */
+            name?: string | null;
         };
         /** @enum {string} */
         NoticeKind: "command" | "output" | "compacted" | "interrupted" | "error";
         /**
-         * @description Ce qui empêche Relay d'appliquer ces réglages.
+         * @description Ce qui empêche Merja d'appliquer ces réglages.
          * @enum {string}
          */
         Obstacle: "system" | "admin";
+        /** @description Rouvre une conversation passée dans une nouvelle session : `POST /v1/conversations/open`. */
+        OpenConversation: {
+            account_id?: string | null;
+            conversation_id: string;
+            kind: components["schemas"]["SessionKind"];
+        };
         PairingCode: {
             /** @description Code à usage unique à saisir sur le nouvel appareil. */
             code: string;
             /** Format: int64 */
             expires_at_ms: number;
+        };
+        /** @description iPhone du même compte Tailscale, à qui proposer ce serveur. */
+        PhoneOffer: {
+            /** @description Où l'app iPhone écoute, si elle attend un serveur. */
+            address: string;
+            /** @description Lien à usage unique, accepté seulement s'il revient de cette adresse. */
+            link: string;
         };
         /** @description Skill conseillée à quelqu'un qui débute. */
         Pick: {
@@ -1674,6 +2621,43 @@ export interface components {
         };
         /** @enum {string} */
         PickTheme: "interface" | "method" | "quality" | "services";
+        Point: {
+            /** Format: int64 */
+            at_ms: number;
+            id: string;
+            kind: components["schemas"]["PointKind"];
+            /** @description Début de la demande qui a suivi. */
+            text?: string | null;
+        };
+        /** @description Ce que changerait un retour : `GET /v1/sessions/{id}/points/{point}`. */
+        PointDetail: components["schemas"]["Point"] & {
+            /**
+             * Format: int32
+             * @description Commits faits depuis. Ils restent dans l'historique.
+             */
+            commits_since?: number | null;
+            /** @description De l'état présent vers celui du point : une ligne ajoutée depuis y est retirée. */
+            files: components["schemas"]["FileChange"][];
+            /** Format: int32 */
+            files_total: number;
+            /** @description Autres sessions ouvertes dans le même dossier, dont le travail serait touché. */
+            shared_with: string[];
+            /** @description Fichiers trop lourds pour être gardés : ils resteront tels quels. */
+            skipped: string[];
+        };
+        /** @enum {string} */
+        PointKind: "request" | "restore";
+        /** @description `GET /v1/sessions/{id}/points`. */
+        Points: {
+            access: components["schemas"]["PointsAccess"];
+            /** @description Le plus récent d'abord. */
+            items: components["schemas"]["Point"][];
+        };
+        /**
+         * @description Ce qui empêche de garder des points.
+         * @enum {string}
+         */
+        PointsAccess: "ready" | "no_repository" | "too_large" | "unsupported";
         /**
          * @description Port ouvert sur le serveur par un programme de l'utilisateur lancé dans un projet, et qui répond en
          *     HTTP : l'app en développement d'un dépôt ou d'un de ses worktrees.
@@ -1719,6 +2703,13 @@ export interface components {
             tokens: components["schemas"]["TokenUsage"];
             tools: components["schemas"]["ToolUsage"][];
         };
+        /** @description `POST /v1/prompts` et `PUT /v1/prompts/{id}`. */
+        PromptSettings: {
+            name: string;
+            /** @description Projet où la proposer. Partout, s'il est absent. */
+            project_path?: string | null;
+            text: string;
+        };
         /** @description Port ouvert par un programme du serveur sur une adresse visible de l'extérieur. */
         PublicPort: {
             /** Format: int32 */
@@ -1731,11 +2722,255 @@ export interface components {
             ssh: boolean;
             transport: components["schemas"]["Transport"];
         };
+        Pull: {
+            /** Format: int32 */
+            added: number;
+            /** @description Une relecture est demandée au compte connecté, ou à une de ses équipes. */
+            asked: boolean;
+            /** @description `null` si le compte n'existe plus. */
+            author?: string | null;
+            base: string;
+            /** @description Branche proposée, et celle qui la recevrait. */
+            branch: string;
+            /** Format: int32 */
+            changed_files: number;
+            checks?: components["schemas"]["CheckState"] | null;
+            /** Format: int32 */
+            comments?: number | null;
+            /** @description `null` tant que GitHub ne l'a pas calculé. */
+            conflict?: boolean | null;
+            /** Format: int64 */
+            created_at_ms?: number | null;
+            decision?: components["schemas"]["PullDecision"] | null;
+            draft: boolean;
+            /** @description Commit proposé, à redonner pour relire ou fusionner : c'est celui-là qui a été lu. */
+            head: string;
+            /** @description Ouverte par le compte connecté. */
+            mine: boolean;
+            /** Format: int32 */
+            number: number;
+            /** Format: int32 */
+            removed: number;
+            /** @description Le compte connecté a déjà relu ce dernier commit. */
+            reviewed: boolean;
+            state: components["schemas"]["PullState"];
+            title: string;
+            /** Format: int64 */
+            updated_at_ms?: number | null;
+            url: string;
+        };
+        /**
+         * @description Ce qui permet, ou empêche, de lire GitHub.
+         * @enum {string}
+         */
+        PullAccess: "ready" | "tool_missing" | "signed_out" | "no_repository";
+        PullCheck: {
+            name: string;
+            /** @description Le dépôt l'exige avant de fusionner. */
+            required: boolean;
+            state: components["schemas"]["CheckState"];
+            url?: string | null;
+        };
+        PullComment: {
+            /** Format: int64 */
+            at_ms?: number | null;
+            author?: string | null;
+            body: string;
+        };
+        /**
+         * @description Ce que les relectures décident, selon les règles du dépôt.
+         * @enum {string}
+         */
+        PullDecision: "approved" | "changes_requested" | "required";
+        PullDetail: components["schemas"]["Pull"] & {
+            body: string;
+            /** @description Le compte connecté a le droit de fusionner dans ce dépôt. */
+            can_merge: boolean;
+            checks_list: components["schemas"]["PullCheck"][];
+            /**
+             * Format: int32
+             * @description Nombre total de vérifications : `checks_list` peut en montrer moins.
+             */
+            checks_total: number;
+            comments_list: components["schemas"]["PullComment"][];
+            /** Format: int32 */
+            commits?: number | null;
+            /** @description Vrai si une partie de la discussion ne figure pas ici. */
+            discussion_truncated: boolean;
+            /** @description Un fichier sans `patch` est binaire ou trop gros pour GitHub. */
+            files: components["schemas"]["FileChange"][];
+            /** @description Vrai si la liste des fichiers a été raccourcie. */
+            files_truncated: boolean;
+            merge: components["schemas"]["MergeReadiness"];
+            /** @description Fusion déjà demandée : GitHub la fera à son tour, ou une fois les vérifications passées. */
+            merge_pending: boolean;
+            /** @description Façons de fusionner permises par le dépôt, l'habituelle d'abord. */
+            methods: components["schemas"]["MergeMethod"][];
+            /** @description Dernier avis de chacun. */
+            opinions: components["schemas"]["PullReview"][];
+            /** @description `proprietaire/depot`. */
+            repository: string;
+            /** @description Relectures accompagnées d'un texte, de la plus ancienne à la plus récente. */
+            reviews: components["schemas"]["PullReview"][];
+            threads: components["schemas"]["PullThread"][];
+            /** @description Comptes et équipes dont la relecture est attendue. */
+            waiting_for: string[];
+        };
+        PullRepository: {
+            /** @description `proprietaire/depot`. */
+            name: string;
+            /**
+             * Format: int32
+             * @description Nombre total de pull requests ouvertes : `pulls` peut en montrer moins.
+             */
+            open?: number | null;
+            /** @description Projets du serveur dont c'est le dépôt distant, au moins un. */
+            projects: string[];
+            /** @description Pull requests ouvertes, la dernière modifiée d'abord. */
+            pulls: components["schemas"]["Pull"][];
+            /** @description Faux si GitHub n'a pas montré ce dépôt à ce compte. */
+            readable: boolean;
+        };
+        PullReview: {
+            /** Format: int64 */
+            at_ms?: number | null;
+            author?: string | null;
+            body: string;
+            /** @description Porte sur un commit plus ancien que le dernier. */
+            outdated: boolean;
+            verdict: components["schemas"]["PullVerdict"];
+        };
+        /** @enum {string} */
+        PullState: "open" | "merged" | "closed";
+        /** @description Discussion attachée à une ligne. */
+        PullThread: {
+            comments: components["schemas"]["PullComment"][];
+            /** Format: int32 */
+            line?: number | null;
+            outdated: boolean;
+            path: string;
+            resolved: boolean;
+        };
+        /** @enum {string} */
+        PullVerdict: "approve" | "request_changes" | "comment";
+        Pulls: {
+            access: components["schemas"]["PullAccess"];
+            /** @description Nom du compte GitHub connecté. */
+            me?: string | null;
+            /** Format: int64 */
+            read_at_ms: number;
+            repositories: components["schemas"]["PullRepository"][];
+        };
+        /** @description Activité affichée par l'appareil : `PUT /v1/push/activity`. Sans jeton : elle est terminée. */
+        PushActivity: {
+            /**
+             * Format: int64
+             * @description Début de l'activité : iOS les arrête toutes après huit heures.
+             */
+            started_at_ms: number;
+            token?: string | null;
+        };
+        /** @description Inscription de l'appareil qui appelle : `PUT /v1/push/device`. Remplace la précédente. */
+        PushDevice: {
+            /** @description Jeton des notifications ordinaires. Absent si l'utilisateur les a refusées. */
+            alert_token?: string | null;
+            /** @description Identifiant de l'app. */
+            bundle: string;
+            environment: components["schemas"]["PushEnvironment"];
+            preferences?: components["schemas"]["PushPreferences"];
+            /** @description Clé AES de 256 bits créée par l'appareil, en base64. */
+            seal_key: string;
+            /** @description Jeton qui permet de lancer une activité app fermée. */
+            start_token?: string | null;
+        };
+        /**
+         * @description Serveur d'Apple qui connaît le jeton : une app lancée par Xcode n'a pas le même que celle de
+         *     TestFlight ou de l'App Store.
+         * @enum {string}
+         */
+        PushEnvironment: "sandbox" | "production";
+        /** @description Clé APNs du compte développeur : `PUT /v1/push/key`. Jamais rendue ensuite. */
+        PushKey: {
+            /** @description Dix caractères, affichés par Apple à côté de la clé. */
+            key_id: string;
+            /** @description Contenu du fichier `.p8`. */
+            pem: string;
+            /** @description Identifiant de l'équipe, dix caractères. */
+            team_id: string;
+        };
+        PushKeyInfo: {
+            key_id: string;
+            team_id: string;
+        };
+        /** @description Dernier envoi pour cet appareil. */
+        PushOutcome: {
+            accepted: boolean;
+            /** Format: int64 */
+            at_ms: number;
+            /** @description Raison donnée par Apple (`BadDeviceToken`…), ou `unreachable`. */
+            reason?: string | null;
+        };
+        /** @description Ce que l'utilisateur veut recevoir. */
+        PushPreferences: {
+            /**
+             * @description Activité en direct : Dynamic Island et écran verrouillé.
+             * @default true
+             */
+            activity: boolean;
+            /**
+             * @description Questions et autorisations.
+             * @default true
+             */
+            asks: boolean;
+            /**
+             * @description Un agent a fini.
+             * @default true
+             */
+            done: boolean;
+            /**
+             * @description Un compte a atteint sa limite.
+             * @default true
+             */
+            limits: boolean;
+        };
+        PushStatus: {
+            /** @description L'agent connaît le jeton d'une activité affichée par cet appareil. */
+            activity: boolean;
+            key?: components["schemas"]["PushKeyInfo"] | null;
+            last?: components["schemas"]["PushOutcome"] | null;
+            /** @description Cet appareil est inscrit. */
+            registered: boolean;
+        };
         QuestionOption: {
             description?: string | null;
             label: string;
             /** @description Aperçu en texte ou en Markdown proposé avec l'option. */
             preview?: string | null;
+        };
+        Queue: {
+            hold?: components["schemas"]["QueueHold"] | null;
+            /** @description Dans l'ordre d'envoi. */
+            items: components["schemas"]["QueuedMessage"][];
+            /**
+             * Format: int64
+             * @description Prochain envoi, quand la limite du compte le retient.
+             */
+            resumes_at_ms?: number | null;
+        };
+        /**
+         * @description Ce qui retient la demande suivante. Rien, quand l'outil travaille encore.
+         * @enum {string}
+         */
+        QueueHold: "paused" | "limit" | "closed" | "question" | "failed";
+        QueuedMessage: {
+            /** Format: int64 */
+            at_ms: number;
+            id: string;
+            /** @description Images déposées par `POST /v1/sessions/{id}/images`, dans l'ordre. */
+            images?: string[];
+            /** @description Reprend le travail arrêté par la limite du compte. Il n'y en a qu'une, en tête. */
+            resume?: boolean;
+            text: string;
         };
         /** @description Limite d'un compte sur une fenêtre de temps. */
         RateLimit: {
@@ -1754,6 +2989,15 @@ export interface components {
             /** Format: int64 */
             observed_at_ms: number;
             source: components["schemas"]["UsageSource"];
+        };
+        ReadFile: {
+            path: string;
+            stamp: string;
+        };
+        /** @description Copie de travail retirée : `DELETE /v1/projects/{id}/copies`. */
+        RemovedCopy: {
+            /** @description Branche gardée : ses commits ne sont pas tous ailleurs, ou Merja ne l'a pas créée. */
+            kept_branch?: string | null;
         };
         RenameSession: {
             name: string;
@@ -1779,12 +3023,128 @@ export interface components {
             /** @enum {string} */
             type: "plan";
         };
+        /** @description `POST /v1/sessions/{id}/points/{point}/restore`. */
+        Restored: {
+            /** Format: int32 */
+            files: number;
+            /** @description État gardé juste avant : le rétablir annule ce retour. */
+            undo: components["schemas"]["Point"];
+        };
+        /** @description Avis à publier sur GitHub, au nom du compte connecté. */
+        ReviewPull: {
+            /** @description Facultatif pour un accord, obligatoire sinon. */
+            body?: string;
+            /** @description Commit lu. */
+            head: string;
+            verdict: components["schemas"]["PullVerdict"];
+        };
+        /** @description Quand la tâche passe, à l'heure du fuseau de la tâche. */
+        Rhythm: {
+            /** Format: int64 */
+            at_ms: number;
+            /** @enum {string} */
+            type: "once";
+        } | {
+            /** @description `HH:MM`, sur 24 heures. */
+            at: string;
+            days: components["schemas"]["Weekday"][];
+            /** @enum {string} */
+            type: "weekly";
+        } | {
+            at: string;
+            /**
+             * Format: int32
+             * @description De 1 à 31.
+             */
+            day: number;
+            /** @enum {string} */
+            type: "monthly";
+        };
         /** @description Dossiers dans lesquels l'agent cherche des projets. */
         Roots: {
             roots: string[];
         };
+        Routine: components["schemas"]["RoutineSettings"] & {
+            /** Format: int64 */
+            created_at_ms: number;
+            id: string;
+            /**
+             * Format: int64
+             * @description Absent si la tâche est arrêtée ou n'a plus de passage à venir.
+             */
+            next_at_ms?: number | null;
+            /** @description Dossier du projet, quand `cwd` est dans une de ses copies. */
+            project_path?: string | null;
+            /** @description Derniers passages, le plus récent d'abord. */
+            runs: components["schemas"]["RoutineRun"][];
+        };
+        /** @enum {string} */
+        RoutineOutcome: "running" | "waiting" | "done" | "failed" | "limited" | "skipped";
+        /** @description Un passage de la tâche. */
+        RoutineRun: {
+            /**
+             * Format: int64
+             * @description Heure prévue, ou celle du lancement à la main.
+             */
+            at_ms: number;
+            /** Format: int64 */
+            ended_at_ms?: number | null;
+            id: string;
+            outcome: components["schemas"]["RoutineOutcome"];
+            /** @description Code stable : celui de l'erreur, `server_off` ou `still_running`. */
+            reason?: string | null;
+            /** @description Session du passage, tant qu'elle existe. */
+            session_id?: string | null;
+            /** @description Début de la dernière réponse de l'outil. */
+            summary?: string | null;
+        };
+        /** @description Ce que l'utilisateur choisit : `POST /v1/routines` et `PUT /v1/routines/{id}`. */
+        RoutineSettings: {
+            /** @description Compte à utiliser. Par défaut, celui de la CLI. */
+            account_id?: string | null;
+            /** @description Travailler dans une copie du projet, toujours la même, plutôt que dans le dossier. */
+            copy?: boolean;
+            cwd: string;
+            enabled: boolean;
+            /** @description Claude ou Codex. */
+            kind: components["schemas"]["SessionKind"];
+            name: string;
+            rhythm: components["schemas"]["Rhythm"];
+            /** @description La demande envoyée à l'outil. */
+            text: string;
+            /** @description Fuseau de l'appareil qui l'a réglée, `Europe/Paris`. */
+            timezone: string;
+        };
+        /** @description Image déposée pour une session, gardée quelques jours. */
+        SavedImage: {
+            /** @description À citer dans le message. */
+            id: string;
+            /** @description Emplacement sur le serveur : collé dans un terminal, il joint l'image. */
+            path: string;
+        };
+        SavedPrompt: components["schemas"]["PromptSettings"] & {
+            /** Format: int64 */
+            created_at_ms: number;
+            id: string;
+        };
         /** @enum {string} */
         Scope: "user" | "project" | "local" | "plugin";
+        /** @description Une phrase trouvée. Les trois morceaux se lisent à la suite ; `matched` est ce qui correspond. */
+        SearchHit: {
+            after: string;
+            /** Format: int64 */
+            at_ms?: number | null;
+            before: string;
+            matched: string;
+            speaker: components["schemas"]["Speaker"];
+        };
+        /** @description `GET /v1/search?q=…`. Majuscules et accents ne comptent pas ; tous les mots doivent être présents. */
+        SearchResults: {
+            /** @description La plus récente d'abord. */
+            conversations: components["schemas"]["FoundConversation"][];
+            /** @description Vrai si la recherche s'est arrêtée avant les conversations les plus anciennes. */
+            partial: boolean;
+        };
         Secure: {
             /** @description Ports à laisser ouverts, en plus de celui de SSH. */
             keep?: components["schemas"]["KeepPort"][];
@@ -1803,7 +3163,7 @@ export interface components {
             /** @description Le script, tel qu'il sera exécuté. */
             script: string;
             /**
-             * @description Connexion par clé seulement. Actif si Relay l'a réglé, sinon `null` : ce que SSH accepte se constate
+             * @description Connexion par clé seulement. Actif si Merja l'a réglé, sinon `null` : ce que SSH accepte se constate
              *     de l'extérieur.
              */
             ssh: components["schemas"]["Guard"];
@@ -1825,6 +3185,9 @@ export interface components {
          *     Erreur `request_pending` (409) tant qu'une demande attend : le texte y répondrait par accident.
          */
         SendMessage: {
+            /** @description Images déposées par `POST /v1/sessions/{id}/images`, dans l'ordre. */
+            images?: string[];
+            /** @description Peut être vide si une image est jointe. */
             text: string;
         };
         ServerMessage: {
@@ -1883,12 +3246,24 @@ export interface components {
             kind: components["schemas"]["SessionKind"];
             /** Format: int64 */
             last_activity_ms?: number | null;
+            /** @description Session qui dirige celle-ci, quand elle fait partie d'une équipe. */
+            lead?: string | null;
             /** @description Le compte a refusé la dernière demande : sa limite d'utilisation est atteinte. */
             limited?: boolean;
             name: string;
+            /** @description Même dossier dans le dépôt principal, quand la session travaille dans une copie du projet. */
+            project_path?: string | null;
+            queue_hold?: components["schemas"]["QueueHold"] | null;
+            /**
+             * Format: int32
+             * @description Demandes à la suite, celle qui part comprise.
+             */
+            queued?: number;
             /** Format: int32 */
             rows: number;
             state: components["schemas"]["SessionState"];
+            /** @description Peut lancer d'autres agents, chacun dans sa copie du projet. */
+            team?: boolean;
             /**
              * @description Tâche en cours, annoncée par Claude Code ou Codex dans le titre du terminal.
              *     Absent si l'utilisateur a choisi le nom de la session.
@@ -1950,6 +3325,18 @@ export interface components {
             session_id: string;
             tokens?: components["schemas"]["TokenUsage"] | null;
         };
+        SetQueue: {
+            paused: boolean;
+        };
+        SetVoice: {
+            /** @description Absente : garder celle déjà enregistrée pour ce même service. */
+            key?: string | null;
+            language?: string | null;
+            model?: string | null;
+            service: components["schemas"]["VoiceService"];
+            /** @description Pour `own` seulement, vue depuis le serveur : `http://127.0.0.1:8080`. */
+            url?: string | null;
+        };
         Skill: {
             account_id?: string | null;
             description?: string | null;
@@ -1992,6 +3379,19 @@ export interface components {
             problems: components["schemas"]["ConfigProblem"][];
             skills: components["schemas"]["Skill"][];
         };
+        /** @enum {string} */
+        Speaker: "user" | "assistant";
+        /**
+         * @description Confie un ticket à un agent, dans une copie du projet : `POST /v1/projects/{id}/issues/{number}/start`.
+         *     Il ouvre la pull request ; personne d'autre que l'utilisateur ne la fusionne.
+         */
+        StartIssue: {
+            account_id?: string | null;
+            /** @description Claude ou Codex. */
+            kind: components["schemas"]["SessionKind"];
+            /** @description Consignes ajoutées par l'utilisateur. */
+            note?: string | null;
+        };
         /** @description Continuer une conversation avec un autre compte du même outil : `POST /v1/sessions/{id}/account`. */
         SwitchAccount: {
             account_id: string;
@@ -1999,7 +3399,7 @@ export interface components {
         /** @enum {string} */
         TaskState: "pending" | "active" | "done";
         TmuxInfo: {
-            /** @description Vrai si Relay utilise son propre binaire tmux. */
+            /** @description Vrai si Merja utilise son propre binaire tmux. */
             bundled: boolean;
             running: boolean;
             version?: string | null;
@@ -2026,7 +3426,7 @@ export interface components {
             latest_version?: string | null;
             method?: components["schemas"]["InstallMethod"] | null;
             name: string;
-            /** @description Autres copies trouvées, que Relay n'utilise pas. */
+            /** @description Autres copies trouvées, que Merja n'utilise pas. */
             other_paths: string[];
             path?: string | null;
             update_available?: boolean | null;
@@ -2054,16 +3454,27 @@ export interface components {
          * @description Sujet dont l'état a changé : le client recharge la ressource correspondante.
          * @enum {string}
          */
-        Topic: "sessions" | "projects" | "tools" | "accounts" | "usage" | "chat" | "devices" | "update" | "mcp";
+        Topic: "sessions" | "projects" | "tools" | "accounts" | "usage" | "chat" | "devices" | "update" | "mcp" | "routines" | "prompts";
+        Transcript: {
+            /** @description Vide si rien n'a été dit. */
+            text: string;
+        };
         /** @enum {string} */
         Transport: "tcp" | "udp";
-        /** @description Approbation des dossiers ouverts depuis Relay : `GET` et `PUT /v1/folders/trust`. */
+        /** @description Approbation des dossiers ouverts depuis Merja : `GET` et `PUT /v1/folders/trust`. */
         TrustFolders: {
             /**
              * @description Répondre oui à la place de l'utilisateur quand un outil demande s'il peut travailler dans un
              *     dossier. Les fichiers d'un dossier approuvé peuvent lancer du code.
              */
             enabled: boolean;
+        };
+        UnsavedFile: components["schemas"]["FileChange"] & {
+            change: components["schemas"]["ChangeKind"];
+            /** @description Ancien chemin d'un fichier renommé. */
+            from?: string | null;
+            /** @description Change avec le contenu. À rendre dans `CommitChanges`, pour n'enregistrer que ce qui a été lu. */
+            stamp: string;
         };
         /** @enum {string} */
         UpdatePhase: "idle" | "restarting" | "succeeded" | "rolled_back" | "failed";
@@ -2091,6 +3502,23 @@ export interface components {
         };
         /** @enum {string} */
         UsageSource: "transcript" | "statusline";
+        /** @description Service choisi. Sa clé ne se relit jamais. */
+        Voice: {
+            has_key: boolean;
+            /** @description Langue parlée, sur deux lettres. Absente : le service la devine. */
+            language?: string | null;
+            model?: string | null;
+            service: components["schemas"]["VoiceService"];
+            /** @description Adresse complète appelée par l'agent. */
+            url: string;
+        };
+        /** @enum {string} */
+        VoiceService: "openai" | "groq" | "wispr" | "own";
+        VoiceStatus: {
+            voice?: components["schemas"]["Voice"] | null;
+        };
+        /** @enum {string} */
+        Weekday: "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday";
         Worktree: {
             branch?: string | null;
             head?: string | null;
@@ -2483,6 +3911,29 @@ export interface operations {
             };
         };
     };
+    post_conversations_open: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenConversation"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"];
+                };
+            };
+        };
+    };
     get_devices: {
         parameters: {
             query?: never;
@@ -2518,6 +3969,30 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    get_digest: {
+        parameters: {
+            query: {
+                /** @description `AAAA-MM-JJ`. Par défaut, aujourd'hui. */
+                day?: string;
+                /** @description Fuseau de l'appareil, `Europe/Paris`. */
+                timezone: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Digest"];
+                };
             };
         };
     };
@@ -2581,6 +4056,44 @@ export interface operations {
             };
         };
     };
+    post_github_install: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"];
+                };
+            };
+        };
+    };
+    post_github_login: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"];
+                };
+            };
+        };
+    };
     get_health: {
         parameters: {
             query?: never;
@@ -2596,6 +4109,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    get_issues: {
+        parameters: {
+            query?: {
+                /** @description Relit GitHub, même si la dernière lecture date de moins d'une minute. */
+                fresh?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Issues"];
                 };
             };
         };
@@ -2732,6 +4267,25 @@ export interface operations {
             };
         };
     };
+    get_live: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Live"];
+                };
+            };
+        };
+    };
     get_needs: {
         parameters: {
             query?: never;
@@ -2812,6 +4366,25 @@ export interface operations {
             };
         };
     };
+    get_pairing_phones: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneOffer"][];
+                };
+            };
+        };
+    };
     get_ports: {
         parameters: {
             query?: never;
@@ -2828,6 +4401,26 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Port"][];
                 };
+            };
+        };
+    };
+    get_ports_port_stream: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                port: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description WebSocket */
+            101: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -2883,7 +4476,13 @@ export interface operations {
     };
     get_projects_id: {
         parameters: {
-            query?: never;
+            query?: {
+                /**
+                 * @description Copie de travail du projet à regarder, ou un dossier qu'elle contient. Par défaut, le dossier
+                 *     principal. Un agent sans la capacité `projects.copies` ignore ce choix.
+                 */
+                folder?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -2923,6 +4522,64 @@ export interface operations {
             };
         };
     };
+    get_projects_id_changes: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Copie de travail du projet à regarder, ou un dossier qu'elle contient. Par défaut, le dossier
+                 *     principal. Un agent sans la capacité `projects.copies` ignore ce choix.
+                 */
+                folder?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Changes"];
+                };
+            };
+        };
+    };
+    post_projects_id_commit: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Copie de travail du projet à regarder, ou un dossier qu'elle contient. Par défaut, le dossier
+                 *     principal. Un agent sans la capacité `projects.copies` ignore ce choix.
+                 */
+                folder?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommitChanges"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Commit"];
+                };
+            };
+        };
+    };
     get_projects_id_commits: {
         parameters: {
             query?: {
@@ -2947,11 +4604,40 @@ export interface operations {
             };
         };
     };
+    delete_projects_id_copies: {
+        parameters: {
+            query: {
+                /** @description Dossier de la copie, ou un dossier qu'elle contient. */
+                path: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemovedCopy"];
+                };
+            };
+        };
+    };
     get_projects_id_graph: {
         parameters: {
             query?: {
                 /** @description Nombre de commits, 30 par défaut et 200 au plus. */
                 limit?: number;
+                /**
+                 * @description Copie de travail du projet à regarder, ou un dossier qu'elle contient. Par défaut, le dossier
+                 *     principal. Un agent sans la capacité `projects.copies` ignore ce choix.
+                 */
+                folder?: string;
             };
             header?: never;
             path: {
@@ -2967,6 +4653,369 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Graph"];
+                };
+            };
+        };
+    };
+    get_projects_id_issues_number: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssueDetail"];
+                };
+            };
+        };
+    };
+    post_projects_id_issues_number_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartIssue"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"];
+                };
+            };
+        };
+    };
+    get_projects_id_pulls_number: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PullDetail"];
+                };
+            };
+        };
+    };
+    post_projects_id_pulls_number_merge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MergePull"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Merged"];
+                };
+            };
+        };
+    };
+    post_projects_id_pulls_number_reviews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewPull"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_prompts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedPrompt"][];
+                };
+            };
+        };
+    };
+    post_prompts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PromptSettings"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedPrompt"];
+                };
+            };
+        };
+    };
+    put_prompts_id: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PromptSettings"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedPrompt"];
+                };
+            };
+        };
+    };
+    delete_prompts_id: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_pulls: {
+        parameters: {
+            query?: {
+                /** @description Relit GitHub, même si la dernière lecture date de moins d'une minute. */
+                fresh?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pulls"];
+                };
+            };
+        };
+    };
+    get_push: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushStatus"];
+                };
+            };
+        };
+    };
+    put_push_activity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushActivity"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    put_push_device: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushDevice"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_push_device: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    put_push_key: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushKey"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_push_key: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    post_push_test: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushOutcome"];
                 };
             };
         };
@@ -3009,6 +5058,137 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Roots"];
+                };
+            };
+        };
+    };
+    get_routines: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Routine"][];
+                };
+            };
+        };
+    };
+    post_routines: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoutineSettings"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Routine"];
+                };
+            };
+        };
+    };
+    put_routines_id: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoutineSettings"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Routine"];
+                };
+            };
+        };
+    };
+    delete_routines_id: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    post_routines_id_run: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Routine"];
+                };
+            };
+        };
+    };
+    get_search: {
+        parameters: {
+            query: {
+                /** @description Au moins deux caractères. */
+                q: string;
+                /** @description Conversations à rendre, 30 par défaut, 100 au plus. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResults"];
                 };
             };
         };
@@ -3327,6 +5507,189 @@ export interface operations {
             };
         };
     };
+    post_sessions_id_images: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": number[];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedImage"];
+                };
+            };
+        };
+    };
+    get_sessions_id_points: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Points"];
+                };
+            };
+        };
+    };
+    get_sessions_id_points_point: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                point: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PointDetail"];
+                };
+            };
+        };
+    };
+    post_sessions_id_points_point_restore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                point: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Restored"];
+                };
+            };
+        };
+    };
+    get_sessions_id_queue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Queue"];
+                };
+            };
+        };
+    };
+    put_sessions_id_queue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetQueue"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Queue"];
+                };
+            };
+        };
+    };
+    post_sessions_id_queue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddToQueue"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Queue"];
+                };
+            };
+        };
+    };
+    delete_sessions_id_queue_item: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                item: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Queue"];
+                };
+            };
+        };
+    };
     post_sessions_id_reopen: {
         parameters: {
             query?: never;
@@ -3502,6 +5865,90 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Usage"];
+                };
+            };
+        };
+    };
+    get_voice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceStatus"];
+                };
+            };
+        };
+    };
+    put_voice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetVoice"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceStatus"];
+                };
+            };
+        };
+    };
+    delete_voice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceStatus"];
+                };
+            };
+        };
+    };
+    post_voice_transcript: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": number[];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Transcript"];
                 };
             };
         };

@@ -26,7 +26,7 @@
   width: min(740px, 100%);
   min-height: 100%;
   margin: 0 auto;
-  padding: calc(var(--head) + 20px) 28px calc(var(--dock) + 64px);
+  padding: calc(var(--head) + 20px) var(--gutter, 28px) calc(var(--dock) + 64px);
   font-size: 0.875rem;
 }
 
@@ -54,6 +54,64 @@
   line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* L'action reste hors de vue tant qu'on ne s'approche pas de la demande, souris ou clavier. */
+.rewind {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.rewind > .mine {
+  min-width: 0;
+}
+
+.rewind > button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--pill);
+  background: none;
+  font-size: 0;
+  color: var(--ink-2);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 140ms var(--out);
+}
+
+.rewind > button svg {
+  flex: none;
+}
+
+.rewind > button:focus-visible {
+  width: auto;
+  padding: 0 10px;
+  font-size: var(--text-s);
+  opacity: 1;
+}
+
+.rewind:hover > button {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .rewind > button:hover {
+    width: auto;
+    padding: 0 10px;
+    background: var(--hover);
+    font-size: var(--text-s);
+    color: var(--ink);
+  }
 }
 
 .mine small {
@@ -358,6 +416,12 @@ button.step {
   background: var(--sunken);
 }
 
+/* Déjà dans une surface qui porte le nom du fichier. */
+.diff[data-bare] {
+  border-radius: 0;
+  background: none;
+}
+
 .diff figcaption {
   display: flex;
   align-items: center;
@@ -393,12 +457,28 @@ button.step {
 
 .diff i {
   display: inline-block;
-  width: 44px;
-  margin-right: 12px;
+  width: 36px;
   color: var(--ink-3);
   font-style: normal;
   text-align: right;
   user-select: none;
+}
+
+/* Le signe se lit sans la couleur, et ne part pas avec le texte copié. */
+.diff b {
+  display: inline-block;
+  width: 26px;
+  font-weight: 500;
+  text-align: center;
+  user-select: none;
+}
+
+.diff [data-sign="+"] b {
+  color: var(--added);
+}
+
+.diff [data-sign="-"] b {
+  color: var(--removed);
 }
 
 .diff [data-sign="+"] {
@@ -646,8 +726,171 @@ button.step {
 .write {
   display: flex;
   align-items: end;
+  gap: 6px;
+  padding: 7px;
+}
+
+.tray {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  padding: 7px 7px 7px 22px;
+  padding: 12px 14px 2px;
+}
+
+.tray li {
+  position: relative;
+  display: grid;
+  place-items: center;
+  animation: settle 200ms var(--out);
+}
+
+.tray li > * {
+  grid-area: 1 / 1;
+}
+
+.tray img,
+.pictures img {
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  object-fit: cover;
+}
+
+.tray [data-sending] img {
+  opacity: 0.45;
+}
+
+.tray button {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--thick);
+  cursor: pointer;
+}
+
+/* La cible dépasse le rond, trop petit pour un clic pressé. */
+.tray button::after {
+  position: absolute;
+  inset: -6px;
+  content: "";
+}
+
+.tray li > svg {
+  width: 60px;
+  height: 60px;
+  padding: 17px;
+  border-radius: 14px;
+  background: var(--fill);
+  color: var(--ink-2);
+}
+
+/* --- Demandes à la suite : posées sur la saisie, dans le même verre */
+.queue {
+  display: grid;
+  padding: 8px 8px 0;
+  animation: settle 200ms var(--out);
+}
+
+.queue header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding-left: 14px;
+}
+
+.queue header p {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink-2);
+  font-size: var(--text-s);
+  font-variant-numeric: tabular-nums;
+}
+
+.queue header p[data-tone="warn"] {
+  color: var(--warn);
+}
+
+.queue ol {
+  max-height: 150px;
+  overflow: auto;
+  counter-reset: turn;
+}
+
+.queue li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 2px 0 14px;
+  border-radius: 18px;
+  counter-increment: turn;
+  animation: settle 200ms var(--out);
+}
+
+.queue li::before {
+  flex: none;
+  min-width: 1ch;
+  color: var(--ink-3);
+  font-size: var(--text-s);
+  font-variant-numeric: tabular-nums;
+  content: counter(turn);
+}
+
+.queue li > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.queue li > small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}
+
+.queue li > div {
+  display: flex;
+  transition: opacity 120ms var(--out);
+}
+
+.queue li button {
+  width: 32px;
+  min-height: 32px;
+  color: var(--ink-2);
+}
+
+@media (hover: hover) {
+  .queue li:hover {
+    background: var(--hover);
+  }
+
+  .queue li:not(:hover, :focus-within) > div {
+    opacity: 0;
+  }
+}
+
+.pictures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 6px;
+}
+
+.frame[data-drop] .base {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .write textarea {
@@ -671,7 +914,21 @@ button.step {
 .write button {
   width: 36px;
   min-height: 36px;
+}
+
+.write button:last-child {
   color: var(--accent-ink);
+}
+
+/* Pendant la dictée, le brouillon reste lisible au-dessus de l'onde. */
+.write[data-speaking] {
+  flex-wrap: wrap;
+}
+
+.write[data-speaking] textarea {
+  flex-basis: 100%;
+  padding-inline: 10px;
+  color: var(--ink-2);
 }
 
 .commands {

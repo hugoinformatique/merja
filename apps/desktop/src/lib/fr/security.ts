@@ -15,14 +15,14 @@ const measures: Record<Measure, MeasureText> = {
     label: "Connexion par clé seulement",
     off: "Les mots de passe sont acceptés, et des robots en essaient.",
     on: () => "SSH refuse les mots de passe.",
-    unknown: () => "Relay passe par Tailscale et ne voit pas ce que SSH accepte ailleurs.",
+    unknown: () => "Merja passe par Tailscale et ne voit pas ce que SSH accepte ailleurs.",
   },
   firewall: {
     label: "Pare-feu",
     off: "Aucun sur ce serveur. Celui de votre hébergeur ne se voit pas d’ici.",
     on: active,
     unknown: (by) =>
-      `${by ?? "Un pare-feu"} est en service, sans que Relay puisse dire ce qu’il laisse passer.`,
+      `${by ?? "Un pare-feu"} est en service, sans que Merja puisse dire ce qu’il laisse passer.`,
   },
   bans: {
     label: "Bannissement automatique",
@@ -39,10 +39,10 @@ const measures: Record<Measure, MeasureText> = {
 };
 
 const password =
-  "Tapez votre mot de passe du serveur, puis Entrée. Rien ne s’affiche pendant la saisie et Relay ne l’enregistre pas. Fermer cette fenêtre annule les réglages.";
+  "Tapez votre mot de passe du serveur, puis Entrée. Rien ne s’affiche pendant la saisie et Merja ne l’enregistre pas. Fermer cette fenêtre annule les réglages.";
 const phases: Record<Phase, string> = {
   applying: "Protection du serveur",
-  confirm: "Relay vérifie votre accès",
+  confirm: "Merja vérifie votre accès",
   done: "Les réglages sont en place",
   undone: "Le serveur est revenu en arrière",
   cancelled: "Rien n’a été changé",
@@ -53,7 +53,7 @@ export const security = {
   section: "Protection du serveur",
   measures,
   ports: "Ports à laisser ouverts",
-  portsBody: "Le reste se ferme à Internet. SSH, que Relay utilise, reste ouvert.",
+  portsBody: "Le reste se ferme à Internet. SSH, que Merja utilise, reste ouvert.",
   udp: (port: number) => `${port} UDP`,
   unnamed: "programme inconnu",
   docker: "Docker passe à côté du pare-feu",
@@ -65,7 +65,7 @@ export const security = {
   obstacles: {
     system: {
       title: "À régler vous-même sur ce serveur",
-      body: "Relay sait poser ces réglages sur Debian et Ubuntu seulement.",
+      body: "Merja sait poser ces réglages sur Debian et Ubuntu seulement.",
     },
     admin: {
       title: "Ces réglages demandent un administrateur",
@@ -76,7 +76,7 @@ export const security = {
   help: {
     applying: password,
     confirm:
-      "Rien à faire : Relay se reconnecte pour vérifier votre accès. Gardez cette fenêtre ouverte. Sans réponse en trois minutes, le serveur revient en arrière.",
+      "Rien à faire : Merja se reconnecte pour vérifier votre accès. Gardez cette fenêtre ouverte. Sans réponse en trois minutes, le serveur revient en arrière.",
     done: "",
     undone:
       "Aucune nouvelle connexion n’a abouti. SSH et le pare-feu sont comme avant, votre accès est intact.",
@@ -93,9 +93,9 @@ export const security = {
     failed: "SSH et le pare-feu n’ont pas été touchés. Réessayez dans quelques minutes.",
   } satisfies Record<Phase, string>,
   notes: {
-    firewall_kept: "Un pare-feu était déjà réglé sur ce serveur : Relay l’a laissé tel quel.",
-    bans_kept: "Le bannissement a déjà ses propres réglages : Relay les a laissés tels quels.",
-    ssh_kept: "SSH suit déjà des règles particulières : Relay les a laissées telles quelles.",
+    firewall_kept: "Un pare-feu était déjà réglé sur ce serveur : Merja l’a laissé tel quel.",
+    bans_kept: "Le bannissement a déjà ses propres réglages : Merja les a laissés tels quels.",
+    ssh_kept: "SSH suit déjà des règles particulières : Merja les a laissées telles quelles.",
     ssh_refused: "SSH a refusé les nouveaux réglages : il garde les siens.",
     firewall_refused: "Le pare-feu n’a pas démarré sur ce serveur : il est resté arrêté.",
     bans_refused: "fail2ban n’a pas démarré : son réglage a été retiré.",

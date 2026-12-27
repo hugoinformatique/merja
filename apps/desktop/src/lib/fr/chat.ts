@@ -55,6 +55,8 @@ export const chat = {
   tasks: (done: number, total: number) => `${done} sur ${total}`,
   taskStates: { pending: "à faire", active: "en cours", done: "faite" },
   truncated: "Suite visible dans le terminal",
+  /** Une image d'un texte, montrée comme un lien. GitHub nomme « image » celles qui n'ont pas de nom. */
+  image: (name: string) => (/^(image)?$/i.test(name.trim()) ? "Image" : `Image : ${name.trim()}`),
   noAnswer: "Sans réponse",
   lines: (added: number, removed: number) =>
     `${plural(added, "ligne ajoutée", "lignes ajoutées")}, ${plural(removed, "ligne retirée", "lignes retirées")}`,
@@ -94,6 +96,34 @@ export const chat = {
     inTerminal: "dans le terminal",
     blocked: "Répondez d’abord à la question ci-dessus",
     offline: "Hors ligne. Votre message reste ici.",
+    attach: "Joindre une image",
+    images: "Images à envoyer",
+    image: (index: number) => `Image ${index}`,
+    removeImage: (index: number) => `Retirer l’image ${index}`,
+  },
+
+  queue: {
+    title: "À la suite",
+    add: "Mettre à la suite",
+    next: (tool: string) => `Part quand ${tool} a fini`,
+    limit: (at: string | undefined) =>
+      at ? `Limite atteinte, reprise ${at}` : "Limite atteinte, reprise au retour du compte",
+    holds: {
+      paused: "Suite en pause",
+      closed: "La suite attend la réouverture",
+      question: "La suite attend votre réponse",
+      failed: "Dernier envoi incertain : vérifiez la conversation, puis reprenez",
+    },
+    pause: "Mettre en pause",
+    resume: "Reprendre",
+    resumed: "Reprendre le travail arrêté",
+    edit: "Modifier",
+    sendNow: "Envoyer maintenant",
+    remove: "Retirer de la suite",
+    images: (count: number) => plural(count, "image", "images"),
+    reached: "Limite du compte atteinte",
+    comeBack: "Reprendre au retour du compte",
+    comeBackAt: (at: string) => `Reprendre ${at}`,
   },
 
   request: {

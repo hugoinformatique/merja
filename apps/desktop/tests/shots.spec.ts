@@ -43,7 +43,7 @@ for (const scheme of ["light", "dark"] as const) {
     await page.getByRole("button", { name: "Lancer la vérification" }).click();
     await page.waitForTimeout(2500);
     await shot("8-verification");
-    await page.getByRole("button", { name: "Ouvrir Relay" }).waitFor();
+    await page.getByRole("button", { name: "Ouvrir Merja" }).waitFor();
     await page.waitForTimeout(700);
     await shot("9-pret");
   });

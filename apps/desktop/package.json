@@ -1,12 +1,12 @@
 {
-  "name": "relay-desktop",
+  "name": "merja-desktop",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.5.0",
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:bridge": "RELAY_BRIDGE=127.0.0.1:1421 vite --mode bridge",
+    "dev:bridge": "MERJA_BRIDGE=127.0.0.1:1421 vite --mode bridge",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0 && prettier --check .",

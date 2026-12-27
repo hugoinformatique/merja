@@ -3,7 +3,7 @@
 # Linux x86_64 seulement : sur Mac, scripts/build-mac.sh utilise le Rust de la machine.
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
-cd "$RELAY_ROOT"
+cd "$MERJA_ROOT"
 [ "$(uname -sm)" = "Linux x86_64" ] || { echo "Prévu pour Linux x86_64." >&2; exit 1; }
 
 mkdir -p .toolchain/bin .toolchain/dl
@@ -22,6 +22,6 @@ if [ ! -x .toolchain/py/bin/cargo-zigbuild ]; then
         --target .toolchain/py -r scripts/toolchain.txt
 fi
 ln -sf ../py/bin/cargo-zigbuild .toolchain/bin/cargo-zigbuild
-printf '#!/bin/sh\nexec "%s" "$@"\n' "$RELAY_ROOT/.toolchain/py/ziglang/zig" >.toolchain/bin/zig
+printf '#!/bin/sh\nexec "%s" "$@"\n' "$MERJA_ROOT/.toolchain/py/ziglang/zig" >.toolchain/bin/zig
 chmod +x .toolchain/bin/zig
 echo "$(rustc --version), zig $(zig version), $(cargo-zigbuild --version)"

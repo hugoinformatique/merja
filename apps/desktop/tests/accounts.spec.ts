@@ -27,7 +27,7 @@ async function second(page: Page, { vps }: Stage, five: [number, number], week: 
     used_percentage,
     resets_at: Math.floor(Date.now() / 1000) + left,
   });
-  execFileSync(join(vps.home, ".local/bin/relay-agent"), ["statusline"], {
+  execFileSync(join(vps.home, ".local/bin/merja-agent"), ["statusline"], {
     env: { HOME: vps.home, PATH: "/usr/bin:/bin", CLAUDE_CONFIG_DIR: dir },
     input: JSON.stringify({ rate_limits: { five_hour: window(five), seven_day: window(week) } }),
   });
@@ -80,9 +80,9 @@ test("le compte qui se renouvelle bientôt est conseillé, et prend la suite à 
   await field.press("Enter");
   const banner = page
     .getByRole("status")
-    .filter({ hasText: /^Principal a atteint sa limite, retour à \d\d:\d\d/ });
+    .filter({ hasText: /^Principal a atteint sa limite, retour (demain )?à \d\d:\d\d/ });
   await expect(banner).toBeVisible();
-  await expect(nav.getByText(/^Limite, retour à \d\d:\d\d$/)).toBeVisible();
+  await expect(nav.getByText(/^Limite, retour (demain )?à \d\d:\d\d$/)).toBeVisible();
   await shoot(page, "limite");
 
   await banner.getByRole("button", { name: "Continuer avec Perso" }).click();

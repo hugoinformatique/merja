@@ -30,7 +30,7 @@ jobs:
       - run: scripts/toolchain.sh
       - run: . scripts/env.sh && cargo fmt --check
       - run: . scripts/env.sh && cargo clippy --locked --workspace --all-targets -- -D warnings
-      - run: . scripts/env.sh && cargo build --locked -p relay-agent && cargo test --locked --workspace --no-fail-fast -- --test-threads=2
+      - run: . scripts/env.sh && cargo build --locked -p merja-agent && cargo test --locked --workspace --no-fail-fast -- --test-threads=2
 
   interface:
     name: Interface
@@ -53,11 +53,12 @@ jobs:
       - run: scripts/toolchain.sh
       - run: npm ci
         working-directory: apps/desktop
+      - run: node scripts/notes.mjs check
       - run: scripts/test-release.sh
       - run: . scripts/env.sh && node scripts/licenses.mjs --check
       - run: npm run typecheck && npm run lint && npm test && npm run build
         working-directory: apps/desktop
-      - run: . scripts/env.sh && cargo build --locked -p relay-agent -p relay-client --example bridge --bins
+      - run: . scripts/env.sh && cargo build --locked -p merja-agent -p merja-client --example bridge --bins
       - run: npx playwright install --with-deps chromium && npm run test:app
         working-directory: apps/desktop
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -66,6 +67,19 @@ jobs:
           name: parcours
           path: apps/desktop/test-results
           retention-days: 3
+
+  # Le reste de l'app iPhone demande un Mac : voir ios.yml.
+  iphone:
+    name: Cœur de l'app iPhone
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: node apps/ios/scripts/types.mjs --check
+      - run: apps/ios/scripts/test-kit.sh
 
   shell:
     name: Coque Mac

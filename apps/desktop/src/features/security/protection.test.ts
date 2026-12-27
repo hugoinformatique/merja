@@ -19,7 +19,7 @@ const security = (more: Partial<Security> = {}): Security => ({
 const doors = (password: boolean, open = false) => ({ password, open, key: true });
 
 test("ce que SSH accepte se juge sur une vraie tentative", () => {
-  const set = security({ ssh: guard(true, "Relay") });
+  const set = security({ ssh: guard(true, "Merja") });
   expect(stateOf("ssh", security(), doors(true))).toBe("off");
   expect(stateOf("ssh", security(), doors(false))).toBe("on");
   // Le réglage est posé, mais SSH accepte toujours un mot de passe : il ne protège pas.

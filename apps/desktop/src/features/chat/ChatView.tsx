@@ -2,11 +2,17 @@ import { ArrowDown, ArrowLeft, Robot } from "@phosphor-icons/react";
 import {
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
   type RefObject,
 } from "react";
+import { useCan } from "@/app/data";
+import { anchors, keepsPoints, usePoints } from "@/features/points/points";
+import { PointsDialog } from "@/features/points/PointsDialog";
+import { limitOf } from "@/features/usage/advice";
+import { accountOf, useQuotas } from "@/features/usage/quotas";
 import type { Chat, ChatAgent, Session } from "@/lib/api";
 import { t } from "@/lib/text";
 import { Button, Empty, FailureNotice, IconButton, Notice, Popover, Spinner } from "@/ui";
@@ -15,6 +21,8 @@ import { Pulse, Stream } from "@/ui/Water";
 import css from "./chat.module.css";
 import { Composer } from "./Composer";
 import { useAgentThread, useConversation } from "./data";
+import { pictures, useTray } from "./images";
+import { useQueue, Waiting } from "./Queue";
 import { Request } from "./Request";
 import { Thread } from "./Thread";
 import { Weight } from "./Weight";
@@ -122,6 +130,8 @@ export function ChatView({
   onReopen,
   onSettings,
   onReady,
+  since,
+  stopKey,
 }: {
   server: string;
   session: Session;
@@ -132,13 +142,37 @@ export function ChatView({
   onReopen: () => void;
   onSettings: () => void;
   onReady?: () => void;
+  /** Passés à la demande et à la saisie, pour le panneau de la barre de menus. */
+  since?: number;
+  stopKey?: boolean;
 }) {
   const { chat, failure, outgoing, reader } = useConversation(server, session.id);
   const tool = t.shell.session.kinds[session.kind];
+  const { tray } = useTray(server, session.id);
+  const line = useQueue(server, session);
+  const quotas = useQuotas(server);
+  const account = accountOf(session, quotas.accounts);
+  const limit = session.limited
+    ? ((account && limitOf(quotas.reading(account.id), true)) ?? { until: null })
+    : undefined;
+  const [dropping, setDropping] = useState(false);
   const frame = useRef<HTMLDivElement>(null);
   const dock = useRef<HTMLDivElement>(null);
   const { scroller, away, toBottom, hold } = useBottom(agent ?? "", chat?.items[0]?.id);
   useSwell(dock, frame, chat?.requests[0]?.id);
+
+  const asked = chat?.items.findLast(({ content }) => content.type === "user")?.id;
+  const kept = usePoints(
+    server,
+    session.id,
+    useCan(server)("sessions.points") && keepsPoints(session),
+    asked,
+  ).data;
+  const back = useMemo(
+    () => (kept?.access === "ready" ? anchors(kept.items, chat?.items ?? []) : undefined),
+    [kept, chat?.items],
+  );
+  const [going, setGoing] = useState<string>();
 
   const settled =
     failure !== undefined ||
@@ -190,34 +224,40 @@ export function ChatView({
     }
     if (chat?.state === "interrupted" || session.state === "interrupted") {
       return (
-        <Notice
-          tone="warn"
-          title={text.status.interruptedTitle}
-          action={
-            <Button variant="primary" onClick={onReopen}>
-              {t.shell.session.reopen}
-            </Button>
-          }
-        >
-          {text.status.interruptedBody}
-        </Notice>
+        <>
+          <Waiting line={line} tool={tool} />
+          <Notice
+            tone="warn"
+            title={text.status.interruptedTitle}
+            action={
+              <Button variant="primary" onClick={onReopen}>
+                {t.shell.session.reopen}
+              </Button>
+            }
+          >
+            {text.status.interruptedBody}
+          </Notice>
+        </>
       );
     }
     if (chat?.state === "closed") {
       return (
-        <Notice
-          title={text.status.closedTitle(tool)}
-          action={
-            <>
-              {terminal}
-              <Button variant="primary" onClick={onReopen}>
-                {t.shell.session.reopen}
-              </Button>
-            </>
-          }
-        >
-          {text.status.closedBody}
-        </Notice>
+        <>
+          <Waiting line={line} tool={tool} />
+          <Notice
+            title={text.status.closedTitle(tool)}
+            action={
+              <>
+                {terminal}
+                <Button variant="primary" onClick={onReopen}>
+                  {t.shell.session.reopen}
+                </Button>
+              </>
+            }
+          >
+            {text.status.closedBody}
+          </Notice>
+        </>
       );
     }
     if (chat?.state === "tool_too_old") {
@@ -242,6 +282,7 @@ export function ChatView({
             chat.requests.length > 1 ? text.request.position(1, chat.requests.length) : undefined
           }
           onReply={(reply) => reader.reply(request.id, reply)}
+          since={since}
         />
       );
     }
@@ -260,22 +301,48 @@ export function ChatView({
         <Composer
           server={server}
           session={session.id}
+          folders={[session.project_path, session.cwd].filter((path): path is string => !!path)}
           tool={tool}
           active={active}
           busy={busy}
-          onSend={async (message) => {
+          line={line}
+          limit={limit}
+          onSend={async ({ text: message, images, later }) => {
+            if (later) {
+              await line.add({ text: message, images: images.flatMap(({ id }) => id ?? []) });
+              return;
+            }
             toBottom();
-            await reader.send(message);
+            await reader.send(message, images);
           }}
           onInterrupt={reader.interrupt}
           onTerminal={onTerminal}
+          stopKey={stopKey}
         />
       </>
     );
   };
 
   return (
-    <div ref={frame} className={css.frame}>
+    <div
+      ref={frame}
+      className={css.frame}
+      data-drop={dropping || undefined}
+      onDragOver={(event) => {
+        if (!event.dataTransfer.types.includes("Files")) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "copy";
+        setDropping(true);
+      }}
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropping(false);
+      }}
+      onDrop={(event) => {
+        event.preventDefault();
+        setDropping(false);
+        void tray.add(pictures(event.dataTransfer));
+      }}
+    >
       <div ref={scroller} className={css.scroller} tabIndex={-1}>
         <div className={css.column} role="log" aria-label={text.thread} aria-live="off">
           {agent ? (
@@ -300,11 +367,28 @@ export function ChatView({
                 </div>
               )}
               {empty && <Empty title={text.emptyTitle(tool)}>{text.emptyBody}</Empty>}
-              {chat && <Thread chat={chat} tool={tool} outgoing={outgoing} onAgent={onAgent} />}
+              {chat && (
+                <Thread
+                  chat={chat}
+                  tool={tool}
+                  outgoing={outgoing}
+                  onAgent={onAgent}
+                  back={back}
+                  onBack={setGoing}
+                />
+              )}
             </>
           )}
         </div>
       </div>
+      {going && (
+        <PointsDialog
+          server={server}
+          session={session}
+          point={going}
+          onClose={() => setGoing(undefined)}
+        />
+      )}
       <div className={css.dock}>
         <div className={css.above}>
           {agents.length > 0 && (

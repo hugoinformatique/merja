@@ -10,13 +10,13 @@ body:
     id: what
     attributes:
       label: Que s'est-il passé ? / What happened?
-      description: Ce que vous avez fait, ce que vous attendiez, ce que Relay a affiché.
+      description: Ce que vous avez fait, ce que vous attendiez, ce que Merja a affiché.
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: Version de Relay / Relay version
+      label: Version de Merja / Merja version
       description: Réglages, section Application. Settings, App section.
     validations:
       required: true

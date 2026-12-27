@@ -1,0 +1,210 @@
+[
+  {
+    "version": "0.5.0",
+    "date": "2026-12-26",
+    "title": "Programmez vos agents, revenez en arrière et retrouvez chaque conversation",
+    "items": [
+      {
+        "kind": "new",
+        "on": ["mac"],
+        "title": "Répondre depuis la barre de menus",
+        "body": "Cliquez sur l’icône de Merja : répondez, écrivez ou lancez une demande sans quitter ce que vous faites."
+      },
+      {
+        "kind": "new",
+        "on": ["mac", "iphone"],
+        "title": "Programmer une tâche",
+        "body": "Le serveur envoie votre demande à l’heure dite, vos appareils éteints. Essayez une relecture chaque lundi matin.",
+        "open": "routines"
+      },
+      {
+        "kind": "new",
+        "on": ["mac", "iphone"],
+        "title": "Revenir en arrière",
+        "body": "Vos fichiers reviennent à l’état d’avant une demande. Vous voyez d’abord ce qui change. La conversation ne recule pas."
+      },
+      {
+        "kind": "new",
+        "on": ["mac", "iphone"],
+        "title": "Retrouver une conversation",
+        "body": "Cherchez quelques mots (⌘⇧F sur le Mac, page Agents sur l’iPhone), puis rouvrez la conversation."
+      },
+      {
+        "kind": "new",
+        "on": ["mac", "iphone"],
+        "title": "Confier un ticket GitHub",
+        "body": "Un agent le traite dans une copie du projet et prépare une pull request. Vos tickets sont à côté des pull requests.",
+        "open": "issues"
+      },
+      {
+        "kind": "new",
+        "on": ["mac", "iphone"],
+        "title": "Revoir votre journée",
+        "body": "Conversations, commits et consommation réunis par journée. L’iPhone peut aussi vous le rappeler le soir.",
+        "open": "today"
+      },
+      {
+        "kind": "new",
+        "on": ["mac", "iphone"],
+        "title": "Garder vos demandes favorites",
+        "body": "Enregistrez les phrases qui reviennent, puis ajoutez-les depuis le champ du message.",
+        "open": "prompts"
+      },
+      {
+        "kind": "new",
+        "on": ["iphone"],
+        "title": "Vos agents au poignet",
+        "body": "Sur Apple Watch, dictez un message, répondez à une question, autorisez quand les règles le permettent."
+      },
+      {
+        "kind": "new",
+        "on": ["iphone"],
+        "title": "Continuer depuis la notification",
+        "body": "Quand un agent a fini, écrivez ou dictez la suite sans ouvrir Merja."
+      },
+      {
+        "kind": "new",
+        "on": ["iphone"],
+        "title": "Annoter avant de montrer",
+        "body": "« Montrer à l’agent » ouvre la capture : entourez l’endroit, ajoutez une remarque, envoyez."
+      },
+      {
+        "kind": "new",
+        "on": ["iphone"],
+        "title": "Parler en mains libres",
+        "body": "Dites votre demande, écoutez la réponse, enchaînez. Menu d’une session, puis Mains libres."
+      },
+      {
+        "kind": "new",
+        "on": ["iphone"],
+        "title": "Demander à Siri",
+        "body": "Dites « Demander à un agent avec Merja » ou « Dernière réponse de Merja », sans ouvrir l’app."
+      },
+      {
+        "kind": "better",
+        "on": ["mac"],
+        "title": "Un menu d’icône plus court",
+        "body": "Le clic droit propose d’ouvrir ou de quitter Merja. Les sessions sont désormais dans le panneau."
+      },
+      {
+        "kind": "better",
+        "on": ["mac"],
+        "title": "Des différences plus lisibles",
+        "body": "Chaque ligne ajoutée ou retirée porte son signe, dans le chat, les relectures et le retour en arrière."
+      },
+      {
+        "kind": "security",
+        "on": ["iphone"],
+        "title": "La voix n’autorise rien",
+        "body": "En mains libres, une autorisation est lue puis attend votre doigt. Siri refuse si le verrou Face ID de Merja est actif."
+      },
+      {
+        "kind": "security",
+        "on": ["mac", "iphone"],
+        "title": "Tickets traités comme des données",
+        "body": "Le texte d’un ticket est isolé de vos consignes. Le risque est réduit, pas supprimé : relisez-le avant de le confier."
+      },
+      {
+        "kind": "fixed",
+        "on": ["iphone"],
+        "title": "La barre d’onglets revient",
+        "body": "Elle ne reste plus repliée au retour d’une conversation."
+      },
+      {
+        "kind": "fixed",
+        "on": ["mac", "iphone"],
+        "title": "Les captures des pull requests",
+        "body": "Celles collées dans une description ou un commentaire GitHub s’ouvrent par un lien. Elles disparaissaient."
+      }
+    ]
+  },
+  {
+    "version": "0.4.0",
+    "date": "2026-12-26",
+    "title": "Montrez des images, dictez vos demandes et faites travailler plusieurs agents",
+    "items": [
+      {
+        "kind": "new",
+        "on": ["mac", "iphone"],
+        "title": "Joindre des images au chat",
+        "body": "Montrez au lieu de décrire : jusqu’à dix images par message, à ajouter dans le chat ou à coller dans un terminal du Mac."
+      },
+      {
+        "kind": "new",
+        "on": ["mac"],
+        "title": "Passer d’un serveur à l’autre",
+        "body": "Le menu en haut de la barre latérale change de serveur et compte ce qui vous attend sur les autres."
+      },
+      {
+        "kind": "new",
+        "on": ["mac", "iphone"],
+        "title": "Dicter vos demandes",
+        "body": "Votre voix devient un texte à relire. Sur le Mac : ⌘D, avec le service choisi dans les Réglages. L’iPhone peut transcrire seul.",
+        "open": "voice"
+      },
+      {
+        "kind": "new",
+        "on": ["mac", "iphone"],
+        "title": "Enchaîner les demandes",
+        "body": "Elles partent une à une, app fermée ou non, et reprennent quand la limite du compte est levée. Sur le Mac, ⌘Entrée."
+      },
+      {
+        "kind": "new",
+        "on": ["mac", "iphone"],
+        "title": "Donner une copie à chaque agent",
+        "body": "Chaque agent travaille sur sa propre branche sans gêner les autres. À choisir à l’ouverture d’une session.",
+        "open": "new-session"
+      },
+      {
+        "kind": "new",
+        "on": ["mac", "iphone"],
+        "title": "Faire travailler une équipe d’agents",
+        "body": "Un agent en lance d’autres, chacun dans sa copie, puis relit et réunit leur travail. À choisir à l’ouverture d’une session.",
+        "open": "new-session"
+      },
+      {
+        "kind": "new",
+        "on": ["mac", "iphone"],
+        "title": "Relire avant d’enregistrer",
+        "body": "Voyez fichier par fichier ce que l’agent a changé, puis faites un commit de ce que vous avez lu, depuis sa session."
+      },
+      {
+        "kind": "new",
+        "on": ["iphone"],
+        "title": "Voir l’app en cours de développement",
+        "body": "Ouvrez-la depuis sa conversation ou son projet sans la rendre publique, et joignez une capture d’un toucher."
+      }
+    ]
+  },
+  {
+    "version": "0.3.0",
+    "date": "2026-12-25",
+    "title": "L’iPhone trouve votre serveur tout seul",
+    "items": [
+      {
+        "kind": "new",
+        "on": ["iphone"],
+        "title": "Relier votre iPhone d’un toucher",
+        "body": "Votre serveur se présente de lui-même sur l’écran d’accueil, par Tailscale."
+      },
+      {
+        "kind": "new",
+        "on": ["iphone"],
+        "title": "Savoir qu’une version est sortie",
+        "body": "L’app l’annonce à son ouverture et ouvre TestFlight."
+      },
+      {
+        "kind": "better",
+        "on": ["mac"],
+        "title": "Comprendre une recherche sans réponse",
+        "body": "Quand la recherche de mise à jour reste sans réponse, Merja dit mieux pourquoi."
+      },
+      {
+        "kind": "better",
+        "on": ["mac"],
+        "title": "Penser à l’app iPhone",
+        "body": "La configuration d’un serveur se termine en vous la rappelant."
+      }
+    ]
+  }
+]

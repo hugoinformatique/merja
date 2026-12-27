@@ -1,19 +1,19 @@
-# Relay
+# Merja
 
-Relay est une app Mac qui fait travailler Claude Code, Codex et d'autres outils IA sur votre propre serveur : vous fermez le Mac, le travail continue
+Merja est une app Mac qui fait travailler Claude Code, Codex et d'autres outils IA sur votre propre serveur : vous fermez le Mac, le travail continue
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/chat-dark.webp">
-  <img src="docs/images/chat-light.webp" alt="Une conversation dans Relay, avec les étapes de l'agent et les fichiers modifiés">
+  <img src="docs/images/chat-light.webp" alt="Une conversation dans Merja, avec les étapes de l'agent et les fichiers modifiés">
 </picture>
 
 [English](README.en.md)
 
-« Relay » est un nom provisoire. L'interface de l'app est en français.
+Merja s'appelait Relay jusqu'à la version 0.5.0. L'interface de l'app est en français.
 
 ## Ce que ça change
 
-Vos sessions tournent sur le serveur. Une coupure de réseau ou un Mac en veille ne les arrête pas, et vous retrouvez l'écran là où il en est. Un redémarrage du serveur arrête les programmes : Relay sait alors rouvrir une conversation Claude Code ou Codex.
+Vos sessions tournent sur le serveur. Une coupure de réseau ou un Mac en veille ne les arrête pas, et vous retrouvez l'écran là où il en est. Un redémarrage du serveur arrête les programmes : Merja sait alors rouvrir une conversation Claude Code ou Codex.
 
 ### Chat ou terminal, sur la même session
 
@@ -26,17 +26,42 @@ Avec Claude Code et Codex, vous passez de l'un à l'autre à tout moment. Le cha
 
 ### Suivre les agents d'un coup d'œil
 
-Les sous-agents apparaissent sous leur session, et un dessin montre les branches Git qui avancent et se rejoignent. Dans la barre de menus du Mac, l'icône de Relay dit si un agent travaille, attend votre réponse ou a terminé, même fenêtre fermée.
+Les sous-agents apparaissent sous leur session, et un dessin montre les branches Git qui avancent et se rejoignent. Dans la barre de menus du Mac, l'icône de Merja dit si un agent travaille, attend votre réponse ou a terminé, même fenêtre fermée. Un clic ouvre [un panneau](docs/fr/app.md#le-panneau) pour répondre, écrire ou lancer une demande sans quitter l'application en cours.
 
 Quand une app tourne en développement, un bouton avec son port l'ouvre dans votre navigateur, pour chaque projet et chaque copie de travail. Elle passe par SSH, sans rien exposer sur Internet.
 
+### Faire travailler plusieurs agents
+
+Chaque agent peut avoir sa propre copie du projet, sur sa branche. Un agent peut aussi en diriger d'autres : il répartit le travail, relit et réunit les branches. Une demande se met à la suite, se dicte ou s'accompagne d'images. Avant d'enregistrer, vous relisez chaque fichier modifié, vous demandez une correction ou vous faites le commit. [Comment ça marche](docs/fr/app.md#travailler-dans-une-copie-ou-en-équipe).
+
+### Confier du travail et le reprendre
+
+Sur le Mac et l'iPhone, une [tâche programmée](docs/fr/app.md#tâches-programmées) part à l'heure dite et un ticket GitHub [se confie à un agent](docs/fr/app.md#tickets). La recherche [retrouve une conversation](docs/fr/app.md#retrouver-une-conversation), le [résumé du jour](docs/fr/app.md#résumé-du-jour) dit ce qui s'est fait et les phrases qui reviennent [s'enregistrent](docs/fr/app.md#réutiliser-une-demande). Un changement qui ne convient pas [se défait dans les fichiers](docs/fr/app.md#revenir-en-arrière). Ces fonctions sont essayées avec des outils simulés, pas encore avec de vrais agents.
+
+### Répondre depuis l'iPhone
+
+L'app iPhone montre qui travaille et ce qui attend. Une autorisation se donne d'un glissement, ou depuis la Dynamic Island sans ouvrir l'app. Une [conversation mains libres et deux commandes Siri](docs/fr/iphone.md#mains-libres-et-siri) sont essayées dans un simulateur seulement. Une [app Apple Watch](docs/fr/iphone.md#apple-watch) permet de parler à un agent depuis le poignet, et une capture du site s'[annote au doigt](docs/fr/iphone.md#annoter-une-capture) avant de partir ; les deux restent à prouver sur de vrais appareils. Vous retrouvez aussi la conversation, le terminal, les projets, les pull requests et la consommation. Elle est en test interne par TestFlight, pas encore ouverte au public : vous pouvez la compiler vous-même avec Xcode, ou demander à rejoindre la bêta dans un [ticket](../../issues), sans y écrire votre adresse e-mail. [Ce qu'elle fait et ce qui reste à prouver](docs/fr/iphone.md).
+
+### Savoir d'où vient une panne
+
+Quand Claude Code ou Codex ne répond plus, Merja dit si le fournisseur a annoncé un incident. Il lit les pages de statut officielles des outils que vous avez installés et vous prévient dans la session concernée. [Fournisseurs suivis](docs/fr/app.md#état-des-services).
+
+### Relire et fusionner à plusieurs
+
+Les pull requests GitHub de tous vos projets sont dans un seul écran, celles qui attendent votre avis en premier. Merja montre les vérifications, les relectures et les fichiers modifiés. Vous donnez votre avis, vous fusionnez, ou vous demandez d'abord une relecture à Claude Code ou Codex. [Comment ça marche](docs/fr/app.md#pull-requests).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/pulls-dark.webp">
+  <img src="docs/images/pulls-light.webp" alt="Une pull request dans Merja : vérifications, relecture attendue et fichiers modifiés">
+</picture>
+
 ### Protéger le serveur
 
-Juste après l'installation, Relay montre ce qui protège déjà votre serveur et propose le reste : connexion par clé seulement, pare-feu, bannissement des adresses qui insistent, mises à jour de sécurité. Il vérifie ensuite qu'il peut encore se connecter. Sinon, le serveur revient seul à ses réglages d'avant. Sur Debian et Ubuntu, [avec un compte administrateur](docs/fr/app.md#protéger-le-serveur).
+Juste après l'installation, Merja montre ce qui protège déjà votre serveur et propose le reste : connexion par clé seulement, pare-feu, bannissement des adresses qui insistent, mises à jour de sécurité. Il vérifie ensuite qu'il peut encore se connecter. Sinon, le serveur revient seul à ses réglages d'avant. Sur Debian et Ubuntu, [avec un compte administrateur](docs/fr/app.md#protéger-le-serveur).
 
 ### Voir ce que vous consommez
 
-La consommation est détaillée par compte, par session et par projet. Relay signale aussi les réglages et les habitudes qui coûtent cher.
+La consommation est détaillée par compte, par session et par projet. Merja signale aussi les réglages et les habitudes qui coûtent cher.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/consommation-dark.webp">
@@ -45,11 +70,11 @@ La consommation est détaillée par compte, par session et par projet. Relay sig
 
 ### Passer d'un compte à l'autre
 
-Avec plusieurs comptes Claude Code ou Codex, chaque session affiche le sien et ce qu'il lui reste. À l'ouverture, Relay conseille le compte à utiliser, par exemple celui dont la limite se renouvelle bientôt. Quand l'un atteint sa limite, vous continuez la même conversation avec un autre. [Ce qu'il faut savoir avant](docs/fr/app.md#plusieurs-comptes).
+Avec plusieurs comptes Claude Code ou Codex, chaque session affiche le sien et ce qu'il lui reste. À l'ouverture, Merja conseille le compte à utiliser, par exemple celui dont la limite se renouvelle bientôt. Quand l'un atteint sa limite, vous continuez la même conversation avec un autre. [Ce qu'il faut savoir avant](docs/fr/app.md#plusieurs-comptes).
 
 ### Skills, serveurs MCP et comptes
 
-Vous installez des skills après les avoir examinées. Vous voyez si vos serveurs MCP répondent, et Relay prévient quand la connexion Claude Code arrive à son terme.
+Vous installez des skills après les avoir examinées. Vous voyez si vos serveurs MCP répondent, et Merja prévient quand la connexion Claude Code arrive à son terme.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/skills-dark.webp">
@@ -83,18 +108,18 @@ Le fichier `.dmg` se prend dans l'onglet [Releases](../../releases) du dépôt. 
 
 L'app n'a pas de certificat Apple, donc macOS bloque sa première ouverture.
 
-1. Ouvrez le `.dmg` et glissez Relay dans Applications
-2. Ouvrez Relay une fois, puis fermez le message de blocage
+1. Ouvrez le `.dmg` et glissez Merja dans Applications
+2. Ouvrez Merja une fois, puis fermez le message de blocage
 3. Dans Réglages Système, ouvrez « Confidentialité et sécurité »
 4. En bas de la page, cliquez sur « Ouvrir quand même » et confirmez
 
-Cette marche à suivre est celle de macOS. Nous ne l'avons pas encore vérifiée avec un `.dmg` de Relay. macOS peut aussi redemander l'accès au Trousseau après une mise à jour.
+Cette marche à suivre est celle de macOS. Nous ne l'avons pas encore vérifiée avec un `.dmg` de Merja. macOS peut aussi redemander l'accès au Trousseau après une mise à jour.
 
 Au premier lancement, l'app vous guide : [configurer un serveur](docs/fr/app.md#configurer-un-serveur).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/accueil-dark.webp">
-  <img src="docs/images/accueil-light.webp" alt="Accueil de Relay, qui demande où vivront vos projets">
+  <img src="docs/images/accueil-light.webp" alt="Accueil de Merja, qui demande où vivront vos projets">
 </picture>
 
 ### Compiler soi-même
@@ -113,7 +138,7 @@ Détails : [compiler l'app](docs/fr/app.md#compiler-sur-un-mac) et [l'agent](doc
 
 ```mermaid
 flowchart LR
-  Mac["App Relay sur le Mac"] -- "Tailscale ou tunnel SSH" --> Agent["Agent Relay sur le serveur"]
+  Mac["App Merja sur le Mac"] -- "Tailscale ou tunnel SSH" --> Agent["Agent Merja sur le serveur"]
   Agent --> Tmux["tmux"]
   Tmux --> Outils["Claude Code, Codex, autres outils"]
 ```
@@ -135,8 +160,11 @@ Pas encore vérifié :
 - le chat de l'app face à un vrai Claude Code ou Codex, de bout en bout
 - le passage d'une conversation entre deux vrais abonnements
 - l'ouverture d'un `.dmg` téléchargé
-- la mise à jour de l'app elle-même
-- l'icône de la barre de menus sur un vrai Mac
+- l'icône de la barre de menus sur un vrai Mac, et son panneau utilisé à la main (son ouverture est constatée sur un Mac de GitHub)
+- les tâches programmées, le retour en arrière et les tickets avec de vrais agents et un vrai dépôt GitHub
+- la conversation mains libres et les commandes Siri sur un vrai iPhone
+- la montre, l'annotation et les nouveaux écrans iPhone sur de vrais appareils ; CarPlay, préparé mais inactif
+- l'annonce d'une panne pendant un vrai incident : elle est essayée avec un incident passé, rejoué
 - l'agent sur une machine ARM64
 
 ## Développer
@@ -145,7 +173,7 @@ Pas encore vérifié :
 . scripts/env.sh
 cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
-cargo build -p relay-agent -p relay-client --example bridge
+cargo build -p merja-agent -p merja-client --bins --example bridge
 cd apps/desktop && npm ci
 npm run typecheck && npm run lint && npm test
 npm run test:app
@@ -157,6 +185,7 @@ Pour ouvrir l'interface face à un serveur simulé, voir [développer](docs/fr/a
 
 - [Index](docs/fr/README.md)
 - [L'app](docs/fr/app.md)
+- [L'app iPhone](docs/fr/iphone.md)
 - [L'agent](docs/fr/agent.md)
 - [Publier une version](docs/fr/publier.md)
 - [Architecture](ARCHITECTURE.md)
@@ -168,6 +197,6 @@ Pour ouvrir l'interface face à un serveur simulé, voir [développer](docs/fr/a
 
 ## Licence
 
-Relay est un logiciel libre, sous [licence Apache 2.0](LICENSE). Les composants qu'il embarque gardent la leur : [liste et textes](THIRD-PARTY-LICENSES.txt).
+Merja est un logiciel libre, sous [licence Apache 2.0](LICENSE). Les composants qu'il embarque gardent la leur : [liste et textes](THIRD-PARTY-LICENSES.txt).
 
 Les logos des outils appartiennent à leurs éditeurs. Leur origine est notée [avec les fichiers](apps/desktop/src/features/tools/logos/LISEZMOI.md).

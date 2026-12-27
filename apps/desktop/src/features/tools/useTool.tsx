@@ -13,7 +13,7 @@ const runs = (session: Session, of: Runs) =>
   (of.kind !== "assistant" || session.assistant === of.assistant);
 
 /**
- * Installation et mise à jour d'un outil. Des sessions s'en servent : Relay propose de les fermer le
+ * Installation et mise à jour d'un outil. Des sessions s'en servent : Merja propose de les fermer le
  * temps de l'opération, puis l'agent les rouvre.
  */
 export function useTool(server: string, of: Runs, name: string) {

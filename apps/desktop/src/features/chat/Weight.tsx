@@ -9,7 +9,7 @@ import css from "./chat.module.css";
 
 const text = t.chat.weight;
 
-/** En dessous, une conversation se poursuit sans qu'il y ait rien à dire. Seuil propre à Relay. */
+/** En dessous, une conversation se poursuit sans qu'il y ait rien à dire. Seuil propre à Merja. */
 const HEAVY = 150_000;
 
 /** Prévient qu'une conversation pèse à chaque message, et propose les deux façons d'en sortir. */

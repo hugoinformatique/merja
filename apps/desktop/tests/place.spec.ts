@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { test } from "./app";
 
-const SHOTS = process.env.RELAY_SHOTS;
+const SHOTS = process.env.MERJA_SHOTS;
 
 async function shoot(page: Page, name: string) {
   if (!SHOTS) return;

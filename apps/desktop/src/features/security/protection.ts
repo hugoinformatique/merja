@@ -26,7 +26,7 @@ export function stateOf(measure: Measure, security: Security, doors: Doors | und
 }
 
 /**
- * Ce qui se constate se propose. Un réglage dont l'état échappe à Relay reste tel quel. À travers Tailscale
+ * Ce qui se constate se propose. Un réglage dont l'état échappe à Merja reste tel quel. À travers Tailscale
  * en particulier, la nouvelle connexion qui sert de preuve ne passerait pas par le SSH du serveur : elle
  * ne prouverait rien sur la clé.
  */

@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { useHealth } from "@/app/data";
 import { Page, Section } from "@/app/Page";
-import { linkText } from "@/app/Sidebar";
+import { linkText } from "@/app/Servers";
 import type { useAgentUpdate, useAppUpdate } from "@/app/updates";
+import { PromptSettings } from "@/features/prompts/PromptSettings";
+import type { Preset } from "@/features/routines/plan";
 import { ProtectionPanel } from "@/features/security/ProtectionPanel";
 import { NeedsNotice } from "@/features/tools/NeedsNotice";
 import { ToolList } from "@/features/tools/ToolList";
+import { VoiceSetting } from "@/features/voice/VoiceSetting";
 import type { Appearance, AppState, Schemas, Security, Server } from "@/lib/api";
 import { ago, gigabytes, percent } from "@/lib/format";
 import { api, client, refreshState, useAction, useApi, useAppState, useLink } from "@/lib/server";
@@ -13,6 +16,7 @@ import { t } from "@/lib/text";
 import { call } from "@/lib/transport";
 import { Button, Dialog, FailureNotice, Field, Notice, Segments } from "@/ui";
 import { ForgetDialog } from "./ForgetDialog";
+import { PhoneDialog } from "./PhoneDialog";
 import { Roots } from "./Roots";
 import { Toggle } from "./Toggle";
 import css from "./settings.module.css";
@@ -23,10 +27,14 @@ export function SettingsView({
   server,
   app,
   agent,
+  onNews,
+  onPlan,
 }: {
   server: Server;
   app: ReturnType<typeof useAppUpdate>;
   agent: ReturnType<typeof useAgentUpdate>;
+  onNews: (version: string) => void;
+  onPlan: (preset: Preset) => void;
 }) {
   const [leaving, setLeaving] = useState(false);
   return (
@@ -42,6 +50,8 @@ export function SettingsView({
       <Section title={text.tools}>
         <ToolList server={server.id} full />
       </Section>
+      <PromptSettings server={server.id} onPlan={onPlan} />
+      <VoiceSetting server={server.id} />
       <Section title={text.roots}>
         <Roots server={server.id} />
       </Section>
@@ -52,7 +62,7 @@ export function SettingsView({
         <Agent agent={agent} />
       </Section>
       <Section title={text.app}>
-        <App app={app} />
+        <App app={app} onNews={onNews} />
       </Section>
       <Section title={text.remove}>
         <div className={css.line}>
@@ -184,6 +194,12 @@ function Devices({ server }: { server: string }) {
     await api(server, "DELETE", `/v1/devices/${id}`);
     await devices.refetch();
   });
+  const [phone, setPhone] = useState({
+    open: false,
+    attempt: 0,
+    known: new Set<string>(),
+  });
+  const renew = () => setPhone((now) => ({ ...now, attempt: now.attempt + 1 }));
   const close = () => {
     setTarget(undefined);
     revoke.reset();
@@ -206,6 +222,28 @@ function Devices({ server }: { server: string }) {
         ))}
       </ul>
       {devices.error && <FailureNotice failure={devices.error} />}
+      {devices.data && (
+        <div>
+          <Button
+            onClick={() =>
+              setPhone((now) => ({
+                open: true,
+                attempt: now.attempt + 1,
+                known: new Set(devices.data.map((device) => device.id)),
+              }))
+            }
+          >
+            {text.phone.add}
+          </Button>
+        </div>
+      )}
+      <PhoneDialog
+        server={server}
+        devices={devices.data ?? []}
+        {...phone}
+        onRenew={renew}
+        onClose={() => setPhone((now) => ({ ...now, open: false }))}
+      />
       <Dialog
         open={target !== undefined}
         onClose={close}
@@ -265,7 +303,13 @@ function Agent({ agent }: { agent: ReturnType<typeof useAgentUpdate> }) {
   );
 }
 
-function App({ app }: { app: ReturnType<typeof useAppUpdate> }) {
+function App({
+  app,
+  onNews,
+}: {
+  app: ReturnType<typeof useAppUpdate>;
+  onNews: (version: string) => void;
+}) {
   const version = useAppState().data?.version;
   const { data, isFetching, isFetched } = app.check;
   const { auto, install, installed, progress, relaunch } = app;
@@ -291,6 +335,11 @@ function App({ app }: { app: ReturnType<typeof useAppUpdate> }) {
                 : !isFetching && isFetched && !error && !off && `. ${text.upToDate}`}
           {off && <span className={css.quiet}>. {text.updatesOff}</span>}
         </p>
+        {version && (
+          <Button variant="plain" onClick={() => onNews(version)}>
+            {t.news.open}
+          </Button>
+        )}
         {installed ? (
           <Button variant="primary" busy={relaunch.isPending} onClick={() => relaunch.mutate()}>
             {words.relaunch}

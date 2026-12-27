@@ -1,7 +1,7 @@
 //! Secrets dans le Trousseau de session, un élément par serveur.
 
-use relay_client::failure::{Failure, Outcome};
-use relay_client::secrets::Secrets;
+use merja_client::failure::{Failure, Outcome};
+use merja_client::secrets::Secrets;
 
 pub struct Keychain(pub String);
 
@@ -42,4 +42,4 @@ fn failed(error: security_framework::base::Error) -> Failure {
 }
 
 #[cfg(not(target_os = "macos"))]
-compile_error!("la coque de Relay n'existe que pour macOS dans cette version");
+compile_error!("la coque de Merja n'existe que pour macOS dans cette version");

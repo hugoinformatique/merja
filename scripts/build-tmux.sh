@@ -4,27 +4,37 @@
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
 
-sources="$RELAY_ROOT/.toolchain/sources"
-output="$RELAY_ROOT/dist/tmux"
+sources="$MERJA_ROOT/.toolchain/sources"
+output="$MERJA_ROOT/dist/tmux"
 mkdir -p "$sources" "$output"
 
-# Nom, version, adresse, SHA-256 (recoupé avec les formules Homebrew).
+# Nom, SHA-256 (recoupé avec les formules Homebrew), puis les adresses à essayer dans l'ordre. Un site peut répondre
+# autre chose que le fichier : seul celui dont la somme est la bonne est gardé.
 fetch() {
-    local file="$sources/${2##*/}"
-    [ -f "$file" ] || curl -sSfL --retry 3 -o "$file.part" "$2" && [ -f "$file" ] || mv "$file.part" "$file"
-    echo "$3  $file" | sha256sum -c --quiet - || { rm -f "$file"; exit 1; }
-    printf -v "$1" %s "$file"
+    local name="$1" sum="$2" file="$sources/${3##*/}" url
+    shift 2
+    for url in "" "$@"; do
+        [ -z "$url" ] || curl -sSfL --retry 3 --max-time 180 -o "$file" "$url" || true
+        if [ -f "$file" ]; then
+            if echo "$sum  $file" | sha256sum -c --status -; then printf -v "$name" %s "$file"; return; fi
+            echo "${url:-copie gardée} : $(stat -c %s "$file") octets, somme inattendue" >&2
+            rm -f "$file"
+        fi
+    done
+    echo "$name introuvable avec la bonne somme." >&2
+    exit 1
 }
-fetch tmux https://github.com/tmux/tmux/releases/download/3.8a/tmux-3.8a.tar.gz \
-    fabf29af2d69e2760f3d07aed912f281907290a25ec4459e31e4b8cff154d0c9
-fetch libevent https://github.com/libevent/libevent/releases/download/release-2.1.13-stable/libevent-2.1.13-stable.tar.gz \
-    f7e9383b8c0baa81b687e5b5eecc01beefaf1b19b64151d95ed61647fe7a315c
-fetch ncurses https://invisible-mirror.net/archives/ncurses/ncurses-6.6.tar.gz \
-    355b4cbbed880b0381a04c46617b7656e362585d52e9cf84a67e2009b749ff11
+fetch tmux fabf29af2d69e2760f3d07aed912f281907290a25ec4459e31e4b8cff154d0c9 \
+    https://github.com/tmux/tmux/releases/download/3.8a/tmux-3.8a.tar.gz
+fetch libevent f7e9383b8c0baa81b687e5b5eecc01beefaf1b19b64151d95ed61647fe7a315c \
+    https://github.com/libevent/libevent/releases/download/release-2.1.13-stable/libevent-2.1.13-stable.tar.gz
+fetch ncurses 355b4cbbed880b0381a04c46617b7656e362585d52e9cf84a67e2009b749ff11 \
+    https://invisible-mirror.net/archives/ncurses/ncurses-6.6.tar.gz \
+    https://ftp.gnu.org/gnu/ncurses/ncurses-6.6.tar.gz
 
 build() (
     arch="$1"
-    work="$RELAY_ROOT/.toolchain/build-tmux-$arch"
+    work="$MERJA_ROOT/.toolchain/build-tmux-$arch"
     prefix="$work/prefix"
     mkdir -p "$prefix"
     cd "$work"
@@ -72,7 +82,7 @@ for arch in "$@"; do
 done
 for arch in "$@"; do
     if wait "${jobs[$arch]}"; then
-        rm -rf "$output/$arch.log" "$RELAY_ROOT/.toolchain/build-tmux-$arch"
+        rm -rf "$output/$arch.log" "$MERJA_ROOT/.toolchain/build-tmux-$arch"
         echo "dist/tmux/$arch : $(sha256sum <"$output/$arch" | cut -c1-16)"
     else
         echo "échec pour $arch, voir dist/tmux/$arch.log" >&2

@@ -41,7 +41,7 @@ export function useSignIn(server: string) {
   };
 }
 
-/** Connexion d'un compte dans un vrai terminal : Relay ne voit ni code ni mot de passe. */
+/** Connexion d'un compte dans un vrai terminal : Merja ne voit ni code ni mot de passe. */
 function LoginTerminal({
   server,
   account,
