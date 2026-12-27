@@ -1,7 +1,7 @@
 /** Les logos du mur, dans l'ordre d'affichage. Le nom sert de texte de remplacement. */
 export type Brand = readonly [file: string, name: string];
 
-/** Les outils que Relay sait installer sur le serveur. Crush, sans logo fourni, est cité dans le texte. Mistral a le même logo pour son outil et ses modèles. */
+/** Les outils que Merja sait installer sur le serveur. Crush, sans logo fourni, est cité dans le texte. Mistral a le même logo pour son outil et ses modèles. */
 export const tools: readonly Brand[] = [
   ["claude", "Claude Code"],
   ["codex", "Codex"],

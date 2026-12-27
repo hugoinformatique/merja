@@ -11,8 +11,8 @@ export interface Entry {
 const EMPTY = new Set(
   (
     "a ai alors as au aussi aux avec bien ca ce cela ces cet cette comme comment dans de des dois doit donc du elle en est et " +
-    "etre eu fait faire faut il ils j je l la le les leur lui ma mais me mes moi mon n ne nos notre nous on ou par pas peut " +
-    "peux plus pour pourquoi qu quand que quel quelle quelles quels qui quoi relay s sa sans se ses si son sont sur t te tes " +
+    "etre eu fait faire faut il ils j je l la le les leur lui ma mais me merja mes moi mon n ne nos notre nous on ou par pas peut " +
+    "peux plus pour pourquoi qu quand que quel quelle quelles quels qui quoi s sa sans se ses si son sont sur t te tes " +
     "toi ton tout tu un une utiliser va vos votre vous y app appli application avoir passe possible sert servir"
   ).split(" "),
 );

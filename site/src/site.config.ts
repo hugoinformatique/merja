@@ -1,5 +1,5 @@
 /**
- * Les réglages à changer quand Relay ouvre au public.
+ * Les réglages à changer quand Merja ouvre au public.
  * Un lien laissé à `null` n'apparaît pas sur la page : aucun bouton ne mène nulle part.
  */
 export const site: {
@@ -8,8 +8,8 @@ export const site: {
   code: string | null;
   x: string | null;
 } = {
-  /** Adresse publique, par exemple "https://exemple.fr". Sans elle, la page reste hors des moteurs de recherche. */
-  url: null,
+  /** Adresse publique, donnée aussi aux aperçus de partage. À `null`, la page reste hors des moteurs de recherche. */
+  url: "https://merja.app",
   /** Page de téléchargement de l'app Mac. */
   download: null,
   /** Dépôt du code source. */

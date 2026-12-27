@@ -6,7 +6,7 @@ import { site } from "./site.config.ts";
  */
 const written = [
   [
-    "Relay est-il gratuit ?",
+    "Merja est-il gratuit ?",
     `Oui. ${
       site.code
         ? "C’est un logiciel libre, sous licence Apache 2.0."
@@ -21,12 +21,12 @@ const written = [
   ],
   [
     "Et si le serveur redémarre ?",
-    "Les programmes en cours s’arrêtent, comme sur n’importe quelle machine. Relay sait ensuite rouvrir votre conversation Claude Code ou Codex.",
+    "Les programmes en cours s’arrêtent, comme sur n’importe quelle machine. Merja sait ensuite rouvrir votre conversation Claude Code ou Codex.",
     "redemarrage reboot redemarrer plante planter crash panne perdre session reprendre",
   ],
   [
     "Quel serveur choisir ?",
-    "Une machine Linux accessible en SSH, avec au moins 4 Go de mémoire pour Claude Code et plutôt 8 Go pour Codex. Décrivez vos projets : Relay estime la taille et compare des offres. Il n’y a aucun lien rémunéré aujourd’hui.",
+    "Une machine Linux accessible en SSH, avec au moins 4 Go de mémoire pour Claude Code et plutôt 8 Go pour Codex. Décrivez vos projets : Merja estime la taille et compare des offres. Il n’y a aucun lien rémunéré aujourd’hui.",
     "hebergeur vps louer location ovh ovhcloud scaleway hetzner memoire ram processeur taille puissance debian ubuntu configuration minimum",
   ],
   [
@@ -46,22 +46,22 @@ const written = [
   ],
   [
     "Quand arrivent Windows et l’iPhone ?",
-    "Plus tard, comme l’Apple Watch. Relay commence par le Mac et aucune date n’est fixée.",
+    "Plus tard, comme l’Apple Watch. Merja commence par le Mac et aucune date n’est fixée.",
     "pc linux ios ipad android telephone mobile montre watch apple version date sortie prevu disponible",
   ],
   [
     "Par où passe mon code ?",
-    "De votre serveur à l’outil IA que vous avez choisi, comme sans Relay. L’app parle directement à votre serveur, par SSH ou Tailscale, et n’envoie aucune statistique d’usage.",
+    "De votre serveur à l’outil IA que vous avez choisi, comme sans Merja. L’app parle directement à votre serveur, par SSH ou Tailscale, et n’envoie aucune statistique d’usage.",
     "donnees vie privee confidentialite confidentiel prive espionner collecte statistiques telemetrie rgpd cloud intermediaire chiffre",
   ],
   [
     "Mon mot de passe est-il enregistré ?",
-    "Jamais. Relay s’en sert une fois, pour déposer sa propre clé SSH. Cette clé et le jeton de l’agent restent dans le Trousseau du Mac.",
+    "Jamais. Merja s’en sert une fois, pour déposer sa propre clé SSH. Cette clé et le jeton de l’agent restent dans le Trousseau du Mac.",
     "mdp password secret secrets cle ssh jeton trousseau identifiants stocke connexion",
   ],
   [
     "Faut-il installer Tailscale ?",
-    "Non. Relay l’utilise s’il est présent sur le Mac et sur le serveur. Sinon, il passe par un tunnel SSH.",
+    "Non. Merja l’utilise s’il est présent sur le Mac et sur le serveur. Sinon, il passe par un tunnel SSH.",
     "vpn tunnel reseau prive port obligatoire",
   ],
   [
@@ -75,18 +75,18 @@ const written = [
     "firewall ufw conteneur containers port ports ouvert securite pirate attaque",
   ],
   [
-    "Comment retirer Relay d’un serveur ?",
+    "Comment retirer Merja d’un serveur ?",
     "« Retirer ce serveur », dans les réglages, ferme les sessions, désinstalle l’agent et retire la clé SSH. Vos projets restent en place.",
     "supprimer desinstaller enlever effacer annuler desinstallation",
   ],
   [
     "Pourquoi macOS bloque la première ouverture ?",
-    "Relay n’a pas encore de certificat Apple. Dans les Réglages Système, « Confidentialité et sécurité », choisissez « Ouvrir quand même ».",
+    "Merja n’a pas encore de certificat Apple. Dans les Réglages Système, « Confidentialité et sécurité », choisissez « Ouvrir quand même ».",
     "gatekeeper certificat signature developpeur identifie endommage ouvrir lancer installer securite notarise",
   ],
   [
     "Qu’est-ce qui reste à vérifier ?",
-    "Relay est une version à essayer. Elle est testée sous Linux et a été compilée puis lancée sur un MacBook Air M1, jusqu’à la configuration d’un serveur Debian. Restent à vérifier sur un vrai Mac le chat de bout en bout, les autres outils, l’icône de la barre de menus et la mise à jour de l’app. La protection du serveur a été essayée sur des machines de test Debian et Ubuntu, pas encore chez un hébergeur. Les serveurs ARM et le passage entre deux vrais abonnements n’ont pas encore été essayés.",
+    "Merja est une version à essayer. Elle est testée sous Linux et a été compilée puis lancée sur un MacBook Air M1, jusqu’à la configuration d’un serveur Debian. Restent à vérifier sur un vrai Mac le chat de bout en bout, les autres outils, l’icône de la barre de menus et la mise à jour de l’app. La protection du serveur a été essayée sur des machines de test Debian et Ubuntu, pas encore chez un hébergeur. Les serveurs ARM et le passage entre deux vrais abonnements n’ont pas encore été essayés.",
     "stable beta teste test bug bugs fiable pret version arm avancement etat",
   ],
 ] as const;
