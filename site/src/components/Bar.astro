@@ -277,6 +277,13 @@ import Thread from "./Thread.astro";
     }
   }
 
+  /* Le bouton Télécharger ne tient plus dans la barre : le lien Installer et la page y mènent. */
+  @media (max-width: 900px) {
+    .get {
+      display: none;
+    }
+  }
+
   @media (max-width: 720px) {
     .bubble {
       font-size: 1rem;
@@ -284,8 +291,7 @@ import Thread from "./Thread.astro";
 
     .brand > span,
     .more,
-    .last,
-    .get {
+    .last {
       display: none;
     }
 
