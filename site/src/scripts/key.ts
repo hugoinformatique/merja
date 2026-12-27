@@ -37,7 +37,7 @@ float line(vec2 p, vec2 a, vec2 b) {
   return length(q - d * clamp(dot(q, d) / dot(d, d), 0.0, 1.0));
 }
 
-// Le fil de Relay, frappé dans l'anneau comme la marque d'un serrurier.
+// Le fil de Merja, frappé dans l'anneau comme la marque d'un serrurier.
 float emblem(vec2 p) {
   p /= 0.027;
   vec2 q = p.x < 0.0 ? -p : p;

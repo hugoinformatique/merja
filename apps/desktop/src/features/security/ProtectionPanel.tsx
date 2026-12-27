@@ -18,7 +18,7 @@ import css from "./protection.module.css";
 
 const text = t.security;
 
-/** Ce qu'il reste à faire : rien, un choix de la personne, ou rien que Relay puisse faire. */
+/** Ce qu'il reste à faire : rien, un choix de la personne, ou rien que Merja puisse faire. */
 export type Left = "nothing" | "choice" | "blocked";
 
 /** Ce qui protège déjà le serveur, et de quoi poser le reste en une fois. */

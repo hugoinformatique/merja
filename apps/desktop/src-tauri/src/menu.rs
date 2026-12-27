@@ -1,4 +1,4 @@
-//! Barre de menus. Les entrées propres à Relay sont transmises à l'interface par leur identifiant.
+//! Barre de menus. Les entrées propres à Merja sont transmises à l'interface par leur identifiant.
 
 use tauri::menu::{AboutMetadata, Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::{AppHandle, Wry};
@@ -8,24 +8,24 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         |id: &str, text: &str, keys: Option<&str>| MenuItem::with_id(app, id, text, true, keys);
     let line = || PredefinedMenuItem::separator(app);
     let about = AboutMetadata {
-        version: Some(relay_client::core::VERSION.to_owned()),
+        version: Some(merja_client::core::VERSION.to_owned()),
         ..Default::default()
     };
-    let relay = Submenu::with_items(
+    let merja = Submenu::with_items(
         app,
-        "Relay",
+        "Merja",
         true,
         &[
-            &PredefinedMenuItem::about(app, Some("À propos de Relay"), Some(about))?,
+            &PredefinedMenuItem::about(app, Some("À propos de Merja"), Some(about))?,
             &item("update", "Rechercher une mise à jour…", None)?,
             &line()?,
             &item("settings", "Réglages…", Some("Cmd+,"))?,
             &line()?,
-            &PredefinedMenuItem::hide(app, Some("Masquer Relay"))?,
+            &PredefinedMenuItem::hide(app, Some("Masquer Merja"))?,
             &PredefinedMenuItem::hide_others(app, Some("Masquer les autres"))?,
             &PredefinedMenuItem::show_all(app, Some("Tout afficher"))?,
             &line()?,
-            &PredefinedMenuItem::quit(app, Some("Quitter Relay"))?,
+            &PredefinedMenuItem::quit(app, Some("Quitter Merja"))?,
         ],
     )?;
     let session = Submenu::with_items(
@@ -81,5 +81,5 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
             &item("next", "Onglet suivant", None)?,
         ],
     )?;
-    Menu::with_items(app, &[&relay, &session, &edit, &view, &window])
+    Menu::with_items(app, &[&merja, &session, &edit, &view, &window])
 }

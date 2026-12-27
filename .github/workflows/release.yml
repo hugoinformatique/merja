@@ -24,6 +24,7 @@ jobs:
             echo "Le tag $GITHUB_REF_NAME ne correspond pas à la version $version." >&2
             exit 1
           fi
+          node scripts/notes.mjs check
       - run: scripts/toolchain.sh
       - run: scripts/build-agent.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -33,7 +34,7 @@ jobs:
           retention-days: 3
 
   app:
-    name: Relay.dmg
+    name: Merja.dmg
     needs: agents
     runs-on: macos-15
     timeout-minutes: 90
@@ -47,10 +48,10 @@ jobs:
       # Une mise à jour ne se signe que pour une étiquette. Sans clé, l'app ne cherche aucune mise à jour.
       TAURI_SIGNING_PRIVATE_KEY: ${{ github.ref_type == 'tag' && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
       TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-      RELAY_UPDATE_PUBKEY: ${{ vars.RELAY_UPDATE_PUBKEY }}
-      RELAY_UPDATE_URL: ${{ vars.RELAY_UPDATE_PUBKEY && format('https://github.com/{0}/releases/latest/download/latest.json', github.repository) || '' }}
-      RELAY_DOWNLOAD_URL: https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}
-      RELAY_TARGET: universal-apple-darwin
+      MERJA_UPDATE_PUBKEY: ${{ vars.MERJA_UPDATE_PUBKEY }}
+      MERJA_UPDATE_URL: ${{ vars.MERJA_UPDATE_PUBKEY && format('https://github.com/{0}/releases/latest/download/latest.json', github.repository) || '' }}
+      MERJA_DOWNLOAD_URL: https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}
+      MERJA_TARGET: universal-apple-darwin
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -84,26 +85,26 @@ jobs:
       - name: Contrôler la signature
         run: |
           cd apps/desktop/src-tauri/target/universal-apple-darwin/release/bundle
-          codesign --verify --deep --strict --verbose=2 macos/Relay.app
+          codesign --verify --deep --strict --verbose=2 macos/Merja.app
           if [ "${{ steps.signing.outputs.mode }}" = apple ]; then
-            xcrun stapler validate macos/Relay.app
-            spctl --assess --type execute --verbose=2 macos/Relay.app
+            xcrun stapler validate macos/Merja.app
+            spctl --assess --type execute --verbose=2 macos/Merja.app
           else
             echo "::notice::.dmg sans certificat Apple : à autoriser dans Réglages Système à la première ouverture."
           fi
       - name: Démarrer l'app
         run: |
-          apps/desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos/Relay.app/Contents/MacOS/relay-desktop &
+          apps/desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos/Merja.app/Contents/MacOS/merja-desktop &
           app=$!
           sleep 15
           kill -0 "$app" || { echo "L'app s'est arrêtée au démarrage." >&2; exit 1; }
           kill "$app"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Relay-${{ steps.signing.outputs.mode }}
+          name: Merja-${{ steps.signing.outputs.mode }}
           path: |
             apps/desktop/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
-            apps/desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos/Relay_*.app.tar.gz
+            apps/desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos/Merja_*.app.tar.gz
             apps/desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos/latest.json
           if-no-files-found: error
       - name: Effacer la clé Apple
@@ -122,7 +123,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: Relay-*
+          pattern: Merja-*
           path: livraison
           merge-multiple: true
       - name: Déposer l'app
@@ -131,9 +132,10 @@ jobs:
         run: |
           mkdir depot
           find livraison -type f \( -name '*.dmg' -o -name '*.app.tar.gz' -o -name latest.json \) -exec mv {} depot \;
+          node scripts/notes.mjs release "${GITHUB_REF_NAME#v}" > notes.md
           cd depot
           sha256sum -- * > ../SHA256SUMS
           # Jamais de préversion : GitHub l'ignore dans releases/latest, où les apps cherchent latest.json.
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --latest \
-            --title "Relay ${GITHUB_REF_NAME#v}" --notes-file ../.github/release-notes.md \
+            --title "Merja ${GITHUB_REF_NAME#v}" --notes-file ../notes.md \
             -- * ../SHA256SUMS

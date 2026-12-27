@@ -1,0 +1,161 @@
+# App iPhone : tests du noyau, compilation, essai dans un simulateur. Un Mac de GitHub se paie dix fois
+# le prix d'une machine Linux : jamais lancé tout seul, seulement à la main ou en poussant une branche ci/ios….
+name: iOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["ci/ios**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # Le noyau et la version finale d'un côté, les essais dans un simulateur de l'autre, en clair et en sombre.
+  # Les parcours se partagent en quatre, pour rester loin de la limite de temps même sur un Mac lent : les
+  # conversations (test1, test2), la voix, l'annotation et la liaison, le système et les réglages (test3 à
+  # test8), puis les écrans de travail (test96).
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Versions
+        run: xcodebuild -version && swift --version 2>&1 | head -2 && ls -d /Applications/Xcode*.app
+      - name: Compiler pour un iPhone, sans signature
+        run: bash apps/ios/scripts/build.sh iphone
+      # CarPlay attend le droit d'Apple : absent par défaut, et compilable une fois activé.
+      - name: CarPlay absent, puis activé
+        run: |
+          bash apps/ios/scripts/carplay.sh 0
+          bash apps/ios/scripts/build.sh iphone MERJA_CARPLAY=1
+          bash apps/ios/scripts/carplay.sh 1
+      - name: Noyau et liaison épinglée
+        if: ${{ !cancelled() }}
+        run: |
+          cd apps/ios
+          mkdir -p build/logs
+          node scripts/fake-agent.mjs 127.0.0.1 7411 build/link-kit > build/logs/faux-agent-noyau.log 2>&1 &
+          for _ in $(seq 50); do [ -s build/link-kit ] && break; sleep 0.1; done
+          MERJA_LINK="$(cat build/link-kit)" swift test --package-path MerjaKit 2>&1 | tee build/logs/noyau.log | grep -E "error:|✘|Test run|recorded" | head -60
+          exit "${PIPESTATUS[0]}"
+      - name: Journaux
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: iphone
+          path: apps/ios/build/logs
+          retention-days: 5
+
+  # Les écrans de la montre, à part : ils ne retardent rien d'autre.
+  montre:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compiler la montre pour le simulateur
+        run: bash apps/ios/scripts/build.sh montre
+      - name: Capturer
+        run: bash apps/ios/scripts/try.sh montre
+      - name: Journaux et captures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: montre
+          path: |
+            apps/ios/build/logs
+            apps/ios/build/captures
+          retention-days: 5
+
+  # Une seule compilation pour les huit groupes : compiler juste avant d'essayer occupait un Mac déjà trop petit.
+  simulateur:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compiler pour le simulateur
+        run: bash apps/ios/scripts/build.sh simulateur
+      # Une archive : les liens et les droits des apps ne survivent pas à un envoi fichier par fichier.
+      - name: Ranger l'app et ses essais
+        run: tar -czf app.tgz -C apps/ios/build/derived/Build Products
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: simulateur
+          path: app.tgz
+          retention-days: 1
+
+  essais:
+    needs: simulateur
+    strategy:
+      fail-fast: false
+      matrix:
+        look: [light, dark]
+        part: [conversations, voix, systeme, travail]
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Choisir les parcours
+        id: choix
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          # « Essais : test4Ile test9Liaison » dans le message du commit n'essaie que ceux-là. Une phrase qui
+          # commence pareil ne compte pas, et un nom inconnu échoue : ne rien essayer n'est pas une réussite.
+          all=$(sed -nE 's/^ *func (test[0-9]+[A-Za-z]*)\(.*/\1/p' apps/ios/UITests/MerjaUITests*.swift)
+          only=$(git log -1 --format=%B | grep -E '^Essais :( test[0-9]+[A-Za-z]*)+ *$' | head -1 | cut -d: -f2- || true)
+          for name in $only; do grep -qx "$name" <<< "$all" || { echo "Parcours inconnu : $name" >&2; exit 1; }; done
+          part=()
+          for name in $all; do
+            case $name in
+              test2Mains*|test2Annoter|test9[A-Z]*|test90*|test95*) at=voix ;;
+              test[12][A-Z]*) at=conversations ;;
+              test96*) at=travail ;;
+              *) at=systeme ;;
+            esac
+            [ "$at" = "$PART" ] || continue
+            [ -z "$only" ] || [[ " $only " = *" $name "* ]] || continue
+            part+=("$name")
+          done
+          echo "Parcours : ${part[*]:-aucun ici}"
+          echo "noms=${part[*]:-}" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.choix.outputs.noms != ''
+        with:
+          name: simulateur
+      - name: Déballer l'app
+        if: steps.choix.outputs.noms != ''
+        run: mkdir -p apps/ios/build/derived/Build && tar -xzf app.tgz -C apps/ios/build/derived/Build
+      - name: Essayer
+        if: steps.choix.outputs.noms != ''
+        env:
+          LOOK: ${{ matrix.look }}
+          NAMES: ${{ steps.choix.outputs.noms }}
+        run: |
+          read -ra names <<< "$NAMES"
+          bash apps/ios/scripts/try.sh "$LOOK" "${names[@]}"
+      - name: Journaux et captures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: essais-${{ matrix.look }}-${{ matrix.part }}
+          path: |
+            apps/ios/build/logs
+            apps/ios/build/captures
+          retention-days: 5

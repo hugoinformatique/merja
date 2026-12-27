@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Rassemble les licences de tout ce que Relay embarque dans THIRD-PARTY-LICENSES.txt.
+// Rassemble les licences de tout ce que Merja embarque dans THIRD-PARTY-LICENSES.txt.
 //   node scripts/licenses.mjs           réécrit le fichier
 //   node scripts/licenses.mjs --check   échoue s'il n'est plus à jour
 //
@@ -121,8 +121,8 @@ function others() {
 }
 
 const parts = [
-  ...crates("Cargo.toml", "relay-agent", ["x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl"]),
-  ...crates("apps/desktop/src-tauri/Cargo.toml", "relay-desktop", ["aarch64-apple-darwin", "x86_64-apple-darwin"]),
+  ...crates("Cargo.toml", "merja-agent", ["x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl"]),
+  ...crates("apps/desktop/src-tauri/Cargo.toml", "merja-desktop", ["aarch64-apple-darwin", "x86_64-apple-darwin"]),
   ...modules(),
   ...others(),
 ];
@@ -135,10 +135,10 @@ for (const part of unique) {
 const bare = unique.filter((part) => !part.apache && part.texts.length === 0);
 const line = "=".repeat(80);
 const content = [
-  "THIRD-PARTY SOFTWARE IN RELAY",
+  "THIRD-PARTY SOFTWARE IN MERJA",
   "",
-  "Relay is licensed under the Apache License 2.0, see LICENSE. It includes the software listed below, under",
-  "its own licenses. When a component offers a choice that includes Apache-2.0, Relay uses it under Apache-2.0.",
+  "Merja is licensed under the Apache License 2.0, see LICENSE. It includes the software listed below, under",
+  "its own licenses. When a component offers a choice that includes Apache-2.0, Merja uses it under Apache-2.0.",
   "",
   "Written by scripts/licenses.mjs. Do not edit by hand.",
   "",

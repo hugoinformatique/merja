@@ -11,7 +11,7 @@ export type Size = (typeof SIZES)[number];
 /** Cœurs habituels d'un VPS de cette taille. */
 export const CORES: Record<Size, number> = { 4: 2, 8: 4, 16: 6, 32: 8 };
 
-// Estimation de Relay, en Go. Un serveur de développement Next.js a été relevé à 1,9 Go et une
+// Estimation de Merja, en Go. Un serveur de développement Next.js a été relevé à 1,9 Go et une
 // session d'agent à moins de 0,2 Go ; Claude Code demande 4 Go au minimum, Codex en conseille 8.
 const SYSTEM = 1.5;
 const PROJECT = 1.75;

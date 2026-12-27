@@ -1,4 +1,4 @@
-# Brief de la page Relay
+# Brief de la page Merja
 
 Écrit le 24/12/2026, refait le même jour après le rejet de la première version.
 
@@ -6,7 +6,7 @@
 
 - **Public** : des gens qui font déjà travailler Claude Code ou Codex sur leur Mac, et qui arrivent depuis un message sur X.
 - **Besoin** : laisser tourner un agent sans garder le Mac ouvert.
-- **Action** : comprendre en dix secondes ce que fait Relay. Le téléchargement n'existe pas encore : la page le dit et ne montre aucun bouton mort. Tout se règle dans `src/site.config.ts`.
+- **Action** : comprendre en dix secondes ce que fait Merja. Le téléchargement n'existe pas encore : la page le dit et ne montre aucun bouton mort. Tout se règle dans `src/site.config.ts`.
 
 ## 2. Sources
 
@@ -38,9 +38,9 @@ Deuxième version. La première (un portable dessiné qui se fermait) a été re
 ## 5. Animations signature
 
 1. **La nuit tombe** : au défilement, l'horizon descend et s'éteint pendant qu'un bord de nuit, courbe et net, traverse la fenêtre du clair au sombre. La session, elle, est toujours là. Aucun défilement détourné.
-2. **Le relais** : dans le bento, une seule petite vue joue à la fois, puis passe la main à la suivante (`src/scripts/relay.ts`), dans l'ordre de lecture et parmi celles qu'on voit. Chacune montre sa fonction : une goutte passe de la session à ses sous-agents par un col, la conversation repasse le sien après l'arrêt, les commits s'allument de gauche à droite, le chat devient terminal. Le pointeur lance la case qu'il survole ; dès qu'on répond à la question ou qu'on choisit une vue, la case ne bouge plus toute seule. La lumière coule par le col quand une paire joue.
+2. **Le relais** : dans le bento, une seule petite vue joue à la fois, puis passe la main à la suivante (`src/scripts/turns.ts`), dans l'ordre de lecture et parmi celles qu'on voit. Chacune montre sa fonction : une goutte passe de la session à ses sous-agents par un col, la conversation repasse le sien après l'arrêt, les commits s'allument de gauche à droite, le chat devient terminal. Le pointeur lance la case qu'il survole ; dès qu'on répond à la question ou qu'on choisit une vue, la case ne bouge plus toute seule. La lumière coule par le col quand une paire joue.
 3. **Le mur respire** : les ronds flottent, la nappe se creuse autour d'eux avec un écart constant et le couchant coule dedans. Tout ballotte un peu au défilement, et la matière s'écarte sous le doigt ou le pointeur. Les logos suivent leur case, de quelques pixels seulement : ils restent lisibles.
-4. **La clé** : une clé de métal arrive pleine, puis se taille d'une entaille par protection. Elle a les cotes d'une vraie clé de porte : 5,5 cm de long, une lame de 8,6 mm rainurée, des dents en V qui se touchent, un épaulement, un anneau percé où le fil de Relay est frappé comme la marque d'un serrurier. Chaque coup détache une goutte de métal qui vole vers son réglage et l'éclaire. Une fois finie, la clé fait un tour sur elle-même et le cinquième texte, le retour automatique, s'éclaire. Elle reflète le couchant du bas de page. La première version, aussi large que la page pour aligner chaque entaille sur son texte, était onze fois plus longue que haute : jugée trop allongée. Au pointeur, elle s'incline et l'entaille du réglage survolé rougeoie ; un clic lui refait faire un tour. Elle remplace une scène abstraite (une peau qui renvoyait des robots), rejetée. Ni cadenas, ni bouclier, ni rouge.
+4. **La clé** : une clé de métal arrive pleine, puis se taille d'une entaille par protection. Elle a les cotes d'une vraie clé de porte : 5,5 cm de long, une lame de 8,6 mm rainurée, des dents en V qui se touchent, un épaulement, un anneau percé où le fil de Merja est frappé comme la marque d'un serrurier. Chaque coup détache une goutte de métal qui vole vers son réglage et l'éclaire. Une fois finie, la clé fait un tour sur elle-même et le cinquième texte, le retour automatique, s'éclaire. Elle reflète le couchant du bas de page. La première version, aussi large que la page pour aligner chaque entaille sur son texte, était onze fois plus longue que haute : jugée trop allongée. Au pointeur, elle s'incline et l'entaille du réglage survolé rougeoie ; un clic lui refait faire un tour. Elle remplace une scène abstraite (une peau qui renvoyait des robots), rejetée. Ni cadenas, ni bouclier, ni rouge.
 5. **La goutte passe** : du champ à la réponse, à chaque question. Elle gonfle le col au passage (`src/scripts/goo.ts`). La question choisie glisse de sa place jusqu'à sa bulle.
 6. **La lumière écrite** : les signes arrivent un à un, de gauche à droite. Puis la lumière s'allume sur le Mac, passe au serveur et s'y attarde (`src/scripts/glyphs.ts`). Sous le pointeur, une loupe.
 
@@ -79,4 +79,4 @@ Sur un vrai iPhone, le mur s'affichait correctement avant son animation. Pas vé
 
 ## 8. Avant la mise en ligne
 
-Remplir `src/site.config.ts` : adresse publique, téléchargement, dépôt, compte X. Sans adresse, la page reste hors des moteurs de recherche et n'annonce pas d'image de partage.
+Remplir `src/site.config.ts` : téléchargement, dépôt, compte X. L'adresse publique y est, `https://merja.app` : la page s'ouvre aux moteurs de recherche et annonce son image de partage dès qu'elle est en ligne.

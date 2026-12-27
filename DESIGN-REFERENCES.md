@@ -1,4 +1,4 @@
-# Références d'interface Relay (nom provisoire)
+# Références d'interface Merja
 
 Date : 2026-12-22. Recherche faite avant tout code d'interface. Stack visée : React et TypeScript dans Tauri (`ARCHITECTURE.md`).
 Les mesures sont estimées à l'oeil sur des vignettes (800 px de large pour Refero), pas relevées dans les fichiers sources.
@@ -208,6 +208,123 @@ autres, gris pour celles qui n'existent plus. Le nom est écrit en toutes lettre
 le sens seule. Seul un commit nouveau s'anime. Dans la barre de menus, une même bulle pour les trois états ; la
 seule forme pleine est celle qui demande une réponse.
 
+## État des services et pull requests
+
+Recherche du 24/12/2026, avant le premier code de ces deux écrans.
+
+| Service | Requête | Résultat |
+|---|---|---|
+| 21st | page de statut avec incidents | Frises de disponibilité sur 60 ou 90 jours (Uptime Card, Status Bar). Écartées : Merja n'a pas cet historique |
+| 21st | relecture d'une pull request | Très utile : [Pull Request Card](https://21st.dev/@aadixc0de/components/pull-request-card), fichiers, vérifications, accord, fusion, une ligne chacun puis une seule action |
+| Refero | liste de pull requests | GitHub seulement : liste dense à étiquettes et arbre de fichiers. Gardé : fichiers repliables |
+| Refero | page de statut | Utile : [Zendesk](https://refero.design/pages/7957c520-682f-4b22-ba1d-d86b77ed661c), la réponse en une phrase, le détail ensuite |
+| Palate | outil de développeur calme | Faible : pages d'accueil (Lovable, Checkly) |
+| Subframe | relecture entre collègues | [Interfere](https://interfere.com/) : le problème en tête, l'activité ensuite |
+| Bencho | registre | Rien à intégrer : effets isolés |
+
+- **État des services** : une phrase répond d'abord, « vos fournisseurs n'annoncent aucune panne ». Seul ce qui
+  va mal prend une couleur ; le reste est écrit en gris, sans pastille verte.
+- Le message du fournisseur est cité tel quel, avec son heure, et n'est pas traduit.
+- **Pull requests, liste** : trois groupes selon ce qui est attendu de la personne, et non selon l'état GitHub.
+  Un seul mot d'état par ligne, le plus bloquant. Ni étiquettes ni avatars.
+- **Pull requests, détail** : trois lignes (vérifications, relectures, fusion) puis une seule action en avant,
+  « Donner votre avis » ou « Fusionner » selon le moment. La fusion absente est expliquée, jamais grisée.
+- Les fichiers se replient, ouverts d'office jusqu'à trois. Les échanges réglés sont rangés à part.
+
+## App iPhone
+
+Recherche du 24/12/2026, avant le premier code de l'app.
+
+| Service | Requête | Résultat |
+|---|---|---|
+| Refero | étapes d'un agent, conversation mobile | Très utile : [étapes de Meta AI](https://refero.design/screens/aab32531-b454-462a-833b-525436228dca) (un filet relie les gestes), [Dot](https://refero.design/screens/34e5c6a5-678a-4523-b79b-81e2cba4a51a) (réponse sans bulle), blocs de code de ChatGPT |
+| 21st | carte à décider d'un geste | [Swipe Deck](https://21st.dev/@ddoemonn/components/swipe-deck) et [sa variante](https://21st.dev/@starc007/components/beui-swipe-deck) : la suivante se devine derrière |
+| Bencho | registre | Idée de `slide-confirm`, réécrite : une décision lourde demande une longue course |
+| Subframe, Palate | app mobile de suivi | Rien retenu |
+
+- **Accueil** : une phrase, pas un tableau de bord. Ce qui attend une réponse passe avant ce qui travaille.
+- **Le geste** : autoriser à droite, refuser à gauche. Un cran haptique à 112 points marque la décision, et la carte prend
+  la couleur de l'issue. Les boutons restent visibles : le geste est un raccourci, pas une devinette.
+- **La goutte** : pleine et bleue au travail, ambre quand elle attend, cochée à la fin. La même dans l'app, l'île et les
+  widgets. C'est la seule chose qui bouge d'elle-même, et seulement au travail.
+- **L'île** : fermée, la goutte et le temps ; ouverte, la demande et deux réponses. Jamais plus d'une phrase.
+- **Conversation** : les réponses de l'agent sans bulle, ses gestes réunis en une ligne qui se déplie.
+- **Verre** : barres, composeur et touches seulement. Le contenu reste sur des surfaces pleines.
+
+## Serveurs, dictée, file de demandes et relecture
+
+Recherche du 25/12/2026, avant le premier code de ces quatre écrans.
+
+| Service | Requête | Résultat |
+|---|---|---|
+| 21st | choix d'un espace en tête de barre latérale | [Animated Sidebar](https://21st.dev/@starc007/components/animated-sidebar), [SidebarShowcase](https://21st.dev/@ruixen.ui/components/sidebar-showcase) : le nom, un double chevron |
+| 21st | saisie avec pièces jointes et voix | [Prompt Input](https://21st.dev/@aadixc0de/components/prompt-input) pour les pièces ; rien d'utile sur la voix |
+| 21st | file de messages | Très utile : [Queued Messages](https://21st.dev/@aadixc0de/components/queued-messages), les messages en attente au-dessus du champ |
+| 21st | relecture d'un diff | [Diff Viewer](https://21st.dev/@aadixc0de/components/diff-viewer), [Diff Review](https://21st.dev/@ds-spec/components/diff-review), [Commit](https://21st.dev/@syeddhasnainn/components/commit) |
+| Refero | fichiers modifiés | [GitHub](https://refero.design/pages/4b64c360-ee73-4c4e-91e2-1c7a9b923f8b) (liste à gauche, « Viewed »), [Factory](https://refero.design/pages/3125417b-eb19-41db-83d8-6ea1cd50194b) (panneau à côté de la conversation) |
+| Refero | tâches confiées à un agent | [Factory](https://refero.design/pages/57adf515-b9df-4d69-b1e5-635094067a1e) : une ligne par tâche, l'état en un mot |
+| Refero | dictée sur iPhone | Très utile : [Voicenotes](https://refero.design/screens/c1ef1e43-4ff1-4f8c-9c4c-abd5d7d4a4f5) : annuler, l'onde, valider |
+| Subframe, Palate | mêmes sujets | Pages d'accueil seulement, rien retenu |
+| Bencho | registre | `voice-note` et `checklist` lus, rien à intégrer |
+
+- **Serveurs** : un seul endroit, le nom du serveur affiché. Ce qui attend ailleurs s'y compte ; le reste ne se signale pas.
+- **Dictée** : l'enregistrement prend la place du champ, avec trois éléments, annuler, l'onde, valider. L'onde suit la vraie
+  voix : plate, elle dit que le micro n'entend rien. Le texte arrive dans le champ, jamais envoyé.
+- **Suite** : posée sur la saisie, dans le même verre, une ligne par demande. L'état tient en une phrase, qui dit ce que la
+  suite attend. Les actions d'une ligne n'apparaissent qu'au survol ou au clavier ; sur iPhone, un menu.
+- **Copies et équipes** : trois choix en toutes lettres, avec ce que chacun change. Une équipe se lit par le retrait sous
+  celle qui la dirige. Pas de nouvelle recherche : l'écran reprend les listes de Merja.
+- **Relecture** : une seule colonne, les fichiers l'un sous l'autre comme dans les pull requests de Merja, plutôt que la liste à
+  gauche de GitHub. La case est à côté de la ligne : choisir n'est pas déplier. Le message et le bouton restent en bas
+  pendant la lecture, sur un fond plein. Un refus montre la réponse du projet, sans la cacher derrière un détail.
+- **App en développement sur iPhone** : les gestes et la barre de Safari, sans autre décor. Le seul bouton de Merja est celui
+  qui montre la page à l'agent. Pas de nouvelle recherche : l'écran suit les barres d'iOS.
+
+## Tâches programmées, historique, tickets et nouveautés
+
+Recherche du 26/12/2026, avant le premier code de ces écrans.
+
+| Service | Requête | Résultat |
+|---|---|---|
+| 21st | tâches programmées | Très utile : [Cron Scheduler](https://21st.dev/@infiniterraetincelle/components/cron-scheduler), la liste, le réglage, les prochains passages et les derniers |
+| 21st | historique de conversations, recherche | [Thread List](https://21st.dev/@aadixc0de/components/thread-list) (groupes par jour), [Command Palette](https://21st.dev/@adobe/components/tailwind-commandpalette) |
+| 21st | nouveautés d'une version | [Tabbed Changelog](https://21st.dev/@olewandowski1/components/changelog-2), [Changelog](https://21st.dev/@mohammadshehadeh/components/changelog-01) : titre puis une phrase ; pastilles écartées |
+| Refero | tâches confiées à une IA | [Hark](https://refero.design/pages/9943c441-fe13-424d-aef9-65c6f4c51739) (le nom, puis « une fois le 20 octobre à 17:10 »), [Perplexity](https://refero.design/pages/c79384ee-a9ee-418a-9216-6251954dc2c4) (demande, lieu, rythme et heure sur une ligne) |
+| Refero | versions à restaurer | [Typefully](https://refero.design/pages/ce6fa2dc-56de-475f-aef5-54dcb5f6a1c7) : on lit la version avant de la reprendre ; [Memotron](https://refero.design/pages/081af76d-a4f3-4077-8a02-e568551d803d) : l'heure à gauche, le fait à droite |
+| Refero | résumé d'une journée | [Sunsama](https://refero.design/pages/e449651f-7688-4668-ac69-41a1a17010ff) : le jour pour titre, les faits marquants, le temps à part |
+| Refero | nouveautés après une mise à jour | [Suno](https://refero.design/pages/c00f4b29-7d5c-4422-bb3e-2f6ba94dd5cd), [Linear](https://refero.design/pages/15ebd004-2fff-4aa6-a931-e0a5202a4864), [historique de l'App Store](https://refero.design/pages/08930dc4-13ed-42f8-b2ba-fd1b564a71cb) |
+| Subframe, Palate | journal de versions d'un outil de développement | Pages d'accueil seulement, rien retenu |
+| Bencho | registre (45 blocs) | `context-meter` et `slide-confirm` regardés dans la liste, rien à intégrer |
+
+- **Tâches programmées** : une ligne dit le nom, le rythme en toutes lettres et le prochain passage. Jamais d'expression cron à
+  l'écran. Le réglage se lit comme une phrase : quoi, où, quand. Un passage manqué ou refusé se dit sur la ligne.
+- **Demandes enregistrées** : pas d'écran à part. Elles s'ouvrent depuis la saisie, là où elles servent, et se rangent dans les Réglages.
+- **Retour en arrière** : chaque demande envoyée est un point. On voit d'abord ce qui sera défait, fichier par fichier, puis on confirme.
+  Le retour est lui-même un point : il s'annule.
+- **Recherche** : dans la palette ⌘K, sous les commandes, pas une seconde fenêtre. L'extrait montre les mots trouvés.
+- **Résumé du jour** : la date pour titre, puis les projets dans l'ordre du travail. Des faits lus dans les journaux, aucun
+  commentaire et aucun graphique : une journée calme donne une page courte.
+- **Tickets** : dans la vue des pull requests, en deuxième onglet, avec les mêmes lignes. Une seule action forte, confier à un agent.
+- **Quoi de neuf** : du texte, un titre et une phrase par nouveauté, puis les corrections et la sécurité plus serrées. Ni pastille,
+  ni image, ni série de cartes. « Essayer » mène à l'écran.
+
+## Montre
+
+Recherche du 26/12/2026, avant le premier code de l'app de la montre.
+
+| Service | Requête | Résultat |
+|---|---|---|
+| Refero | réponse vocale, gros bouton micro, aperçu avant envoi | Un écran d'écoute avec un seul bouton rond (TikTok) : rien d'autre à l'écran que le geste attendu |
+| 21st | réponse vocale sur montre | [Dictation Button](https://21st.dev/@aadixc0de/components/dictation-button), pensé pour le web : rien repris |
+| Subframe, Palate | produits à la voix, fond sombre | Des pages de présentation, pas d'écran de montre : rien retenu |
+| Bencho | registre | `voice-note`, `slide-confirm` : un glissé se prête mal à un écran de 40 mm, rien repris |
+
+- **Un geste** : la session la plus utile, trois lignes de son dernier message, puis le micro sur toute la largeur.
+- **La dictée est celle du système** ; le texte reste trois secondes à l'écran avec « Annuler », puis part. Avec
+  VoiceOver, rien ne part sans toucher « Envoyer ». Les boutons d'autorisation suivent le même chemin : un doigt qui
+  glisse sur le poignet n'autorise rien.
+- **Mêmes couleurs et même goutte** que l'app iPhone, en sombre.
+
 ## Les deux directions étudiées
 
 ### A. Atelier (trois zones, calme et familier)
@@ -233,3 +350,27 @@ seule forme pleine est celle qui demande une réponse.
 - Aucun écran trouvé pour les limites 5 h / 7 jours ni pour une session interrompue : ces deux motifs sont à concevoir et à tester.
 - Verre natif de macOS non évalué ici : seulement compilé. Mise en page contrôlée dans WebKit 27 sous
   Linux, flous contrôlés dans Chromium. À valider sur un Mac.
+
+### Recherche du 26/12/2026, fenêtre « Quoi de neuf »
+
+Faite après le premier jet, pour le vérifier. Aucun code tiers repris.
+
+- Refero, la plus utile : [Linear, fenêtre Changelog](https://refero.design/pages/ababae11-b1a2-4fdd-bae3-17e69869cbeb),
+  le neuf en entier puis améliorations et corrections à part. [Apollo](https://refero.design/pages/d8e2ae7d-58c9-4846-a88c-8b3fbb560277) :
+  pied fixe et deux actions. Les images et liens dans le texte sont écartés.
+- 21st : [liste de changements](https://21st.dev/@shadcnstore/components/changelog-4) et
+  [changelog](https://21st.dev/@mohammadshehadeh/components/changelog-01) ; leurs pastilles colorées sont écartées.
+- Palate et Subframe : apport nul, leurs catalogues sont des pages de présentation. Bencho : registre lu, aucun bloc utile.
+
+Retenu : une colonne, titre et date sur une ligne, nouveautés décrites, le reste en listes denses, pied toujours visible.
+
+## Panneau de la barre de menus
+
+Recherche du 26/12/2026.
+
+| Service | Requête | Résultat |
+|---|---|---|
+| 21st | « menu bar popover with task list and inline reply » | [Notification Panel](https://21st.dev/@uvain/components/notification-panel) : réponse dans la ligne, groupes |
+| Refero | « menu bar popover inbox with quick reply » | [Missive](https://refero.design/pages/a807dbf1-b8fe-4595-b20c-bab5e5997b74) : densité, lignes plates |
+| Subframe, Palate, Bencho | | rien retenu |
+

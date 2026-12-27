@@ -5,7 +5,7 @@ import { setup, test } from "./app";
 
 test.use({ demo: true });
 
-const SHOTS = process.env.RELAY_SHOTS;
+const SHOTS = process.env.MERJA_SHOTS;
 
 async function shoot(page: Page, name: string) {
   if (!SHOTS) return;

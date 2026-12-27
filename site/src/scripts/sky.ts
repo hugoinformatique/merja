@@ -1,5 +1,5 @@
 /**
- * La lumière de Relay : un couchant liquide dessiné par un shader, sans bibliothèque.
+ * La lumière de Merja : un couchant liquide dessiné par un shader, sans bibliothèque.
  * Le dégradé est celui du bas de page ; sans WebGL, un dégradé CSS reste affiché à sa place.
  */
 export const COMMON = `
@@ -52,7 +52,7 @@ void main() {
 }`;
 
 /** Le bento : la lumière part de la case du serveur et coule vers un coin par son col. `ember` : une lueur plus petite, ailleurs. */
-export const RELAY = `${COMMON}
+export const MERJA = `${COMMON}
 uniform vec4 heart;
 uniform vec4 pull;
 uniform vec4 ember;

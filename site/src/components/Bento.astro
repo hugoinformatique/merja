@@ -76,7 +76,7 @@ const talk = [
     </svg>
     <div class="text">
       <h3>La conversation se rouvre</h3>
-      <p>Au redémarrage du serveur, les programmes s’arrêtent. Relay reprend là où elle en était.</p>
+      <p>Au redémarrage du serveur, les programmes s’arrêtent. Merja reprend là où elle en était.</p>
     </div>
   </div>
 
@@ -1048,8 +1048,8 @@ const talk = [
 
 <script>
   import { body, neck, passage, type Box } from "../scripts/liquid.ts";
-  import { relay } from "../scripts/relay.ts";
-  import { RELAY, sky } from "../scripts/sky.ts";
+  import { takeTurns } from "../scripts/turns.ts";
+  import { MERJA, sky } from "../scripts/sky.ts";
 
   const bento = document.querySelector<HTMLElement>("[data-bento]");
   const stream = bento?.querySelector<HTMLElement>(".stream");
@@ -1160,7 +1160,7 @@ const talk = [
       clock.textContent = `${Math.floor(seconds / 60)} min ${String(seconds % 60).padStart(2, "0")}`;
     };
 
-    const show = relay(bento, {
+    const show = takeTurns(bento, {
       question: () => lean(1 - leaning),
       modes: () => modes.forEach((mode) => (mode.checked = !mode.checked)),
       tick,
@@ -1170,7 +1170,7 @@ const talk = [
     const pull = [0, 0, 0, 0];
     let ember = 0;
     let warm = 0;
-    sky(canvas, RELAY, (still) => {
+    sky(canvas, MERJA, (still) => {
       const scale = canvas.height / Math.max(1, canvas.clientHeight);
       const { x, y, width, height } = box("heart");
       const [one, two] = [box("restart"), box("modes")];

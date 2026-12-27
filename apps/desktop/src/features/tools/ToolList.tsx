@@ -17,7 +17,7 @@ const text = t.tools;
 export const useTools = (server: string, latest = false) =>
   useApi<Tool[]>(server, "tools", latest ? "/v1/tools?latest=true" : "/v1/tools");
 
-/** Au moins un outil prêt. Relay ne sait pas si ceux du catalogue sont connectés : installés suffit. */
+/** Au moins un outil prêt. Merja ne sait pas si ceux du catalogue sont connectés : installés suffit. */
 export function useToolsReady(server: string): boolean {
   const tools = useTools(server).data;
   const accounts = useAccounts(server).data?.accounts;

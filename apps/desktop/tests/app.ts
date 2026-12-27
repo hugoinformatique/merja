@@ -5,10 +5,18 @@ import { once } from "node:events";
 import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
-const WEB = process.env.RELAY_WEB ?? `${ROOT}/apps/desktop/dist-bridge`;
+const WEB = process.env.MERJA_WEB ?? `${ROOT}/apps/desktop/dist-bridge`;
+
+export interface Target {
+  host: string;
+  port: number;
+  user: string;
+}
 
 export interface Vps {
-  target: { host: string; port: number; user: string };
+  target: Target;
+  /** Deuxième serveur, si le test l'a demandé. */
+  second: Target | null;
   home: string;
   password: string;
 }
@@ -36,7 +44,9 @@ export const test = base.extend<{
   demo: boolean;
   bare: boolean;
   admin: boolean;
+  second: boolean;
   update: string;
+  notes: string;
 }>({
   // Le pont applique la politique de contenu de l'app livrée : aucun écran ne doit s'y heurter.
   page: async ({ page }, provide) => {
@@ -50,9 +60,11 @@ export const test = base.extend<{
   demo: [false, { option: true }],
   bare: [false, { option: true }],
   admin: [false, { option: true }],
+  second: [false, { option: true }],
   update: ["", { option: true }],
-  stage: async ({ demo, bare, admin, update }, provide) => {
-    const given = Object.entries({ demo, bare, admin }).flatMap(([name, on]) =>
+  notes: ["", { option: true }],
+  stage: async ({ demo, bare, admin, second, update, notes }, provide) => {
+    const given = Object.entries({ demo, bare, admin, second }).flatMap(([name, on]) =>
       on ? [`--${name}`] : [],
     );
     const core = spawn(
@@ -60,7 +72,11 @@ export const test = base.extend<{
       ["--port", "0", "--web", WEB, ...given],
       {
         stdio: ["ignore", "pipe", "inherit"],
-        env: { ...process.env, ...(update && { RELAY_DEMO_UPDATE: update }) },
+        env: {
+          ...process.env,
+          ...(update && { MERJA_DEMO_UPDATE: update }),
+          ...(notes && { MERJA_DEMO_NOTES: notes }),
+        },
       },
     );
     const { url, ...vps } = JSON.parse(await firstLine(core, /^\{/)) as Vps & { url: string };
@@ -93,26 +109,37 @@ export async function expectScreen(page: Page, text: string, timeout = 15_000): 
   await expect.poll(read, { timeout }).toContain(text);
 }
 
+type Until = "login" | "network" | "agent" | "secure" | "tools" | "verify" | "done";
+
 /** Mène la configuration jusqu'à l'étape demandée. */
-export async function setup(
-  page: Page,
-  { url, vps }: Stage,
-  until: "login" | "network" | "agent" | "secure" | "tools" | "verify" | "done",
-): Promise<void> {
+export async function setup(page: Page, { url, vps }: Stage, until: Until): Promise<void> {
   await page.goto(url);
+  await configure(page, vps.target, vps.password, until);
+}
+
+/** La même chose, depuis le choix de la machine. */
+export async function configure(
+  page: Page,
+  target: Target,
+  password: string,
+  until: Until = "done",
+): Promise<void> {
   await page.getByRole("button", { name: /^Sur un VPS/ }).click();
-  await page.getByLabel("Adresse du serveur").fill(vps.target.host);
-  await page.getByLabel("Port SSH").fill(`${vps.target.port}`);
-  await page.getByLabel("Utilisateur").fill(vps.target.user);
+  await page.getByLabel("Adresse du serveur").fill(target.host);
+  await page.getByLabel("Port SSH").fill(`${target.port}`);
+  await page.getByLabel("Utilisateur").fill(target.user);
   await page.getByRole("button", { name: "Continuer" }).click();
   await page.getByLabel("Mot de passe", { exact: true }).last().waitFor();
   if (until === "login") return;
-  await page.locator("input[type=password]").fill(vps.password);
+  await page.locator("input[type=password]").fill(password);
   await page.getByRole("button", { name: "Se connecter" }).click();
-  const network = page.getByRole("button", { name: "Continuer avec SSH" });
-  await network.waitFor();
-  if (until === "network") return;
-  await network.click();
+  await page.getByRole("button", { name: "Continuer avec SSH" }).waitFor();
+  if (until !== "network") await finish(page, until);
+}
+
+/** Reprend au choix du réseau. */
+export async function finish(page: Page, until: Until = "done"): Promise<void> {
+  await page.getByRole("button", { name: "Continuer avec SSH" }).click();
   const install = page.getByRole("button", { name: "Installer l’agent" });
   await install.waitFor();
   if (until === "agent") return;
@@ -135,8 +162,25 @@ export async function setup(
   await verify.waitFor();
   if (until === "verify") return;
   await verify.click();
-  await page.getByRole("button", { name: "Ouvrir Relay" }).click();
+  await page.getByRole("button", { name: "Ouvrir Merja" }).click();
   await page.getByRole("navigation", { name: "Navigation" }).waitFor();
+}
+
+const SHOTS = process.env.MERJA_SHOTS;
+
+/** Captures à la demande : `MERJA_SHOTS=dossier`. */
+export async function shoot(page: Page, name: string): Promise<void> {
+  if (!SHOTS) return;
+  for (const width of [1180, 760]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      await page.waitForTimeout(350);
+      await page.screenshot({ path: `${SHOTS}/${name}-${width}-${colorScheme}.png` });
+    }
+  }
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.setViewportSize({ width: 1180, height: 760 });
 }
 
 /** Passe par le cœur, comme le ferait l'interface. */

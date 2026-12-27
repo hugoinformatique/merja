@@ -54,6 +54,9 @@ export function useLink(server: string): LinkStatus {
   return useSyncExternalStore(links.subscribe, () => links.get()[server] ?? CONNECTING);
 }
 
+export const useLinks = (): Record<string, LinkStatus> =>
+  useSyncExternalStore(links.subscribe, links.get);
+
 /** Tâche en cours ou terminée, d'après les événements puis d'après l'agent. */
 export function useJob(server: string, id: string | undefined): Job | undefined {
   const live = useSyncExternalStore(jobs.subscribe, () => (id ? jobs.get()[id] : undefined));
@@ -91,7 +94,22 @@ function refresh(queryKey: string[]) {
   void client.invalidateQueries({ queryKey });
 }
 
+let asleep = false;
+const missed = new Set<string>();
+
+/** Page cachée : ce que disent les agents ne fait rien relire, jusqu'au réveil, qui rattrape tout. */
+export function doze(sleeping: boolean): void {
+  asleep = sleeping;
+  if (sleeping) return;
+  for (const server of missed) handle({ type: "agent", server, event: { type: "resync" } });
+  missed.clear();
+}
+
 export function handle(event: CoreEvent): void {
+  if (asleep && event.type === "agent") {
+    missed.add(event.server);
+    return;
+  }
   if (event.type === "link") {
     links.set({ ...links.get(), [event.server]: event.status });
     if (event.status.state === "online") chatChanged(event.server);
@@ -138,9 +156,10 @@ export function refreshState(): Promise<void> {
 /** Lit une route de l'agent, puis la relit quand il signale un changement de `topic`. */
 export function useApi<T>(
   server: string,
-  topic: Topic | "config" | "health" | "library" | "needs" | "ports" | "security",
+  topic:
+    Topic | "config" | "health" | "library" | "needs" | "ports" | "pulls" | "security" | "voice",
   path: string | null,
-  options: { refetchInterval?: number } = {},
+  options: { refetchInterval?: number; refetchOnMount?: "always" } = {},
 ): UseQueryResult<T, Failure> {
   const online = useLink(server).state === "online";
   return useQuery<T, Failure>({

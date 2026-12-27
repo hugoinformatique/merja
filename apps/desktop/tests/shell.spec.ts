@@ -41,8 +41,8 @@ test("fenêtre principale : sessions, onglets, projets et reprise", async ({ pag
 
   await newIn(page, "facturation", "Terminal");
   await expect(page.getByRole("tab")).toHaveCount(2);
-  await page.keyboard.type("echo relay-$((40+2))\n");
-  await expectScreen(page, "relay-42");
+  await page.keyboard.type("echo merja-$((40+2))\n");
+  await expectScreen(page, "merja-42");
 
   // Retour à la première session : le contenu est encore là, sans nouvelle connexion.
   await page.getByRole("tab").first().click();
@@ -63,6 +63,8 @@ test("fenêtre principale : sessions, onglets, projets et reprise", async ({ pag
   await nav.getByRole("button", { name: "Réglages" }).click();
   await expect(page.getByText("Appareils autorisés")).toBeVisible();
   await expect(page.getByText("cet appareil")).toBeVisible();
+  // La dernière ligne rejoint le contenu au ras de la fenêtre : aucun coin rond ne la coupe.
+  await expect(page.locator("[data-shore-sheet]")).toHaveCSS("border-bottom-left-radius", "0px");
   const look = page.getByRole("radiogroup", { name: "Apparence" });
   await look.getByRole("radio", { name: "Sombre" }).click();
   await expect(look.getByRole("radio", { name: "Sombre" })).toBeChecked();
@@ -77,7 +79,7 @@ test("fenêtre principale : sessions, onglets, projets et reprise", async ({ pag
   await page.reload();
   await expect(page.getByRole("tab")).toHaveCount(2);
   await page.getByRole("tab").nth(1).click();
-  await expectScreen(page, "relay-42");
+  await expectScreen(page, "merja-42");
 
   // Terminer la session referme son onglet.
   await nav

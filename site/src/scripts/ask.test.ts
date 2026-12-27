@@ -14,10 +14,10 @@ test("chaque question écrite se retrouve elle-même", () => {
 
 test("des questions posées autrement mènent à la bonne réponse", () => {
   const asked: Record<string, string> = {
-    "c'est combien ?": "Relay est-il gratuit ?",
-    "ça coûte cher ?": "Relay est-il gratuit ?",
-    "quel est le prix": "Relay est-il gratuit ?",
-    "est-ce open source ?": "Relay est-il gratuit ?",
+    "c'est combien ?": "Merja est-il gratuit ?",
+    "ça coûte cher ?": "Merja est-il gratuit ?",
+    "quel est le prix": "Merja est-il gratuit ?",
+    "est-ce open source ?": "Merja est-il gratuit ?",
     "si j'éteins mon mac la nuit ça continue ?": "Que se passe-t-il quand je ferme le Mac ?",
     "je coupe le wifi": "Que se passe-t-il quand je ferme le Mac ?",
     "ça marche sur iphone ?": "Quand arrivent Windows et l’iPhone ?",
@@ -37,8 +37,8 @@ test("des questions posées autrement mènent à la bonne réponse", () => {
     "il faut un vpn ?": "Faut-il installer Tailscale ?",
     tailscal: "Faut-il installer Tailscale ?",
     "on m'a volé mon ordinateur": "Et si je perds mon Mac ?",
-    "comment désinstaller": "Comment retirer Relay d’un serveur ?",
-    "supprimer relay": "Comment retirer Relay d’un serveur ?",
+    "comment désinstaller": "Comment retirer Merja d’un serveur ?",
+    "supprimer merja": "Comment retirer Merja d’un serveur ?",
     "firewall et docker": "Le pare-feu protège-t-il aussi Docker ?",
     "macos dit que l'app est endommagée": "Pourquoi macOS bloque la première ouverture ?",
     "c'est stable ?": "Qu’est-ce qui reste à vérifier ?",

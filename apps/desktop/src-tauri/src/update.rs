@@ -1,18 +1,18 @@
 //! Mises à jour signées de l'app.
 //!
-//! L'adresse et la clé publique sont fixées à la compilation par `RELAY_UPDATE_URL` et
-//! `RELAY_UPDATE_PUBKEY`. Sans elles, l'app ne cherche rien et ne contacte personne.
+//! L'adresse et la clé publique sont fixées à la compilation par `MERJA_UPDATE_URL` et
+//! `MERJA_UPDATE_PUBKEY`. Sans elles, l'app ne cherche rien et ne contacte personne.
 
 use std::sync::{Mutex, PoisonError};
 
-use relay_client::failure::{Failure, Outcome};
+use merja_client::failure::{Failure, Outcome};
 use serde::Serialize;
 use tauri::ipc::Channel;
 use tauri::{AppHandle, State};
 use tauri_plugin_updater::{Update, UpdaterExt};
 
-const URL: Option<&str> = option_env!("RELAY_UPDATE_URL");
-const PUBKEY: Option<&str> = option_env!("RELAY_UPDATE_PUBKEY");
+const URL: Option<&str> = option_env!("MERJA_UPDATE_URL");
+const PUBKEY: Option<&str> = option_env!("MERJA_UPDATE_PUBKEY");
 
 /// Mise à jour trouvée, en attente de l'accord de l'utilisateur.
 #[derive(Default)]

@@ -4,10 +4,22 @@ import { assistants } from "./assistants";
 import { chat } from "./chat";
 import { config } from "./config";
 import { library } from "./library";
+import { news } from "./news";
+import { panel } from "./panel";
 import { plural } from "./plural";
+import { prompts } from "./prompts";
+import { routines } from "./routines";
+import { today } from "./today";
+import { review } from "./review";
 import { security } from "./security";
+import { pulls } from "./pulls";
+import { services } from "./services";
 import { shell } from "./shell";
 import { usage } from "./usage";
+import { voice } from "./voice";
+import { issueFailures, issues } from "./issues";
+import { pointFailures, points } from "./points";
+import { search, searchFailures } from "./search";
 
 const failures: Record<string, { what: string; fix: string }> = {
   unreachable: {
@@ -32,7 +44,7 @@ const failures: Record<string, { what: string; fix: string }> = {
   },
   host_key_changed: {
     what: "L’identité du serveur a changé",
-    fix: "S’il vient d’être réinstallé, retirez-le de Relay puis ajoutez-le de nouveau. Sinon, ne continuez pas : quelqu’un pourrait se faire passer pour lui.",
+    fix: "S’il vient d’être réinstallé, retirez-le de Merja puis ajoutez-le de nouveau. Sinon, ne continuez pas : quelqu’un pourrait se faire passer pour lui.",
   },
   password_refused: {
     what: "Identifiant ou mot de passe refusé",
@@ -44,7 +56,7 @@ const failures: Record<string, { what: string; fix: string }> = {
   },
   second_factor: {
     what: "Ce serveur demande un second code",
-    fix: "Relay ne le gère pas encore. Connectez-vous avec une clé SSH.",
+    fix: "Merja ne le gère pas encore. Connectez-vous avec une clé SSH.",
   },
   key_refused: {
     what: "Le serveur refuse cette clé SSH",
@@ -64,7 +76,7 @@ const failures: Record<string, { what: string; fix: string }> = {
   },
   dedicated_key_refused: {
     what: "Le serveur n’accepte pas la connexion par clé",
-    fix: "Relay en a besoin pour ne pas garder votre mot de passe. Activez « PubkeyAuthentication » sur le serveur, puis réessayez.",
+    fix: "Merja en a besoin pour ne pas garder votre mot de passe. Activez « PubkeyAuthentication » sur le serveur, puis réessayez.",
   },
   auth_timeout: {
     what: "Le serveur attend une validation",
@@ -76,10 +88,10 @@ const failures: Record<string, { what: string; fix: string }> = {
   },
   unsupported_system: {
     what: "Ce serveur n’est pas compatible",
-    fix: "Relay fonctionne sur Linux, avec un processeur x86-64 ou ARM 64 bits.",
+    fix: "Merja fonctionne sur Linux, avec un processeur x86-64 ou ARM 64 bits.",
   },
   agent_not_bundled: {
-    what: "L’agent manque dans cette version de Relay",
+    what: "L’agent manque dans cette version de Merja",
     fix: "Réinstallez l’app, puis reprenez la configuration.",
   },
   send_failed: {
@@ -100,7 +112,7 @@ const failures: Record<string, { what: string; fix: string }> = {
   },
   agent_unreachable: {
     what: "L’agent ne répond pas",
-    fix: "Relay réessaie. Si cela dure, vérifiez que le serveur est allumé.",
+    fix: "Merja réessaie. Si cela dure, vérifiez que le serveur est allumé.",
   },
   app_unreachable: {
     what: "Cette app ne répond plus",
@@ -120,7 +132,7 @@ const failures: Record<string, { what: string; fix: string }> = {
   },
   response_too_large: {
     what: "Le serveur a renvoyé une réponse anormalement longue",
-    fix: "Relay l’a refusée. Si cela se répète, vérifiez ce serveur.",
+    fix: "Merja l’a refusée. Si cela se répète, vérifiez ce serveur.",
   },
   certificate_changed: {
     what: "L’identité de l’agent a changé",
@@ -134,13 +146,17 @@ const failures: Record<string, { what: string; fix: string }> = {
     what: "L’accès au serveur manque dans le Trousseau",
     fix: "Reprenez la configuration du serveur.",
   },
+  phone_needs_tailscale: {
+    what: "L’iPhone ne peut pas joindre ce serveur",
+    fix: "Installez et connectez Tailscale sur le serveur et sur l’iPhone, avec le même compte, puis réessayez.",
+  },
   secrets_failed: {
     what: "Le Trousseau de votre Mac refuse l’accès",
-    fix: "Déverrouillez-le, autorisez Relay, puis réessayez.",
+    fix: "Déverrouillez-le, autorisez Merja, puis réessayez.",
   },
   secrets_damaged: {
     what: "L’accès enregistré dans le Trousseau est illisible",
-    fix: "Retirez ce serveur de Relay, puis ajoutez-le de nouveau.",
+    fix: "Retirez ce serveur de Merja, puis ajoutez-le de nouveau.",
   },
   offline: {
     what: "Le serveur est hors ligne",
@@ -187,15 +203,15 @@ const failures: Record<string, { what: string; fix: string }> = {
     fix: "Réessayez dans un instant.",
   },
   account_not_found: {
-    what: "Ce compte a été retiré de Relay",
+    what: "Ce compte a été retiré de Merja",
     fix: "Ajoutez-le de nouveau, ou fermez la session qui s’en sert.",
   },
   update_elsewhere: {
-    what: "Cette copie n’a pas été installée par Relay",
+    what: "Cette copie n’a pas été installée par Merja",
     fix: "Mettez-la à jour avec la commande qui a servi à l’installer.",
   },
   unknown_assistant: {
-    what: "Cet outil n’est plus proposé par Relay",
+    what: "Cet outil n’est plus proposé par Merja",
     fix: "Il reste utilisable dans un terminal du serveur.",
   },
   mcp_not_found: {
@@ -203,7 +219,7 @@ const failures: Record<string, { what: string; fix: string }> = {
     fix: "Vérifiez de nouveau les connexions pour relire la liste.",
   },
   security_unavailable: {
-    what: "Relay ne peut pas poser ces réglages ici",
+    what: "Merja ne peut pas poser ces réglages ici",
     fix: "Ils demandent Debian ou Ubuntu, et un compte administrateur.",
   },
   session_not_found: {
@@ -221,6 +237,170 @@ const failures: Record<string, { what: string; fix: string }> = {
   request_pending: {
     what: "Une question attend votre réponse",
     fix: "Répondez-y avant d’envoyer un nouveau message.",
+  },
+  route_not_found: {
+    what: "L’agent de ce serveur ne sait pas encore faire cela",
+    fix: "Mettez-le à jour dans les réglages, puis réessayez.",
+  },
+  invalid_image: {
+    what: "Cette image ne peut pas être jointe",
+    fix: "Merja accepte les images PNG, JPEG, GIF et WebP.",
+  },
+  too_many_images: {
+    what: "Dix images au plus par message",
+    fix: "Envoyez les suivantes dans un autre message.",
+  },
+  not_a_git_repository: {
+    what: "Ce projet n’est pas suivi par Git",
+    fix: "Une copie de travail a besoin d’un dépôt Git avec au moins un commit.",
+  },
+  no_commit: {
+    what: "Ce projet n’a encore aucun commit",
+    fix: "Enregistrez un premier commit, ou travaillez sur place.",
+  },
+  invalid_copy_name: {
+    what: "Ce nom ne convient pas à une copie",
+    fix: "Il faut au moins une lettre ou un chiffre.",
+  },
+  branch_in_use: {
+    what: "Cette branche est déjà ouverte dans un autre dossier",
+    fix: "Choisissez un autre nom pour la copie.",
+  },
+  copy_failed: {
+    what: "Git a refusé l’opération",
+    fix: "Le détail ci-dessous vient de Git.",
+  },
+  copy_not_found: {
+    what: "Cette copie n’existe plus",
+    fix: "La liste se met à jour dans un instant.",
+  },
+  copy_in_use: {
+    what: "Une session est ouverte dans cette copie",
+    fix: "Terminez-la, puis réessayez.",
+  },
+  copy_has_changes: {
+    what: "Cette copie contient du travail non enregistré",
+    fix: "Enregistrez-le dans un commit ou annulez-le, puis réessayez.",
+  },
+  copy_has_commits: {
+    what: "Cette copie contient des commits qui ne sont sur aucune branche",
+    fix: "Créez une branche à cet endroit, puis réessayez.",
+  },
+  changes_moved: {
+    what: "Les fichiers ont changé depuis votre lecture",
+    fix: "Rien n’a été enregistré. Relisez-les, puis réessayez.",
+  },
+  commit_refused: {
+    what: "Le commit est refusé",
+    fix: "Rien n’a été enregistré. Voici ce que répond Git :",
+  },
+  commit_too_slow: {
+    what: "Le commit prend trop de temps",
+    fix: "Les contrôles du projet n’ont pas fini en cinq minutes. Rien n’a été enregistré.",
+  },
+  git_identity_missing: {
+    what: "Git ne sait pas à quel nom enregistrer",
+    fix: "Dans un terminal du serveur, lancez « git config --global user.name » suivi de votre nom, puis « git config --global user.email » suivi de votre adresse.",
+  },
+  invalid_message: {
+    what: "Le message du commit ne convient pas",
+    fix: "Écrivez une phrase sur ce que ces modifications changent.",
+  },
+  merge_in_progress: {
+    what: "Une fusion est à terminer",
+    fix: "Terminez-la dans le terminal, ou demandez-le à l’agent.",
+  },
+  no_files: {
+    what: "Aucun fichier choisi",
+    fix: "Cochez au moins un fichier à enregistrer.",
+  },
+  team_unavailable: {
+    what: "Cet outil ne peut pas diriger une équipe",
+    fix: "Choisissez Claude Code ou Codex.",
+  },
+  queue_full: {
+    what: "Trop de demandes à la suite",
+    fix: "Retirez-en, ou attendez que les premières soient parties.",
+  },
+  queue_sending: {
+    what: "Cette demande est en train de partir",
+    fix: "Elle apparaît dans la conversation dans un instant.",
+  },
+  queued_message_not_found: {
+    what: "Cette demande est déjà partie",
+    fix: "Regardez la conversation : elle y apparaît.",
+  },
+  image_not_found: {
+    what: "Une image jointe n’est plus sur le serveur",
+    fix: "Retirez-la, puis joignez-la de nouveau.",
+  },
+  mic_denied: {
+    what: "Merja n’a pas accès au micro",
+    fix: "Autorisez-le dans Réglages Système, Confidentialité et sécurité, Micro, puis réessayez.",
+  },
+  mic_missing: {
+    what: "Aucun micro sur ce Mac",
+    fix: "Branchez un micro ou un casque, puis réessayez.",
+  },
+  mic_failed: {
+    what: "Le micro ne s’ouvre pas",
+    fix: "Fermez les autres apps qui l’utilisent, puis réessayez.",
+  },
+  nothing_heard: {
+    what: "Rien n’a été entendu",
+    fix: "Vérifiez le micro choisi dans Réglages Système, Son, puis parlez plus près.",
+  },
+  voice_not_set: {
+    what: "Aucun service de dictée n’est choisi",
+    fix: "Choisissez-en un dans les réglages, section Dictée.",
+  },
+  voice_bad_url: {
+    what: "Cette adresse n’est pas utilisable",
+    fix: "Indiquez une adresse complète, par exemple http://127.0.0.1:8080.",
+  },
+  voice_not_encrypted: {
+    what: "Cette adresse n’est pas chiffrée",
+    fix: "Sans https, Merja n’accepte que votre serveur, son réseau local et Tailscale.",
+  },
+  voice_key_missing: {
+    what: "Ce service demande une clé",
+    fix: "Créez-la sur le site du service, puis collez-la ici.",
+  },
+  voice_key_refused: {
+    what: "Le service refuse cette clé",
+    fix: "Vérifiez qu’elle est entière, active et créée pour l’API.",
+  },
+  voice_not_found: {
+    what: "Aucune transcription à cette adresse",
+    fix: "Vérifiez le port, et le nom du modèle s’il est rempli.",
+  },
+  voice_too_long: {
+    what: "Cet enregistrement est trop long",
+    fix: "Dictez en plusieurs fois, cinq minutes au plus.",
+  },
+  voice_limited: {
+    what: "Le service refuse d’en faire plus pour l’instant",
+    fix: "Vérifiez le crédit de votre compte chez lui, ou attendez un peu.",
+  },
+  voice_failed: {
+    what: "Le service de dictée a échoué",
+    fix: "Réessayez. Si cela continue, consultez la page d’état du service.",
+  },
+  voice_unreachable: {
+    what: "Le service de dictée ne répond pas",
+    fix: "Merja l’appelle depuis votre serveur : vérifiez que le service tourne et que le serveur peut le joindre.",
+  },
+  voice_too_slow: {
+    what: "La transcription prend trop de temps",
+    fix: "Dictez moins long, ou choisissez un modèle plus léger sur votre serveur de transcription.",
+  },
+  voice_unreadable: {
+    what: "Le service a répondu autre chose qu’un texte",
+    fix: "Vérifiez que l’adresse mène à un service de transcription.",
+  },
+  invalid_audio: {
+    what: "Cet enregistrement est illisible",
+    fix: "Dictez de nouveau.",
   },
   chat_unavailable: {
     what: "Le chat n’est pas disponible pour cette session",
@@ -248,7 +428,7 @@ const failures: Record<string, { what: string; fix: string }> = {
   },
   conversation_diverged: {
     what: "La conversation a continué séparément sous l’autre compte",
-    fix: "Relay ne l’écrase pas. La session garde son compte actuel.",
+    fix: "Merja ne l’écrase pas. La session garde son compte actuel.",
   },
   wrong_account: {
     what: "Ce compte ne convient pas à cette session",
@@ -280,11 +460,11 @@ const failures: Record<string, { what: string; fix: string }> = {
   },
   bank_too_big: {
     what: "Ce dépôt est trop gros",
-    fix: "Relay s’arrête à 300 Mo, pour ne pas remplir votre serveur.",
+    fix: "Merja s’arrête à 300 Mo, pour ne pas remplir votre serveur.",
   },
   git_missing: {
     what: "Git manque sur votre serveur",
-    fix: "Relay s’en sert pour lire les banques de skills. Installez-le depuis Réglages, dans Outils IA.",
+    fix: "Merja s’en sert pour lire les banques de skills. Installez-le depuis Réglages, dans Outils IA.",
   },
   preview_expired: {
     what: "Cette skill vient de changer",
@@ -295,20 +475,20 @@ const failures: Record<string, { what: string; fix: string }> = {
     fix: "Son auteur doit la corriger. Rien n’a été installé.",
   },
   unsafe_skill: {
-    what: "Relay refuse cette skill",
+    what: "Merja refuse cette skill",
     fix: "Elle contient des liens ou des fichiers qui pourraient agir hors de son dossier. Rien n’a été installé.",
   },
   skill_too_big: {
     what: "Cette skill est trop grosse",
-    fix: "Relay s’arrête à 500 fichiers et 25 Mo. Rien n’a été installé.",
+    fix: "Merja s’arrête à 500 fichiers et 25 Mo. Rien n’a été installé.",
   },
   skill_exists: {
     what: "Une autre skill porte déjà ce nom",
-    fix: "Relay ne l’a pas touchée. Renommez ou retirez la vôtre sur le serveur, puis réessayez.",
+    fix: "Merja ne l’a pas touchée. Renommez ou retirez la vôtre sur le serveur, puis réessayez.",
   },
   skill_modified: {
     what: "Cette skill a été modifiée sur le serveur",
-    fix: "Relay n’y a pas touché. Fermez cette fenêtre et rouvrez-la pour décider.",
+    fix: "Merja n’y a pas touché. Fermez cette fenêtre et rouvrez-la pour décider.",
   },
   no_tool: {
     what: "Aucun outil choisi",
@@ -316,7 +496,7 @@ const failures: Record<string, { what: string; fix: string }> = {
   },
   outside_home: {
     what: "Le dossier des skills mène hors de votre dossier personnel",
-    fix: "Relay n’écrit que chez vous. Vérifiez ce lien sur le serveur.",
+    fix: "Merja n’écrit que chez vous. Vérifiez ce lien sur le serveur.",
   },
   finding_not_found: {
     what: "Ce réglage a changé entre-temps",
@@ -350,6 +530,46 @@ const failures: Record<string, { what: string; fix: string }> = {
     what: "Ce compte est déjà ajouté",
     fix: "Choisissez un autre dossier de configuration.",
   },
+  github_tool_missing: {
+    what: "L’outil de GitHub n’est pas installé",
+    fix: "Installez gh depuis l’écran des pull requests, puis réessayez.",
+  },
+  github_signed_out: {
+    what: "GitHub demande une nouvelle connexion",
+    fix: "Reconnectez-vous depuis l’écran des pull requests.",
+  },
+  github_unreachable: {
+    what: "GitHub ne répond pas",
+    fix: "Regardez l’état des services, puis réessayez dans un instant.",
+  },
+  github_rate_limited: {
+    what: "GitHub demande de patienter",
+    fix: "Trop de demandes ont été faites avec ce compte. Réessayez dans quelques minutes.",
+  },
+  github_refused: {
+    what: "GitHub a refusé",
+    fix: "Sa raison est dans le détail technique. Rien n’a été changé.",
+  },
+  pull_changed: {
+    what: "La pull request a changé entre-temps",
+    fix: "De nouveaux commits sont arrivés. Relisez-la avant de continuer.",
+  },
+  pull_not_found: {
+    what: "Cette pull request est introuvable",
+    fix: "Elle a été retirée, ou votre compte GitHub n’y a pas accès.",
+  },
+  not_on_github: {
+    what: "Ce projet n’est pas relié à GitHub",
+    fix: "Son dépôt distant doit être sur github.com.",
+  },
+  review_empty: {
+    what: "Votre avis est vide",
+    fix: "Écrivez quelques mots pour expliquer ce que vous attendez.",
+  },
+  review_too_long: {
+    what: "Ce message est trop long pour GitHub",
+    fix: "Raccourcissez-le, puis réessayez.",
+  },
   update_running: {
     what: "Une mise à jour est déjà en cours",
     fix: "Attendez qu’elle se termine.",
@@ -359,16 +579,26 @@ const failures: Record<string, { what: string; fix: string }> = {
     fix: "Vos sessions continuent. Vérifiez l’état du serveur dans un instant.",
   },
   update_check_failed: {
-    what: "Relay n’a pas pu chercher de mise à jour",
-    fix: "Votre version actuelle continue de fonctionner. Vérifiez la connexion du Mac, puis réessayez.",
+    what: "Merja n’a pas pu chercher de mise à jour",
+    fix: "GitHub ne répond pas, ou ne propose aucune version pour l’instant. La vôtre continue de fonctionner. Réessayez plus tard.",
   },
   update_failed: {
     what: "La mise à jour n’a pas pu être installée",
     fix: "Votre version actuelle reste en place. Réessayez plus tard.",
   },
+  ...routines.failures,
+  ...prompts.failures,
+  ...today.failures,
+  ...pointFailures,
+  ...searchFailures,
+  ...issueFailures,
 };
 
 export const fr = {
+  routines,
+  prompts,
+  today,
+
   /** Explication d’un échec, d’après son code. */
   failure: (code: string) =>
     failures[code] ?? {
@@ -377,7 +607,7 @@ export const fr = {
     },
 
   common: {
-    app: "Relay",
+    app: "Merja",
     cancel: "Annuler",
     close: "Fermer",
     retry: "Réessayer",
@@ -397,6 +627,7 @@ export const fr = {
     title: "Configuration",
     thisMac: "Ce Mac",
     yourServer: "Votre serveur",
+    backTo: (server: string) => `Revenir à ${server}`,
     steps: {
       place: "Machine",
       server: "Connexion",
@@ -430,7 +661,7 @@ export const fr = {
       onBoth: "Sur les deux machines",
       macLater: "Un Mac ne peut pas encore accueillir vos agents",
       macLaterBody:
-        "Relay sait travailler sur une machine Linux. Un Mac mini demande une version de l’agent qui n’est pas encore prête. En attendant, un VPS ou un PC sous Linux convient.",
+        "Merja sait travailler sur une machine Linux. Un Mac mini demande une version de l’agent qui n’est pas encore prête. En attendant, un VPS ou un PC sous Linux convient.",
       onThisMac: "Sur ce Mac, installez Tailscale et connectez-vous.",
       download: "Télécharger Tailscale",
       onMachine: "Sur la machine, ouvrez un terminal. Pour Ubuntu ou Debian, collez :",
@@ -439,7 +670,7 @@ export const fr = {
       readLocal: "Relevez son adresse. Prenez la première affichée.",
       readTailscale: "Relevez son adresse Tailscale.",
       localOnly:
-        "Sans Tailscale, Relay ne la joindra que depuis ce réseau. Vous pourrez l’ajouter plus tard.",
+        "Sans Tailscale, Merja ne la joindra que depuis ce réseau. Vous pourrez l’ajouter plus tard.",
       next: "J’ai son adresse",
     },
 
@@ -477,11 +708,11 @@ export const fr = {
       gigabytes: (size: number) => `${size} Go`,
       how: "Comment ce conseil est calculé",
       howBody:
-        "Claude Code demande au moins 4 Go et Codex en conseille 8. Au-delà, c’est une estimation de Relay : environ 2 Go par projet ouvert, plus la base de données et le navigateur, avec une marge.",
+        "Claude Code demande au moins 4 Go et Codex en conseille 8. Au-delà, c’est une estimation de Merja : environ 2 Go par projet ouvert, plus la base de données et le navigateur, avec une marge.",
       reading: "Lecture des prix et des stocks",
       offers: "Offres qui conviennent",
       ranking: (count: number) =>
-        `Relay compare ${count} hébergeurs, pas tous. Prix TTC, du moins cher au plus cher hors promotion. Les offres épuisées sont à la fin.`,
+        `Merja compare ${count} hébergeurs, pas tous. Prix TTC, du moins cher au plus cher hors promotion. Les offres épuisées sont à la fin.`,
       unpaid: "Aucun de ces liens n’est rémunéré.",
       paid: "Certains liens nous rémunèrent. Ils sont signalés et ne changent pas l’ordre.",
       paidLink: "Lien rémunéré",
@@ -511,7 +742,7 @@ export const fr = {
       fewer: "Voir moins d’offres",
       order: "Au moment de commander",
       orderBody:
-        "Choisissez Ubuntu 24.04 ou Debian 13, sans option payante. Gardez l’adresse IP et le mot de passe que l’hébergeur vous enverra : ce sont les deux choses que Relay vous demandera.",
+        "Choisissez Ubuntu 24.04 ou Debian 13, sans option payante. Gardez l’adresse IP et le mot de passe que l’hébergeur vous enverra : ce sont les deux choses que Merja vous demandera.",
       bought: "J’ai mon serveur",
       change: "Modifier mes réponses",
     },
@@ -544,17 +775,17 @@ export const fr = {
       password: "Mot de passe",
       passwordMissing: "Saisissez le mot de passe",
       passwordHint:
-        "Il sert une seule fois et n’est jamais enregistré. Relay crée ensuite sa propre clé SSH, gardée dans le Trousseau.",
+        "Il sert une seule fois et n’est jamais enregistré. Merja crée ensuite sa propre clé SSH, gardée dans le Trousseau.",
       key: "Clé SSH",
       keyAutomatic:
-        "Relay essaie les clés de ce Mac, celles de l’agent SSH puis du dossier ~/.ssh.",
+        "Merja essaie les clés de ce Mac, celles de l’agent SSH puis du dossier ~/.ssh.",
       keyFile: "Choisir un fichier de clé",
       keyFileTitle: "Choisir une clé SSH privée",
       keyAutomaticAgain: "Utiliser les clés de ce Mac",
       passphrase: "Phrase secrète de la clé",
       open: "Tailscale vous a déjà identifié. Aucun mot de passe n’est nécessaire.",
-      whatChanges: "Ce que Relay ajoute sur le serveur",
-      keyLine: "Une ligne à la fin de ~/.ssh/authorized_keys, retirée si vous désinstallez Relay :",
+      whatChanges: "Ce que Merja ajoute sur le serveur",
+      keyLine: "Une ligne à la fin de ~/.ssh/authorized_keys, retirée si vous désinstallez Merja :",
       submit: "Se connecter",
     },
 
@@ -563,7 +794,7 @@ export const fr = {
       direct: "Connexion directe et privée",
       directBody:
         "Tailscale relie ce Mac et votre serveur. Aucun port n’est ouvert sur Internet, et la reprise est immédiate quand vous changez de réseau.",
-      tunnel: "Relay passera par votre connexion SSH",
+      tunnel: "Merja passera par votre connexion SSH",
       tunnelBody:
         "Tout fonctionne ainsi. Avec Tailscale, un réseau privé gratuit pour un usage personnel, la reprise est plus rapide et vous pourrez vous passer du port SSH public.",
       thisMac: "Ce Mac",
@@ -581,7 +812,7 @@ export const fr = {
     },
 
     agent: {
-      title: "Installez l’agent Relay",
+      title: "Installez l’agent Merja",
       intro:
         "Ce programme garde vos sessions ouvertes sur le serveur. Il s’installe dans votre dossier personnel, sans droits administrateur.",
       steps: {
@@ -592,7 +823,7 @@ export const fr = {
       },
       size: (size: string) => `${size}, vérifié à l’arrivée`,
       show: "Voir les commandes exactes",
-      typed: "Commandes exécutées par Relay",
+      typed: "Commandes exécutées par Merja",
       then: "Ce que fait l’installateur",
       submit: "Installer l’agent",
       again: "Relancer l’installation",
@@ -625,7 +856,7 @@ export const fr = {
         },
         no_restart_after_reboot: {
           title: "L’agent ne repartira pas seul après un redémarrage",
-          body: "Relay vous le signalera si le serveur redémarre.",
+          body: "Merja vous le signalera si le serveur redémarre.",
         },
         tmux_missing: {
           title: "Le moteur de terminaux est absent",
@@ -649,7 +880,7 @@ export const fr = {
     verify: {
       title: "Vérifiez que rien ne se perd",
       intro:
-        "Relay ouvre un vrai terminal, le coupe pendant qu’il travaille, puis compare chaque ligne après la reprise.",
+        "Merja ouvre un vrai terminal, le coupe pendant qu’il travaille, puis compare chaque ligne après la reprise.",
       steps: {
         open: "Ouvrir un terminal sur le serveur",
         write: "Lancer un programme qui écrit en continu",
@@ -659,7 +890,9 @@ export const fr = {
       submit: "Lancer la vérification",
       done: "Votre serveur est prêt",
       doneBody: "La session a continué sans ce Mac et a repris à la ligne exacte.",
-      finish: "Ouvrir Relay",
+      phone:
+        "Vous avez l’app iPhone de Merja ? Ouvrez-la avec Tailscale connecté au même compte : elle propose ce serveur toute seule.",
+      finish: "Ouvrir Merja",
     },
   },
 
@@ -668,7 +901,7 @@ export const fr = {
     abandonTitle: "Abandonner la configuration ?",
     remove: "Retirer ce serveur",
     removeTitle: (name: string) => `Retirer ${name} ?`,
-    body: "Relay arrête son agent et les sessions ouvertes, puis efface du serveur l’agent et sa clé SSH. Vos projets, Claude Code et Codex restent en place.",
+    body: "Merja arrête son agent et les sessions ouvertes, puis efface du serveur l’agent et sa clé SSH. Vos projets, Claude Code et Codex restent en place.",
     confirm: "Tout retirer du serveur",
     onlyHere: "Oublier sur ce Mac seulement",
     onlyHereBody:
@@ -686,7 +919,7 @@ export const fr = {
     ask: "Elle demande les droits administrateur, que votre compte ne semble pas avoir.",
     run: "Ouvrir un terminal",
     terminal: "Préparation du serveur",
-    help: "Tapez votre mot de passe du serveur, puis Entrée. Rien ne s’affiche pendant la saisie et Relay ne l’enregistre pas.",
+    help: "Tapez votre mot de passe du serveur, puis Entrée. Rien ne s’affiche pendant la saisie et Merja ne l’enregistre pas.",
     done: "Le serveur est complet",
   },
 
@@ -704,9 +937,9 @@ export const fr = {
         : `${names.length} sessions s’en servent : ${names.map((name) => `« ${name} »`).join(", ")}.`,
     reopens: (count: number) =>
       count > 1
-        ? "Relay les rouvre ensuite au même point de la conversation. Une réponse en cours serait interrompue."
-        : "Relay la rouvre ensuite au même point de la conversation. Une réponse en cours serait interrompue.",
-    reopensTool: "Relay relance ensuite l’outil. Une réponse en cours serait interrompue.",
+        ? "Merja les rouvre ensuite au même point de la conversation. Une réponse en cours serait interrompue."
+        : "Merja la rouvre ensuite au même point de la conversation. Une réponse en cours serait interrompue.",
+    reopensTool: "Merja relance ensuite l’outil. Une réponse en cours serait interrompue.",
     closeAndUpdate: (count: number) =>
       count > 1 ? "Fermer les sessions et mettre à jour" : "Fermer la session et mettre à jour",
     auto: "Mettre à jour mes outils automatiquement",
@@ -724,10 +957,10 @@ export const fr = {
     addAccount: "Ajouter un compte",
     addTitle: (name: string) => `Ajouter un compte ${name}`,
     accountName: "Nom du compte",
-    accountHint: "Pour le reconnaître dans Relay. Chaque compte garde ses propres réglages.",
+    accountHint: "Pour le reconnaître dans Merja. Chaque compte garde ses propres réglages.",
     accountMissing: "Donnez un nom, par exemple Travail",
     accountActions: (label: string) => `Actions du compte ${label}`,
-    removeAccount: "Retirer le compte de Relay",
+    removeAccount: "Retirer le compte de Merja",
     loginTitle: (label: string) => `Connexion du compte ${label}`,
     loginHelp: "Suivez les instructions du terminal. Les liens s’ouvrent sur ce Mac.",
     loginDone: "Compte connecté",
@@ -749,6 +982,15 @@ export const fr = {
   config,
   assistants,
   library,
+  news,
   security,
+  pulls,
+  review,
+  services,
+  voice,
+  panel,
+  points,
+  search,
+  issues,
   plural,
 };

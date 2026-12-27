@@ -62,7 +62,7 @@ export const usage = {
   missingWindow: "Pas de relevé en cours pour cette fenêtre.",
   limitsMissing: "Limites indisponibles",
   limitsWhy: {
-    claude: "Elles apparaissent après une première réponse de Claude Code lancé depuis Relay.",
+    claude: "Elles apparaissent après une première réponse de Claude Code lancé depuis Merja.",
     codex: "Elles apparaissent après une session Codex.",
   },
   observed: (ago: string) => {

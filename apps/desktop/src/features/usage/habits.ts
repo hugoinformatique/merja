@@ -3,7 +3,7 @@ import { add, totalOf, ZERO } from "./data";
 
 export type Habits = Schemas["Habits"];
 
-/** Au-delà, relire la conversation pèse plus lourd que d'y répondre. Seuil propre à Relay. */
+/** Au-delà, relire la conversation pèse plus lourd que d'y répondre. Seuil propre à Merja. */
 export const LONG = 100_000;
 /** En dessous de cette part de ce qui est lu sans cache, en parler serait du bruit. */
 const NOTABLE = 0.05;

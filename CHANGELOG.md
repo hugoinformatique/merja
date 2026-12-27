@@ -6,11 +6,166 @@
 
 - Page de présentation dans `site/`. Pas encore en ligne.
   / Landing page in `site/`. Not online yet.
+
+### Changé / Changed
+
+- Le projet s'appelle désormais Merja. L'app, l'agent (`merja-agent`), les dossiers, les identifiants et la documentation portent
+  ce nom.
+  / The project is now called Merja. The app, the agent (`merja-agent`), the folders, the identifiers and the documentation carry
+  this name.
+- Serveurs déjà installés : la mise à jour déplace les dossiers, garde les terminaux ouverts et les appareils autorisés. Les deux
+  services et les fichiers de protection gardent leur ancien nom.
+  / Servers already installed: the update moves the folders and keeps open terminals and authorized devices. Both services and the
+  protection files keep their former name.
+- Mac : les serveurs, les réglages et les secrets de l'app précédente sont repris à la première ouverture. À prouver sur un vrai Mac.
+  / Mac: the servers, settings and secrets of the former app are taken over at the first launch. Still to be proven on a real Mac.
+
+### Rupture / Breaking
+
+- iPhone et Apple Watch : l'identifiant change, donc iOS voit une autre app. Mettez d'abord l'agent à jour, installez Merja, reliez-la
+  à vos serveurs, puis supprimez l'ancienne app : elle ne se relie plus à un agent à jour et n'en lit plus les notifications.
+  / iPhone and Apple Watch: the identifier changes, so iOS sees another app. Update the agent first, install Merja, connect it to
+  your servers, then delete the former app: it can no longer pair with an updated agent or read its notifications.
+
+## 0.5.0, 26/12/2026
+
+### Ajouté / Added
+
+- Mac et iPhone : tâches programmées. Une demande à Claude Code ou Codex part seule, une fois, certains jours ou chaque mois, app
+  fermée ou non. Les autorisations attendent votre réponse.
+  / Mac and iPhone: scheduled tasks. A request to Claude Code or Codex leaves by itself, once, on chosen days or every month, app open
+  or not. Permission requests wait for your answer.
+- Mac et iPhone : demandes enregistrées. Les phrases qui reviennent sont gardées sur le serveur, partout ou pour un projet, et
+  s'ajoutent au brouillon depuis la saisie.
+  / Mac and iPhone: saved requests. The sentences you keep typing are stored on the server, everywhere or for one project, and are
+  added to your draft from the message field.
+- Mac et iPhone : résumé du jour. Les conversations, les commits, les passages des tâches et la consommation d'une journée.
+  Sur l'iPhone, un rappel quotidien peut la proposer à l'heure choisie.
+  / Mac and iPhone: daily summary. The conversations, commits, scheduled runs and usage of one day. On the iPhone, a daily
+  reminder can offer it at the time you choose.
+- Mac et iPhone : recherche dans les conversations Claude Code et Codex du serveur, puis réouverture de celle choisie. Sur
+  le Mac, dans la palette ⌘K (⌘⇧F) ; sur l'iPhone, dans le champ de la page Agents.
+  / Mac and iPhone: search in the server's Claude Code and Codex conversations, then reopen the one you pick. On the Mac, in
+  the ⌘K palette (⌘⇧F); on the iPhone, in the search field of the Agents page.
+- Mac et iPhone : retour en arrière. Vos fichiers reviennent à l'état d'avant une demande, après un aperçu, et ce retour s'annule. La
+  conversation ne recule pas.
+  / Mac and iPhone: rewind. Your files go back to how they were before a request, after a preview, and that rewind can be undone. The
+  conversation does not rewind.
+- Mac et iPhone : tickets GitHub. Lisez-les et confiez-en un à un agent, dans une copie du projet, avec la consigne d'ouvrir une pull
+  request sans la fusionner.
+  / Mac and iPhone: GitHub issues. Read them and hand one to an agent, in a copy of the project, with the instruction to open a pull
+  request and not merge it.
+- Mac : panneau de la barre de menus. Répondez, écrivez et lancez une demande sans quitter l'application en cours.
+  / Mac: menu bar panel. Answer, write and start a request without leaving the app you are in.
+- Fenêtre « Quoi de neuf », sur le Mac et l'iPhone : les nouveautés après une mise à jour, puis dans les Réglages. Sur le
+  Mac, aussi avant l'installation.
+  / "Quoi de neuf" (what's new) window, on the Mac and the iPhone: the new features after an update, then in the Settings.
+  On the Mac, also before installing.
+- iPhone : conversation mains libres. Merja écoute, envoie après un silence, lit un résumé de la réponse puis réécoute. La
+  voix répond aux questions, jamais aux autorisations.
+  / iPhone: hands-free conversation. Merja listens, sends after a pause, reads a summary of the reply, then listens again.
+  Voice answers questions, never permission requests.
+- iPhone : commandes Siri « Demander à un agent » et « Dernière réponse », sans ouvrir l'app.
+  / iPhone: Siri commands "Demander à un agent" (ask an agent) and "Dernière réponse" (last reply), without opening the app.
+- Apple Watch : parler à un agent depuis le poignet, répondre à ses questions, autoriser ou refuser quand les règles le
+  permettent. La montre passe par l'iPhone et ne reçoit aucun jeton. À prouver sur une vraie montre.
+  / Apple Watch: talk to an agent from your wrist, answer its questions, allow or refuse when the rules permit. The watch
+  goes through the iPhone and receives no token. Not yet proven on a real watch.
+- Bouton « Continuer » sur la notification de fin de travail : le message part sans ouvrir l'app.
+  / "Continuer" (continue) button on the end-of-work notification: the message is sent without opening the app.
+- iPhone : « Montrer à l'agent » ouvre d'abord la capture pour l'annoter. Dessin au doigt, zoom à deux doigts, annulation,
+  remarque écrite ou dictée, choix de la session.
+  / iPhone: "Montrer à l'agent" (show the agent) first opens the screenshot so you can annotate it. Drawing with a finger,
+  two-finger zoom, undo, a typed or dictated note, choice of the session.
+- CarPlay : préparé mais inactif tant qu'Apple n'a pas accordé le droit. Choisir une conversation et lui parler en mains
+  libres. Aucune autorisation ne se donne en voiture.
+  / CarPlay: prepared but inactive until Apple grants the entitlement. Pick a conversation and talk to it hands-free. Nothing
+  can be approved in the car.
+
+### Changé / Changed
+
+- Mac : un clic sur l'icône de la barre de menus ouvre le panneau. Son menu, au clic droit, ne liste plus les sessions.
+  / Mac: clicking the menu bar icon opens the panel. Its menu, on right-click, no longer lists sessions.
+- Mac : dans une différence, les lignes ajoutées et retirées portent « + » et « − », en plus de la couleur.
+  / Mac: in a diff, added and removed lines carry "+" and "−", in addition to the colour.
+
+### Corrigé / Fixed
+
+- iPhone : la barre d'onglets ne reste plus repliée au retour d'une conversation.
+  / iPhone: the tab bar no longer stays collapsed when you come back from a conversation.
+- iPhone : un appui long sur votre message ouvre toujours le menu de Merja. Celui d'iOS le remplaçait parfois, sans « Revenir
+  avant cette demande ».
+  / iPhone: a long press on your message always opens Merja's menu. The iOS one sometimes replaced it, without "Revenir avant
+  cette demande" (rewind to before this request).
+- iPhone : l'écran n'attend plus la réponse d'iOS pour la Dynamic Island. Sur un appareil très occupé, il pouvait se figer.
+  / iPhone: the screen no longer waits for iOS to answer about the Dynamic Island. On a very busy device it could freeze.
+- Mac et iPhone : une image dans une pull request, un commentaire ou une réponse s'affiche comme un lien. Celles collées sur
+  GitHub disparaissaient sans rien dire.
+  / Mac and iPhone: an image in a pull request, a comment or a reply shows as a link. The ones pasted on GitHub used to
+  disappear silently.
+
+## 0.4.0, 26/12/2026
+
+### Ajouté / Added
+
+- Images dans le chat, sur le Mac et l'iPhone : bouton, collage, dépôt ou appareil photo, dix par message. Sur le Mac,
+  une image se colle aussi dans un terminal.
+  / Images in the chat, on the Mac and the iPhone: button, paste, drop or camera, ten per message. On the Mac, an image
+  can also be pasted into a terminal.
+- Mac : plusieurs serveurs. Le menu en haut de la barre latérale passe de l'un à l'autre et compte ce qui vous attend
+  ailleurs.
+  / Mac: several servers. The menu at the top of the sidebar switches between them and counts what is waiting for you
+  elsewhere.
+- Dictée, sur le Mac (⌘D) et l'iPhone : la voix devient un texte à relire, par OpenAI, Groq, Wispr Flow ou votre propre
+  Whisper. Sans service, l'iPhone transcrit seul.
+  / Dictation, on the Mac (⌘D) and the iPhone: your voice becomes text to review, through OpenAI, Groq, Wispr Flow or your
+  own Whisper. Without a service, the iPhone transcribes by itself.
+- Demandes à la suite, sur le Mac (⌘Entrée) et l'iPhone : elles partent une à une quand l'agent a fini la précédente, app
+  fermée ou non. À la limite du compte, le travail reprend tout seul à son retour.
+  / Follow-up requests, on the Mac (⌘Enter) and the iPhone: they leave one by one once the agent is done with the previous
+  one, app open or not. When the account hits its limit, the work resumes by itself when it is back.
+- Une copie de travail par agent, sur le Mac et l'iPhone : une session s'ouvre dans son propre worktree, sur sa branche. Et des
+  équipes : un agent en lance d'autres, chacun dans sa copie, puis relit et réunit leur travail.
+  / One working copy per agent, on the Mac and the iPhone: a session opens in its own worktree, on its own branch. And teams:
+  an agent starts others, each in its own copy, then reviews their work and brings it together.
+- Relire et enregistrer, sur le Mac et l'iPhone : ce que l'agent a changé, fichier par fichier, puis un commit avec ce que vous
+  avez lu. Les contrôles du projet s'appliquent.
+  / Review and commit, on the Mac and the iPhone: what the agent changed, file by file, then a commit with what you have read.
+  The project's own checks apply.
+- iPhone : l'app qu'un agent est en train de coder s'ouvre depuis sa conversation ou son projet, sans la rendre publique.
+  Une capture de la page se joint au message d'un toucher.
+  / iPhone: the app an agent is building opens from its conversation or its project, without making it public. A capture of
+  the page joins your message in one tap.
+
+## 0.3.0, 25/12/2026
+
+### Ajouté / Added
+
+- iPhone : le serveur se présente de lui-même sur l'écran d'accueil, par Tailscale. Un toucher suffit pour le relier.
+  / iPhone: the server introduces itself on the welcome screen, through Tailscale. One tap connects it.
+- iPhone : une nouvelle version s'annonce à l'ouverture de l'app et ouvre TestFlight.
+  / iPhone: a new version is announced when the app opens, and opens TestFlight.
+
+### Changé / Changed
+
+- Mac : une recherche de mise à jour sans réponse dit mieux pourquoi. La configuration d'un serveur se termine en
+  rappelant l'app iPhone.
+  / Mac: an update check without an answer explains why more clearly. Setting up a server now ends with a reminder about
+  the iPhone app.
+
+## 0.2.1, 25/12/2026
+
+Première version à télécharger dans les Releases. La 0.2.0 n'a jamais été publiée : sa compilation s'arrêtait avant la
+signature des mises à jour. / First version to download from the Releases. 0.2.0 was never published: its build stopped
+before signing the updates.
+
+### Ajouté / Added
+
 - Licence Apache 2.0, licences des composants embarqués dans l'app, `SECURITY.md` et `CONTRIBUTING.md`.
   / Apache License 2.0, licences of the included components shipped with the app, `SECURITY.md` and
   `CONTRIBUTING.md`.
-- L'app publiée cherche ses mises à jour dans les Releases GitHub, une fois le dépôt public.
-  / The published app looks for its updates in the GitHub Releases, once the repository is public.
+- L'app publiée cherche ses mises à jour dans les Releases GitHub.
+  / The published app looks for its updates in the GitHub Releases.
 - Mise à jour de l'app : recherche toutes les demi-heures, petite fenêtre, installation automatique au choix.
   / App update: check every half hour, small window, optional automatic installation.
 - Icône animée dans la barre de menus : au travail, réponse attendue, terminé, avec le menu des sessions.
@@ -35,6 +190,35 @@
   bannissement, mises à jour de sécurité. Retour arrière automatique si l'accès est perdu. Debian et Ubuntu.
   / Server protection during the setup and in the settings: keys only, firewall, bans, security updates. Goes back
   by itself if access is lost. Debian and Ubuntu.
+- Pull requests GitHub de tous les projets : liste, vérifications, relectures, fichiers et discussion ; donner un
+  avis, fusionner selon les règles du dépôt, faire relire ou corriger par Claude Code ou Codex. Par `gh`,
+  l'outil officiel de GitHub, que Merja installe au besoin.
+  / GitHub pull requests of all projects: list, checks, reviews, files and discussion; give a review, merge
+  under the repository's rules, have Claude Code or Codex review or fix it. Through `gh`, GitHub's official
+  tool, which Merja installs if needed.
+- État des services : les pages de statut officielles des fournisseurs d'IA installés et de GitHub, lues par
+  l'app. Un bandeau prévient quand l'outil de la session affichée est touché par un incident.
+  / Status of the services: the official status pages of the installed AI vendors and of GitHub, read by the
+  app. A banner warns when the tool of the session on screen is affected by an incident.
+
+- App iPhone, en test interne : suivre et gérer les sessions, conversation, terminal, projets, pull requests et
+  consommation. Une autorisation se donne ou se refuse d'un glissement.
+  / iPhone app, in internal testing: follow and manage sessions, conversation, terminal, projects, pull requests and
+  usage. A permission is given or refused with a slide.
+- Dynamic Island, écran verrouillé, widgets, centre de contrôle et Siri : ce que font les agents, et la réponse à
+  une demande sans ouvrir l'app.
+  / Dynamic Island, Lock Screen, widgets, Control Center and Siri: what the agents are doing, and the answer to a
+  request without opening the app.
+- Le serveur prévient lui-même l'iPhone par Apple, avec un contenu chiffré qu'Apple ne peut pas lire. Il faut la
+  clé d'envoi d'un compte développeur.
+  / The server notifies the iPhone through Apple by itself, with encrypted content Apple cannot read. It needs the
+  push key of a developer account.
+- « Ajouter un iPhone » dans les appareils autorisés : un QR code à usage unique, valable cinq minutes.
+  / “Ajouter un iPhone” in the authorised devices: a single-use QR code, valid for five minutes.
+- `merja-agent pair` affiche ce QR code dans un terminal du serveur : l'iPhone se relie et s'utilise sans le Mac.
+  / `merja-agent pair` shows this QR code in a terminal on the server: the iPhone connects and works without the Mac.
+- Projet iPhone prêt pour Xcode Cloud : versions des paquets figées, équipe et plugin réglés par un script.
+  / iPhone project ready for Xcode Cloud: pinned package versions, team and plugin set by a script.
 
 ### Modifié / Changed
 
@@ -51,6 +235,10 @@
   / A subagent cut off when the tool closed is no longer shown at work after reopening.
 - Codex s'ouvre même quand son service en arrière-plan refuse de démarrer.
   / Codex opens even when its background service refuses to start.
+- La palette ne cherche plus dans les identifiants internes : taper un port n'ouvre plus un projet ou une session.
+  / The palette no longer searches internal identifiers: typing a port no longer opens a project or a session.
+- La dernière ligne de la barre latérale, une fois choisie, rejoint le contenu sans encoche au bas de la fenêtre.
+  / The last row of the sidebar, once selected, joins the content without a notch at the bottom of the window.
 
 ## 0.1.0, 23/12/2026
 
@@ -111,9 +299,9 @@
   terminal, sans chat ni consommation. / Other AI tools: tools from other vendors are installed from the
   settings and open in a terminal, without chat or usage.
 - Mises à jour des outils à la main ou automatiques (réglage coupé par défaut), sans toucher à un outil
-  dont une session se sert ; à la main, Relay peut fermer les sessions puis les rouvrir.
+  dont une session se sert ; à la main, Merja peut fermer les sessions puis les rouvrir.
   / Tool updates by hand or automatic (off by default), leaving alone a tool a session is using; by hand,
-  Relay can close the sessions and reopen them.
+  Merja can close the sessions and reopen them.
 - Alerte dans les 3 derniers jours avant l'expiration annoncée par Claude Code, avec « Se reconnecter ».
   / Warning in the last 3 days before the expiry announced by Claude Code, with "Se reconnecter" (sign in
   again).

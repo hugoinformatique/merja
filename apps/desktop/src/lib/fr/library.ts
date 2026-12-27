@@ -60,9 +60,9 @@ export const library = {
   done: (name: string) =>
     `${name} est installée. Elle servira dès votre prochaine conversation. Pour la demander vous-même, tapez /${name}.`,
 
-  yours: "Installées depuis Relay",
+  yours: "Installées depuis Merja",
   others: "Vos autres skills",
-  noneYours: "Aucune skill installée depuis Relay",
+  noneYours: "Aucune skill installée depuis Merja",
   noneYoursBody: "Choisissez-en une dans « À découvrir ».",
   from: (source: string, tools: string) => `${source}, pour ${tools}`,
   both: "Claude Code et Codex",

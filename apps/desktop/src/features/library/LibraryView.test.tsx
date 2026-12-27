@@ -127,7 +127,7 @@ test("retirer une skill modifiée à la main demande confirmation", async () => 
   serve([{ ...owned, modified: true }], [skill("devis"), skill("autre")]);
   show();
   await user.click(await screen.findByRole("radio", { name: "Installées" }));
-  // Ce que Relay a installé n'est pas répété parmi les autres.
+  // Ce que Merja a installé n'est pas répété parmi les autres.
   expect(await screen.findByText("autre")).toBeTruthy();
   expect(screen.getAllByText("devis")).toHaveLength(1);
   await user.click(screen.getByRole("button", { name: "Retirer" }));

@@ -115,7 +115,7 @@ export function Reconnect({
   );
 }
 
-/** Serveurs absents des fichiers lus par Relay : connecteurs du compte, extensions. */
+/** Serveurs absents des fichiers lus par Merja : connecteurs du compte, extensions. */
 export function OtherServers({
   known,
   health,

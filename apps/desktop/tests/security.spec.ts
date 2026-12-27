@@ -64,7 +64,7 @@ test.describe("serveur que l'on administre", () => {
     await page.getByRole("button", { name: "Continuer", exact: true }).click();
     await page.getByRole("button", { name: /^(Passer cette étape|Continuer)$/ }).click();
     await page.getByRole("button", { name: "Lancer la vérification" }).click();
-    await page.getByRole("button", { name: "Ouvrir Relay" }).click();
+    await page.getByRole("button", { name: "Ouvrir Merja" }).click();
     await page.getByRole("button", { name: "Réglages" }).click();
     await expect(row(page, "Pare-feu")).toContainText("Actif, avec ufw");
     await row(page, "Pare-feu").scrollIntoViewIfNeeded();
@@ -84,7 +84,7 @@ test.describe("serveur que l'on administre", () => {
     writeFileSync(`${stage.vps.home}/.ssh/authorized_keys`, "");
     await password(page, "secret");
     const dialog = page.getByRole("dialog");
-    await expect(dialog.getByRole("heading")).toHaveText("Relay vérifie votre accès", {
+    await expect(dialog.getByRole("heading")).toHaveText("Merja vérifie votre accès", {
       timeout: 30_000,
     });
     await shot(page, "verification");

@@ -5,7 +5,7 @@ name: Sécurisation
 on:
   push:
     paths:
-      - crates/relay-agent/src/security/**
+      - crates/merja-agent/src/security/**
       - scripts/test-security.sh
       - .github/workflows/security.yml
   workflow_dispatch:

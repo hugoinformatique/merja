@@ -1,5 +1,5 @@
 #!/bin/bash
-# Compile Relay sur un Mac et produit l'app et son image disque.
+# Compile Merja sur un Mac et produit l'app et son image disque.
 #
 #   ./scripts/build-mac.sh          compile, puis montre le résultat dans le Finder
 #   ./scripts/build-mac.sh --check  vérifie seulement que le Mac a ce qu'il faut
@@ -8,12 +8,12 @@
 # sur le Mac qui l'a compilée, pas ailleurs.
 #
 # Variables facultatives :
-#   RELAY_TARGET                aarch64-apple-darwin, x86_64-apple-darwin ou universal-apple-darwin ;
+#   MERJA_TARGET                aarch64-apple-darwin, x86_64-apple-darwin ou universal-apple-darwin ;
 #                               par défaut, le processeur de ce Mac
-#   RELAY_UPDATE_URL            adresse https de latest.json, inscrite dans l'app
-#   RELAY_UPDATE_PUBKEY         clé publique qui vérifie les mises à jour, inscrite dans l'app
+#   MERJA_UPDATE_URL            adresse https de latest.json, inscrite dans l'app
+#   MERJA_UPDATE_PUBKEY         clé publique qui vérifie les mises à jour, inscrite dans l'app
 #   TAURI_SIGNING_PRIVATE_KEY   clé privée : produit aussi l'archive de mise à jour et latest.json
-#   RELAY_DOWNLOAD_URL          dossier https où l'archive sera déposée, avec la clé privée
+#   MERJA_DOWNLOAD_URL          dossier https où l'archive sera déposée, avec la clé privée
 set -euo pipefail
 cd "$(dirname "$0")/.."
 root="$PWD"
@@ -40,16 +40,17 @@ done
 
 # Version de Rust fixée par rust-toolchain.toml.
 rustup show active-toolchain >/dev/null 2>&1 || rustup toolchain install
-target="${RELAY_TARGET:-$(rustc -vV | sed -n 's/^host: //p')}"
+target="${MERJA_TARGET:-$(rustc -vV | sed -n 's/^host: //p')}"
 bundles=app,dmg
 options=()
 if [ -n "${TAURI_SIGNING_PRIVATE_KEY:-}" ]; then
-  for name in RELAY_UPDATE_URL RELAY_UPDATE_PUBKEY RELAY_DOWNLOAD_URL; do
+  for name in MERJA_UPDATE_URL MERJA_UPDATE_PUBKEY MERJA_DOWNLOAD_URL; do
     [ -n "${!name:-}" ] || { echo "Clé de mise à jour présente, mais $name est vide."; exit 1; }
   done
-  options=(--config '{"bundle":{"createUpdaterArtifacts":true}}')
-elif [ -n "${RELAY_UPDATE_URL:-}" ] && [ -z "${RELAY_UPDATE_PUBKEY:-}" ]; then
-  echo "RELAY_UPDATE_URL est renseignée sans RELAY_UPDATE_PUBKEY : l'app refuserait toute mise à jour."
+  config="$(scripts/updater-config.sh)"
+  options=(--config "$config")
+elif [ -n "${MERJA_UPDATE_URL:-}" ] && [ -z "${MERJA_UPDATE_PUBKEY:-}" ]; then
+  echo "MERJA_UPDATE_URL est renseignée sans MERJA_UPDATE_PUBKEY : l'app refuserait toute mise à jour."
   exit 1
 fi
 if [ "$target" = universal-apple-darwin ]; then
@@ -67,11 +68,12 @@ npx tauri build --bundles "$bundles" --target "$target" ${options[@]+"${options[
 out="$PWD/src-tauri/target/$target/release/bundle"
 if [ -n "${TAURI_SIGNING_PRIVATE_KEY:-}" ]; then
   version="$("$root/scripts/version.sh")"
-  node "$root/scripts/update-manifest.mjs" --archive "$out/macos/Relay.app.tar.gz" --version "$version" \
-    --url "${RELAY_DOWNLOAD_URL%/}/Relay_$version.app.tar.gz" --arch "${target%%-*}" --out "$out/macos/latest.json"
-  cp "$out/macos/Relay.app.tar.gz" "$out/macos/Relay_$version.app.tar.gz"
+  node "$root/scripts/update-manifest.mjs" --archive "$out/macos/Merja.app.tar.gz" --version "$version" \
+    --url "${MERJA_DOWNLOAD_URL%/}/Merja_$version.app.tar.gz" --arch "${target%%-*}" --out "$out/macos/latest.json" \
+    --notes "$(node "$root/scripts/notes.mjs" manifest "$version")"
+  cp "$out/macos/Merja.app.tar.gz" "$out/macos/Merja_$version.app.tar.gz"
 fi
 echo
-echo "App    : $out/macos/Relay.app"
+echo "App    : $out/macos/Merja.app"
 echo "Image  : $(ls "$out"/dmg/*.dmg)"
-[ -n "${CI:-}" ] || open -R "$out/macos/Relay.app"
+[ -n "${CI:-}" ] || open -R "$out/macos/Merja.app"
