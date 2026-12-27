@@ -1,6 +1,6 @@
-Merja fait travailler Claude Code, Codex et d'autres outils IA sur votre propre serveur Linux. C'est une version à essayer : [ce qui n'est pas encore vérifié](https://github.com/hugoinformatique/relay#état-réel-du-projet), [les changements](https://github.com/hugoinformatique/relay/blob/main/CHANGELOG.md).
+Merja fait travailler Claude Code, Codex et d'autres outils IA sur votre propre serveur Linux. C'est une version à essayer : [ce qui n'est pas encore vérifié](https://github.com/hugoinformatique/merja#état-réel-du-projet), [les changements](https://github.com/hugoinformatique/merja/blob/main/CHANGELOG.md).
 
-Merja runs Claude Code, Codex and other AI tools on your own Linux server. This is a version to try out: [what is not verified yet](https://github.com/hugoinformatique/relay/blob/main/README.en.md), [the changes](https://github.com/hugoinformatique/relay/blob/main/CHANGELOG.md).
+Merja runs Claude Code, Codex and other AI tools on your own Linux server. This is a version to try out: [what is not verified yet](https://github.com/hugoinformatique/merja/blob/main/README.en.md), [the changes](https://github.com/hugoinformatique/merja/blob/main/CHANGELOG.md).
 
 ## Installer
 

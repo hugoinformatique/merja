@@ -148,8 +148,8 @@ pub fn store(paths: &Paths, binary: &[u8], digest: &str) -> std::io::Result<Path
     let folder = paths.versions().join(&digest[..12]);
     create_private_dir(&folder)?;
     write_executable(&folder.join(BINARY), binary)?;
-    if legacy::installed(paths) {
-        legacy::alias(&folder)?;
+    if let Some(former) = legacy::former(paths) {
+        legacy::alias(&folder, &former)?;
     }
     Ok(folder)
 }

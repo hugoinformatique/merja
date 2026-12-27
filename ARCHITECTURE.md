@@ -81,11 +81,11 @@ sur Mac. Tout ce qui porte de la logique vit dans des crates testables sous Linu
 Il laisse intacts les projets, Claude Code, Codex, `merja-tools` et les réglages de chaque outil. L'app demande avant de
 fermer des sessions encore ouvertes.
 
-**Changement de nom.** Merja s'appelait Relay jusqu'à la 0.5.0. `legacy.rs` renomme les dossiers au démarrage et laisse un lien à
-chaque ancien emplacement : les terminaux ouverts, les lanceurs déjà écrits et un retour à la 0.5.0 passent par lui (essayé avec
-le binaire publié : mise à jour, réinstallation, échec puis retour). Gardent leur ancien nom : les deux unités systemd et les
-fichiers de protection d'un serveur déjà installé, `refs/relay/points` pour les points déjà pris, et deux étiquettes de protocole
-que personne ne voit, `relay-push-v1` et `relay-phone 1`, communes à l'agent, au Mac et à l'iPhone, qui se mettent à jour séparément.
+**Changement de nom.** Le projet portait un autre nom jusqu'à la 0.5.0. Le code ne l'écrit nulle part : `legacy.rs` le lit dans
+l'installation, reconnue à sa forme (`bin/<nom>-agent` désigne `share/<nom>/versions/…/<nom>-agent`, et `config/<nom>` a une liste
+d'appareils). L'agent renomme les dossiers au démarrage et laisse un lien à chaque ancien emplacement : les terminaux ouverts, les
+lanceurs déjà écrits et un retour à la 0.5.0 passent par lui. Un serveur déjà installé garde ses deux unités systemd et ses
+fichiers de protection. L'app Mac reconnaît de même les données de l'app précédente, dans le dossier voisin du même éditeur.
 
 ### 3.3 Sessions de terminal
 

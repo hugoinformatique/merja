@@ -23,6 +23,7 @@ use crate::app::App;
 use crate::error::{ApiError, ApiResult};
 use crate::git;
 use crate::git::points::{Cache, Entry, REFS, Snapshot, Tree, Worktree, prune};
+use crate::legacy;
 use crate::paths::Paths;
 use crate::sessions::Sessions;
 use crate::util::{create_private_dir, cut, now_ms, random_hex, read_json, write_json};
@@ -271,13 +272,14 @@ impl Store {
             create_private_dir(&self.shelf()).map_err(failed)?;
             write_json(&self.file(session), &points).map_err(failed)?;
         }
+        let former = legacy::former(&self.paths);
         for common in commons {
             let keep: HashSet<String> = points
                 .iter()
                 .filter(|point| point.common == common)
                 .map(|point| point.id.clone())
                 .collect();
-            if let Err(error) = prune(&common, session, &keep).await {
+            if let Err(error) = prune(&common, session, &keep, former.as_ref()).await {
                 tracing::warn!(%error, "old restore points not removed");
             }
         }
@@ -477,8 +479,9 @@ impl Store {
         lock(&self.sent).remove(session);
         lock(&self.turns).remove(session);
         let commons: BTreeSet<PathBuf> = points.into_iter().map(|point| point.common).collect();
+        let former = legacy::former(&self.paths);
         for common in commons {
-            if let Err(error) = prune(&common, session, &HashSet::new()).await {
+            if let Err(error) = prune(&common, session, &HashSet::new(), former.as_ref()).await {
                 // Le fichier reste : le prochain ménage réessaiera.
                 tracing::warn!(%error, "restore points not removed");
                 return;

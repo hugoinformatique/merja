@@ -168,7 +168,7 @@ async fn execute(command: Command) -> Result<(), String> {
         Command::Statusline => {
             let directory = std::env::var_os("CLAUDE_CONFIG_DIR")
                 .map_or_else(|| paths.home.join(".claude"), PathBuf::from);
-            let shown = usage::run_statusline(paths.state(), directory).await;
+            let shown = usage::run_statusline(&paths, directory).await;
             shown.map_err(|error| error.to_string())
         }
         Command::SuperviseUpdate { target, detached } => {

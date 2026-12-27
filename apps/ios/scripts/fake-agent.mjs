@@ -140,7 +140,7 @@ server.listen(Number(port), host, () => {
       const phone = connect(7411, host);
       phone.on("error", (error) => console.log("iPhone", error.code));
       phone.once("data", (greeting) => {
-        if (greeting.toString() !== "relay-phone 1\n") return phone.destroy();
+        if (greeting.toString() !== "merja-phone 1\n") return phone.destroy();
         phone.end(`${link}\n`);
         clearInterval(calls);
         console.log("présenté à l'iPhone");

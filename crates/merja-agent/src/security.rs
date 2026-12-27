@@ -54,13 +54,28 @@ fn text(path: &str) -> Option<String> {
     Some(text)
 }
 
+/// Un serveur protégé sous un ancien nom garde ses fichiers, reconnus comme dans `apply.sh`.
+fn keys_only() -> bool {
+    let folder = "/etc/ssh/sshd_config.d";
+    if system(&format!("{folder}/00-merja.conf")).exists() {
+        return true;
+    }
+    let names = std::fs::read_dir(system(folder)).into_iter().flatten().flatten();
+    names.filter_map(|entry| entry.file_name().into_string().ok()).any(|file| {
+        let name = file.strip_prefix("00-").and_then(|file| file.strip_suffix(".conf"));
+        let text = name.and_then(|_| text(&format!("{folder}/{file}"))).unwrap_or_default();
+        let header = text.strip_prefix("# Écrit par ").and_then(|text| text.split_once(". "));
+        header.is_some_and(|(author, rest)| {
+            name == Some(&*author.to_lowercase())
+                && rest.starts_with("Supprimez ce fichier, puis rechargez SSH")
+        })
+    })
+}
+
 pub async fn read() -> Security {
     let (units, updates, admin) = tokio::join!(services(), updates(), needs::is_admin());
     let supported = installed("apt-get") && system("/run/systemd/system").is_dir();
-    // Un serveur protégé sous l'ancien nom garde ses fichiers : voir `apply.sh`.
-    let keys_only = ["merja", "relay"]
-        .iter()
-        .any(|name| system(&format!("/etc/ssh/sshd_config.d/00-{name}.conf")).exists());
+    let keys_only = keys_only();
     Security {
         ssh: if keys_only { on("Merja") } else { Guard::default() },
         firewall: firewall(&Ufw::read(), &units),

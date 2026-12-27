@@ -85,13 +85,13 @@ pub async fn events(
 ) -> Response {
     upgrade.on_upgrade(async move |socket| {
         tokio::select! {
-            () = relay_events(&app, socket) => {}
+            () = forward_events(&app, socket) => {}
             () = app.devices.revoked(caller.0.as_deref()) => {}
         }
     })
 }
 
-async fn relay_events(app: &App, mut socket: WebSocket) {
+async fn forward_events(app: &App, mut socket: WebSocket) {
     let mut events = app.events.subscribe();
     let mut next = Some(Event::Resync);
     let mut ping = tokio::time::interval(PING_INTERVAL);

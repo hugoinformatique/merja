@@ -5,8 +5,8 @@ import Foundation
 public enum Doorstep {
   /// Le même que `PHONE_PORT` dans `merja-protocol`.
   public static let port: UInt16 = 7411
-  /// Garde l'ancien nom de Merja, pour s'entendre avec un Mac ou un agent d'une autre version.
-  public static let greeting = Data("relay-phone 1\n".utf8)
+  /// Le même que `PHONE_GREETING` dans `merja-protocol`.
+  public static let greeting = Data("merja-phone 1\n".utf8)
   /// Un lien tient largement dans cette taille.
   public static let longest = 1024
 

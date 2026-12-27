@@ -477,10 +477,10 @@ impl Core {
             return Err(Failure::new("invalid_request"));
         }
         let ssh = self.fresh_ssh(id).await?;
-        // L'ancien dossier, si l'agent n'a pas été mis à jour depuis le changement de nom.
+        // À côté de la prise de l'agent : il attend là, même s'il porte encore un ancien nom.
         let script = format!(
-            "umask 077; d=$HOME/.local/state/merja; [ -d \"$d\" ] || d=$HOME/.local/state/relay; \
-             : > \"$d/secure-{token}\""
+            "umask 077; for agent in \"$HOME\"/.local/state/*/agent.sock; do \
+             : > \"${{agent%/*}}/secure-{token}\" || exit 1; done"
         );
         let output = ssh.run(&script, &[], Duration::from_secs(20)).await;
         ssh.close().await;

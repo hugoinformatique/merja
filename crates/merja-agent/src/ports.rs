@@ -24,7 +24,7 @@ const ANSWER_LIMIT: Duration = Duration::from_millis(1500);
 const TRIES: u8 = 8;
 const HEAD_LIMIT: u64 = 8 * 1024;
 /// Outils qui écoutent pour eux-mêmes, jamais pour montrer une page.
-const OWN: [&str; 5] = ["claude", "codex", "merja-agent", crate::legacy::BINARY, "tmux"];
+const OWN: [&str; 4] = ["claude", "codex", "merja-agent", "tmux"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Answer {
@@ -202,7 +202,9 @@ fn local(ip: IpAddr) -> Option<IpAddr> {
 /// Programme et dossier de départ, si c'est un projet.
 fn origin(process: &Path, projects: &[PathBuf]) -> Option<(String, PathBuf, PathBuf)> {
     let name = sockets::program(process)?;
-    if OWN.contains(&name.as_str()) {
+    // L'agent lui-même, dont un service plus ancien garde l'ancien nom.
+    let agent = process.file_name().is_some_and(|id| id == &*std::process::id().to_string());
+    if agent || OWN.contains(&name.as_str()) {
         return None;
     }
     let (project, folder) = place(&std::fs::read_link(process.join("cwd")).ok()?, projects)?;

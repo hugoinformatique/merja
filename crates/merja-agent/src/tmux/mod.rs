@@ -1,4 +1,4 @@
-//! Terminaux persistants. Les programmes vivent dans tmux ; l'agent ne fait que les relayer.
+//! Terminaux persistants. Les programmes vivent dans tmux ; l'agent ne fait que les transmettre.
 
 pub mod control;
 pub mod filter;

@@ -9,7 +9,7 @@ Merja est une app Mac qui fait travailler Claude Code, Codex et d'autres outils 
 
 [English](README.en.md)
 
-Merja s'appelait Relay jusqu'à la version 0.5.0. L'interface de l'app est en français.
+L'interface de l'app est en français.
 
 ## Ce que ça change
 

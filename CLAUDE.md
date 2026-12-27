@@ -41,7 +41,7 @@ une machine partagée. Les autres tests lisent un faux système par `MERJA_SYSTE
   l'écran la demande d'approbation d'un dossier. `advice/` :
   réglages coûteux. `library/` : skills lues dans des dépôts GitHub nus, `catalog.json` les conseille.
   `assistants/` : outils des autres éditeurs, un `catalog.json` et un logo chacun, terminal seulement.
-  `legacy.rs` : noms d'avant, quand Merja s'appelait Relay ; les dossiers sont déplacés au démarrage.
+  `legacy.rs` : reprise d'un agent installé sous l'ancien nom du projet, lu dans l'installation et jamais écrit dans le code.
   `handover.rs` et `usage/moves.rs` : conversation continuée sous un autre compte, usage réparti entre eux.
   `sockets.rs` : ports ouverts, lus dans `/proc` ; `ports.rs` : apps en développement. `security.rs` : protection du serveur, et `security/apply.sh` que l'utilisateur lance avec `sudo`. `github/` : pull requests par `gh`, dont le jeton n'est jamais lu (`gh.js` le remplace dans la démo : jamais le vrai dans un test). `upkeep.rs` : installation et mise à jour des outils, automatique ou non. `aiconfig/health.rs` : état MCP.
 - `crates/merja-client` : cœur de l'app sans Tauri. `core.rs` commandes, `ssh.rs`, `install.rs`,

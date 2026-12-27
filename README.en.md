@@ -9,7 +9,7 @@ Merja is a Mac app that runs Claude Code, Codex and other AI tools on your own s
 
 [Français](README.md)
 
-Merja was called Relay up to version 0.5.0. The app's interface is in French only.
+The app's interface is in French only.
 
 ## What it changes
 

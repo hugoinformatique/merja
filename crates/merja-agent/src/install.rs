@@ -9,7 +9,7 @@ use serde::Serialize;
 use crate::app::VERSION;
 use crate::auth::Devices;
 use crate::config::Config;
-use crate::legacy;
+use crate::legacy::{self, Former};
 use crate::paths::Paths;
 use crate::run;
 use crate::service::{self, Service, Units};
@@ -122,7 +122,7 @@ pub async fn install(paths: &Paths, device: &str, systemd: bool) -> Result<Insta
         }
         ServiceMode::Detached => {
             warnings.push("no_systemd");
-            if !edit_crontab(Some(&paths.binary())).await {
+            if !edit_crontab(Some(&paths.binary()), legacy::former(paths).as_ref()).await {
                 warnings.push("no_restart_after_reboot");
             }
         }
@@ -178,11 +178,11 @@ async fn wait_for(paths: &Paths, build_id: &str) -> Option<crate::update::AdminS
 }
 
 /// Ajoute la ligne de Merja à la crontab de l'utilisateur, ou la retire. Le reste est conservé.
-async fn edit_crontab(binary: Option<&Path>) -> bool {
+async fn edit_crontab(binary: Option<&Path>, former: Option<&Former>) -> bool {
     let listed = run::capture(run::command("crontab").arg("-l"), LIMIT).await;
     let Ok(listed) = listed else { return false };
     let current = listed.text();
-    let next = crontab(&current, binary);
+    let next = crontab(&current, binary, former);
     if next == current {
         return true;
     }
@@ -200,10 +200,12 @@ async fn edit_crontab(binary: Option<&Path>) -> bool {
     child.wait().await.is_ok_and(|status| status.success())
 }
 
-fn crontab(current: &str, binary: Option<&Path>) -> String {
-    let kept = current
-        .lines()
-        .filter(|line| ![CRON_MARK, legacy::CRON_MARK].iter().any(|mark| line.ends_with(mark)));
+fn crontab(current: &str, binary: Option<&Path>, former: Option<&Former>) -> String {
+    let older = former.map(Former::cron_mark);
+    let ours = |line: &str| {
+        line.ends_with(CRON_MARK) || older.as_ref().is_some_and(|mark| line.ends_with(mark))
+    };
+    let kept = current.lines().filter(|line| !ours(line));
     let mut lines: Vec<String> = kept.map(str::to_owned).collect();
     if let Some(binary) = binary {
         // `%` a un sens particulier dans une crontab, et l'apostrophe dans le shell.
@@ -221,6 +223,7 @@ pub async fn uninstall(paths: &Paths, force: bool, keep_keys: bool) -> Result<Ve
         return Err(format!("{open} terminal(s) still running; use --force to close them"));
     }
     let mut removed = Vec::new();
+    let former = legacy::former(paths);
     let tmux = Tmux::locate(paths).await;
     if service::systemd_available().await
         && paths.units().join(service::units(paths).agent).exists()
@@ -234,7 +237,7 @@ pub async fn uninstall(paths: &Paths, force: bool, keep_keys: bool) -> Result<Ve
     if let Some(tmux) = tmux {
         let _ = tmux.stop().await;
     }
-    edit_crontab(None).await;
+    edit_crontab(None, former.as_ref()).await;
     for path in [paths.config(), paths.state(), paths.data()] {
         if path.exists() {
             std::fs::remove_dir_all(&path).map_err(|error| error.to_string())?;
@@ -244,26 +247,30 @@ pub async fn uninstall(paths: &Paths, force: bool, keep_keys: bool) -> Result<Ve
     if std::fs::remove_file(paths.binary()).is_ok() {
         removed.push(paths.binary());
     }
-    removed.extend(legacy::remove_links(paths));
+    if let Some(former) = &former {
+        removed.extend(legacy::remove_links(paths, former));
+    }
     // En dernier : un fichier de clés illisible n'empêche pas d'effacer le reste.
     let keys = paths.home.join(".ssh/authorized_keys");
-    if !keep_keys && remove_keys(&keys).map_err(|error| error.to_string())? {
+    if !keep_keys && remove_keys(&keys, former.as_ref()).map_err(|error| error.to_string())? {
         removed.push(keys);
     }
     Ok(removed.iter().map(|path| path.to_string_lossy().into_owned()).collect())
 }
 
 /// Retire les seules clés déposées par Merja. Rend `true` si le fichier a changé.
-fn remove_keys(path: &Path) -> std::io::Result<bool> {
+fn remove_keys(path: &Path, former: Option<&Former>) -> std::io::Result<bool> {
     // Un lien symbolique est suivi : le remplacer casserait l'organisation de l'utilisateur.
     let Ok(path) = path.canonicalize() else { return Ok(false) };
     // En octets : un commentaire peut être écrit dans un ancien encodage.
     let current = std::fs::read(&path)?;
+    let older = former.map(Former::key_comment);
     let ours = |line: &&[u8]| {
         let line = String::from_utf8_lossy(line);
         let comment = line.split_whitespace().next_back().unwrap_or_default();
         !line.trim_start().starts_with('#')
-            && [KEY_COMMENT, legacy::KEY_COMMENT].iter().any(|mark| comment.starts_with(mark))
+            && (comment.starts_with(KEY_COMMENT)
+                || older.as_ref().is_some_and(|mark| comment.starts_with(mark)))
     };
     let lines = || current.split_inclusive(|byte| *byte == b'\n');
     if !lines().any(|line| ours(&line)) {
@@ -281,29 +288,31 @@ mod tests {
     fn crontab_lines_are_added_once_and_removed_alone() {
         let mine = "0 3 * * * sauvegarde\n# note\n";
         let binary = Path::new("/home/jean d'arc/100%/merja-agent");
-        let once = crontab(mine, Some(binary));
+        let once = crontab(mine, Some(binary), None);
         assert!(once.starts_with(mine));
         assert!(once.contains(r"@reboot '/home/jean d'\''arc/100\%/merja-agent' run"));
-        assert_eq!(crontab(&once, Some(binary)), once);
-        assert_eq!(crontab(&once, None), mine);
-        assert_eq!(crontab("", None), "");
+        assert_eq!(crontab(&once, Some(binary), None), once);
+        assert_eq!(crontab(&once, None, None), mine);
+        assert_eq!(crontab("", None, None), "");
         let older =
-            format!("{mine}@reboot '/home/jean/relay-agent' run --detached # relay-agent\n");
-        assert_eq!(crontab(&older, Some(binary)), once);
+            format!("{mine}@reboot '/home/jean/ancien-agent' run --detached # ancien-agent\n");
+        assert_eq!(crontab(&older, Some(binary), Some(&Former("ancien".into()))), once);
+        assert_eq!(crontab(&older, None, None), older);
     }
 
     #[test]
     fn only_merja_keys_are_removed() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("authorized_keys");
-        assert!(!remove_keys(&path).unwrap());
+        assert!(!remove_keys(&path, None).unwrap());
         let others =
             "ssh-ed25519 AAAA moi@mac\n# merja-app:commentaire\ncommand=\"x\" ssh-rsa BBBB";
-        for mark in ["merja-app", "relay-app"] {
+        let former = Former("ancien".into());
+        for mark in ["merja-app", "ancien-app"] {
             std::fs::write(&path, format!("ssh-ed25519 CCCC {mark}:abc\n{others}")).unwrap();
-            assert!(remove_keys(&path).unwrap());
+            assert!(remove_keys(&path, Some(&former)).unwrap());
             assert_eq!(std::fs::read_to_string(&path).unwrap(), others);
         }
-        assert!(!remove_keys(&path).unwrap());
+        assert!(!remove_keys(&path, None).unwrap());
     }
 }

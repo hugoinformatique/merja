@@ -13,7 +13,7 @@ import UIKit
   var isAnnounced = false
   private var lastLook: ContinuousClock.Instant?
 
-  private static let source = URL(string: "https://github.com/hugoinformatique/relay/releases/latest/download/latest.json")!
+  private static let source = URL(string: "https://github.com/hugoinformatique/merja/releases/latest/download/latest.json")!
   /// La fiche de Merja dans TestFlight, sinon TestFlight lui-même.
   private static let page = URL(string: "itms-beta://beta.itunes.apple.com/v1/app/6852122066")!
   private static let testFlight = URL(string: "https://testflight.apple.com")!

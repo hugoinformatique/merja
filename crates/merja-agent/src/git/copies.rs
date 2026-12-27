@@ -10,7 +10,7 @@ use std::time::Duration;
 use super::exec::{Repo, failure};
 use super::{in_main_worktree, open, top};
 use crate::error::{ApiError, ApiResult};
-use crate::legacy;
+use crate::legacy::Former;
 
 /// Sortir tous les fichiers d'un gros dépôt prend du temps.
 const LIMIT: Duration = Duration::from_secs(120);
@@ -33,7 +33,7 @@ pub struct Copy {
 impl Copy {
     /// Retire une copie dont personne ne s'est encore servi.
     pub async fn undo(self) {
-        if let Err(error) = remove(&self.source, &self.top).await {
+        if let Err(error) = remove(&self.source, &self.top, None).await {
             tracing::warn!(%error, copy = %self.top.display(), "unused copy not removed");
         }
     }
@@ -109,7 +109,11 @@ pub async fn add(folder: &Path, name: Option<&str>, home: &Path) -> ApiResult<Co
 }
 
 /// Retire une copie du projet. Rend sa branche si elle est gardée.
-pub async fn remove(project: &Path, copy: &Path) -> ApiResult<Option<String>> {
+pub async fn remove(
+    project: &Path,
+    copy: &Path,
+    former: Option<&Former>,
+) -> ApiResult<Option<String>> {
     let repo = open(project).await?;
     let real = |path: &Path| path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
     let copy = real(copy);
@@ -145,8 +149,8 @@ pub async fn remove(project: &Path, copy: &Path) -> ApiResult<Option<String>> {
     }
     let Some(branch) = tree.branch else { return Ok(None) };
     let mut ours = false;
-    for name in [MARK, legacy::BRANCH_MARK] {
-        ours = ours || repo.succeeds(&["config", "--get", &mark(&branch, name)]).await;
+    for name in [Some(MARK.to_owned()), former.map(Former::branch_mark)].into_iter().flatten() {
+        ours = ours || repo.succeeds(&["config", "--get", &mark(&branch, &name)]).await;
     }
     // `-d` refuse de lui-même une branche dont les commits ne sont pas ailleurs.
     let gone = ours && repo.succeeds(&["branch", "-q", "-d", &branch]).await;

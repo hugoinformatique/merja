@@ -408,15 +408,19 @@ async fn points_are_limited_stay_out_of_a_push_and_leave_with_the_session() {
     git(top, &["push", "-q", "--all", "--follow-tags", "origin"]);
     assert!(git(&remote, &["for-each-ref", REFS]).is_empty());
 
-    // Un point gardé quand Merja s'appelait Relay part avec les autres.
-    let old = format!("{}/r-un/{}", crate::legacy::REFS, first.id);
+    // Un point gardé sous un ancien nom du projet part avec les autres.
+    let home = desk.home.path();
+    write_json(&home.join(".config/merja/devices.json"), &[0; 0]).unwrap();
+    std::fs::create_dir_all(home.join(".local/bin")).unwrap();
+    symlink("merja-agent", home.join(".local/bin/ancien-agent")).unwrap();
+    let old = format!("refs/ancien/points/r-un/{}", first.id);
     git(top, &["update-ref", &old, "HEAD"]);
 
     // La session n'existe plus : le ménage retire tout.
     let store = Desk::store(&Paths::at(desk.home.path()), &[]).await;
     store.sweep().await;
     assert_eq!(desk.refs(), 0);
-    assert!(git(top, &["for-each-ref", crate::legacy::REFS]).is_empty());
+    assert!(git(top, &["for-each-ref", "refs/ancien"]).is_empty());
     assert!(!desk.store.file("r-un").exists());
 }
 

@@ -9,6 +9,7 @@ use merja_protocol::projects::{
 use tempfile::TempDir;
 
 use super::*;
+use crate::legacy::Former;
 
 /// Git isolé de la configuration de la machine ; rend la réussite.
 fn try_git(dir: &Path, args: &[&str]) -> bool {
@@ -508,45 +509,46 @@ async fn removing_a_copy_never_loses_work() {
     // Ce qui n'est dans aucun commit retient la copie.
     let copy = add("essai").await;
     write(&copy, "nouveau", "");
-    assert_eq!(copies::remove(&path, &copy).await.unwrap_err().code, "copy_has_changes");
+    assert_eq!(copies::remove(&path, &copy, None).await.unwrap_err().code, "copy_has_changes");
     // Un commit fusionné nulle part garde sa branche.
     git(&copy, &["add", "-A"]);
     git(&copy, &["commit", "-qm", "Deux"]);
     assert_eq!(copies::ahead(&path, "essai").await, Some(1));
-    assert_eq!(copies::remove(&path, &copy).await.unwrap().as_deref(), Some("essai"));
+    assert_eq!(copies::remove(&path, &copy, None).await.unwrap().as_deref(), Some("essai"));
     assert!(!copy.exists() && has("essai"));
     // Reprise puis fusionnée, elle peut partir : c'est toujours celle de Merja.
     let copy = add("essai").await;
     git(&path, &["merge", "-q", "essai"]);
-    assert_eq!(copies::remove(&path, &copy).await.unwrap(), None);
+    assert_eq!(copies::remove(&path, &copy, None).await.unwrap(), None);
     assert!(!has("essai"));
 
-    // Créée quand Merja s'appelait Relay, elle part aussi.
-    let copy = add("relay-1").await;
-    git(&path, &["config", "--unset", "branch.relay-1.merjacopy"]);
-    git(&path, &["config", "branch.relay-1.relaycopy", "true"]);
-    assert_eq!(copies::remove(&path, &copy).await.unwrap(), None);
-    assert!(!has("relay-1"));
+    // Créée sous un ancien nom du projet, elle part aussi.
+    let copy = add("ancien-1").await;
+    git(&path, &["config", "--unset", "branch.ancien-1.merjacopy"]);
+    git(&path, &["config", "branch.ancien-1.anciencopy", "true"]);
+    let former = Former("ancien".into());
+    assert_eq!(copies::remove(&path, &copy, Some(&former)).await.unwrap(), None);
+    assert!(!has("ancien-1"));
 
     // Une branche de l'utilisateur reste, même fusionnée.
     let copy = add("ancienne").await;
-    assert_eq!(copies::remove(&path, &copy).await.unwrap().as_deref(), Some("ancienne"));
+    assert_eq!(copies::remove(&path, &copy, None).await.unwrap().as_deref(), Some("ancienne"));
     assert!(has("ancienne"));
 
     // Sans branche, un commit ne tient plus qu'à la copie.
     let copy = add("libre").await;
     git(&copy, &["checkout", "-q", "--detach"]);
     commit(&copy, "trois", "3", "Trois");
-    assert_eq!(copies::remove(&path, &copy).await.unwrap_err().code, "copy_has_commits");
+    assert_eq!(copies::remove(&path, &copy, None).await.unwrap_err().code, "copy_has_commits");
     git(&copy, &["checkout", "-q", "libre"]);
     // Effacée à la main, elle est encore à oublier.
     std::fs::remove_dir_all(&copy).unwrap();
-    copies::remove(&path, &copy).await.unwrap();
+    copies::remove(&path, &copy, None).await.unwrap();
     assert_eq!(detail(&path).await.unwrap().worktrees.len(), 1);
 
     // Ni le projet, ni un dossier quelconque.
     for other in [path.as_path(), temp.path()] {
-        assert_eq!(copies::remove(&path, other).await.unwrap_err().code, "copy_not_found");
+        assert_eq!(copies::remove(&path, other, None).await.unwrap_err().code, "copy_not_found");
     }
 }
 
@@ -562,7 +564,7 @@ async fn a_copy_runs_nothing_from_the_repository() {
     std::fs::set_permissions(&hook, std::fs::Permissions::from_mode(0o755)).unwrap();
     let copy = copies::add(&path, None, temp.path()).await.unwrap();
     assert!(copy.folder.join(".gitattributes").exists() && !proof.exists());
-    copies::remove(&path, &copy.folder).await.unwrap();
+    copies::remove(&path, &copy.folder, None).await.unwrap();
     assert!(!proof.exists());
 }
 

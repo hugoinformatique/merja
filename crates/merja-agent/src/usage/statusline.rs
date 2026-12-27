@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
+use crate::paths::Paths;
 use crate::{legacy, run, util};
 
 const DIR: &str = "statusline";
@@ -150,8 +151,9 @@ pub const SESSION_VARIABLE: &str = "MERJA_SESSION";
 
 /// Terminal d'où cette commande est lancée, même ouvert avant le changement de nom.
 #[must_use]
-pub fn current_session() -> Option<String> {
-    [SESSION_VARIABLE, legacy::SESSION_VARIABLE].iter().find_map(|name| std::env::var(name).ok())
+pub fn current_session(paths: &Paths) -> Option<String> {
+    let older = || std::env::var(legacy::former(paths)?.session_variable()).ok();
+    std::env::var(SESSION_VARIABLE).ok().or_else(older)
 }
 
 fn link_path(state_dir: &Path, session: &str) -> PathBuf {
@@ -220,11 +222,12 @@ pub fn record_statusline(
 }
 
 /// Sous-commande `merja-agent statusline`.
-pub async fn run_statusline(state_dir: PathBuf, account_config_dir: PathBuf) -> io::Result<()> {
+pub async fn run_statusline(paths: &Paths, account_config_dir: PathBuf) -> io::Result<()> {
+    let state_dir = paths.state();
     let mut input = Vec::new();
     tokio::io::stdin().take(MAX_INPUT).read_to_end(&mut input).await?;
     let chained = std::env::var_os(CHAINED).is_some();
-    if let Some(session) = current_session().filter(|_| !chained) {
+    if let Some(session) = current_session(paths).filter(|_| !chained) {
         // Un lien perdu prive seulement le terminal de sa conso : l'affichage passe avant.
         let _ = record_link(&state_dir, &session, &input);
     }
@@ -258,8 +261,7 @@ fn configured_command(config_dir: &Path) -> Option<String> {
     let settings: Value = util::read_json(&config_dir.join("settings.json")).ok()??;
     let command = settings.pointer("/statusLine/command")?.as_str()?.trim();
     // Une commande qui est déjà celle de Merja tournerait en rond.
-    let ours = ["merja-agent", legacy::BINARY].iter().any(|name| command.contains(name));
-    let own = ours && command.contains("statusline");
+    let own = command.contains("merja-agent") && command.contains("statusline");
     (!command.is_empty() && !own).then(|| command.to_owned())
 }
 

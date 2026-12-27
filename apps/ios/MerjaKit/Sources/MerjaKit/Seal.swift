@@ -4,8 +4,7 @@ import Foundation
 
 /// Ouvre ce que l'agent a scellé pour cet iPhone. Apple transporte le message sans pouvoir le lire.
 public struct Seal: Sendable {
-  /// L'ancien nom de Merja, gardé exprès : un agent et une app de versions différentes doivent se comprendre.
-  static let context = Data("relay-push-v1".utf8)
+  static let context = Data("merja-push-v1".utf8)
   private let key: SymmetricKey
 
   public init?(base64 text: String) {

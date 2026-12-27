@@ -91,7 +91,7 @@ firewall_back() {
   if [ "$1" != boot ]; then ufw --force disable; fi
   for file in $firewall_files; do put_back "$file"; done
   if [ "$1" != boot ]; then
-    # ufw laisse tout relayer en s'arrêtant, ce que Docker avait fermé.
+    # ufw laisse tout transiter en s'arrêtant, ce que Docker avait fermé.
     if [ "$(cat "$kept/forward4")" = DROP ]; then iptables -P FORWARD DROP; fi
     if [ "$(cat "$kept/forward6")" = DROP ]; then ip6tables -P FORWARD DROP; fi
   fi
@@ -108,11 +108,21 @@ bans_back() {
   fi
 }
 forward_policy() { "$1" -S FORWARD 2>/dev/null | awk '$1 == "-P" { print $3 }'; }
-# Un serveur protégé quand Merja s'appelait Relay garde ses fichiers : deux jeux de réglages se gêneraient.
-ours() { if [ -e "$2" ]; then echo "$2"; else echo "$1"; fi; }
-ssh_file=$(ours "$etc/ssh/sshd_config.d/00-merja.conf" "$etc/ssh/sshd_config.d/00-relay.conf")
-ban_file=$(ours "$etc/fail2ban/jail.d/merja.local" "$etc/fail2ban/jail.d/relay.local")
-updates_file=$(ours "$etc/apt/apt.conf.d/60merja-upgrades" "$etc/apt/apt.conf.d/60relay-upgrades")
+# Un serveur protégé sous un ancien nom de Merja garde ses fichiers : deux jeux de réglages se gêneraient.
+# Un fichier est le nôtre s'il porte le nom écrit à sa première ligne et contient ce que nous seuls écrivons.
+# `LC_ALL=C` : l'accent d'« Écrit » y compte pour deux caractères.
+ours() { # dossier, début du nom, fin du nom, contenu
+  if [ ! -e "$1/$2merja$3" ]; then
+    for file in "$1/$2"*"$3"; do
+      name=$(sed -n '1s/^# ..crit par \([A-Z][a-z]*\)\..*/\1/p' "$file" 2>/dev/null | tr '[:upper:]' '[:lower:]')
+      if [ -n "$name" ] && [ "$file" = "$1/$2$name$3" ] && grep -qF "$4" "$file"; then echo "$file"; return; fi
+    done
+  fi
+  echo "$1/$2merja$3"
+}
+ssh_file=$(ours "$etc/ssh/sshd_config.d" 00- .conf "Supprimez ce fichier, puis rechargez SSH")
+ban_file=$(ours "$etc/fail2ban/jail.d" "" .local "ignoreip = 127.0.0.1/8 ::1 100.64.0.0/10 fd7a:115c:a1e0::/48")
+updates_file=$etc/apt/apt.conf.d/60merja-upgrades
 boot_file=$etc/systemd/system/$unit-boot.service
 firewall_files="$etc/default/ufw $etc/ufw/ufw.conf $etc/ufw/user.rules $etc/ufw/user6.rules"
 COMMON

@@ -42,16 +42,18 @@ Réglages de `config.json`, tous facultatifs : `port` (7410), `tailscale` (`true
 projets, choisis aussi dans l'app), `accounts`, `auto_update` (`false`), `trust_folders` (`false`, approuver
 les dossiers sans demander). Redémarrer l'agent après une modification à la main.
 
-### Un serveur installé quand Merja s'appelait Relay
+### Un serveur installé sous l'ancien nom de Merja
 
-La mise à jour renomme les dossiers et laisse un lien à chaque ancien emplacement (`~/.config/relay`,
-`~/.local/state/relay`, `~/.local/share/relay`, `~/.local/bin/relay-agent`) : les terminaux ouverts, les appareils
-autorisés et un retour à la 0.5.0 continuent de fonctionner. `~/.local/share/relay-tools` suit la même règle.
+Jusqu'à la 0.5.0, le projet portait un autre nom. L'agent le lit dans l'installation présente et la reprend au démarrage.
 
-Les deux services gardent le nom `relay-agent.service` et `relay-tmux.service`, car changer celui de tmux fermerait
-tous les terminaux. La protection du serveur garde aussi ses fichiers : `00-relay.conf`, `relay.local` et
-`60relay-upgrades`. `merja-agent uninstall` retire les dossiers, les liens et ces services. Une
-réinstallation ne crée ensuite que les nouveaux.
+La mise à jour renomme les dossiers de `~/.config`, `~/.local/state` et `~/.local/share`, puis laisse un lien à chaque ancien
+emplacement, `~/.local/bin` compris : les terminaux ouverts, les appareils autorisés et un retour à la 0.5.0 continuent de
+fonctionner.
+
+Les deux services gardent leur ancien nom, car changer celui de tmux fermerait tous les terminaux.
+`systemctl --user list-units '*-agent.service' '*-tmux.service'` les affiche. La protection du serveur garde aussi ses fichiers
+SSH et fail2ban. `merja-agent uninstall` retire les dossiers, les liens et ces services. Une réinstallation ne crée ensuite que
+les nouveaux.
 
 ## Autres outils IA
 

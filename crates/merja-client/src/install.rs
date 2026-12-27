@@ -159,12 +159,21 @@ pub async fn undo(ssh: &Ssh) -> Outcome<()> {
     checked(ssh.run(&command, &[], COMMAND_LIMIT).await?, "undo_failed").map(drop)
 }
 
+/// Un agent jamais mis à jour depuis le changement de nom n'a que l'ancien. Il se reconnaît à ses
+/// dossiers : aucun autre programme ne doit recevoir cette commande.
+const UNINSTALL: &str = r#"
+[ -x "$HOME/.local/bin/merja-agent" ] && exec "$HOME/.local/bin/merja-agent" uninstall --force
+for agent in "$HOME"/.local/bin/*-agent; do
+  name=${agent##*/}; name=${name%-agent}
+  [ -x "$agent" ] && [ -d "$HOME/.local/share/$name/versions" ] && [ -f "$HOME/.config/$name/devices.json" ] &&
+    exec "$agent" uninstall --force
+done
+echo "no agent here" >&2; exit 127
+"#;
+
 /// Retire l'agent et la clé dédiée. Les projets et les CLI restent.
 pub async fn uninstall(ssh: &Ssh) -> Outcome<()> {
-    // Un agent jamais mis à jour depuis le changement de nom n'a que l'ancien.
-    let command = "b=~/.local/bin/merja-agent; [ -x $b ] || b=~/.local/bin/relay-agent; \
-        $b uninstall --force";
-    checked(ssh.run(command, &[], COMMAND_LIMIT).await?, "uninstall_failed").map(drop)
+    checked(ssh.run(UNINSTALL, &[], COMMAND_LIMIT).await?, "uninstall_failed").map(drop)
 }
 
 const AUTHORIZE: &str = "set -e; umask 077; mkdir -p ~/.ssh; touch ~/.ssh/authorized_keys; \
@@ -188,14 +197,12 @@ trap 'rm -f -- "$t"' EXIT
 cp -p -- "$f" "$t" && sed "/$mark\$/d" "$f" > "$t" && mv -f -- "$t" "$f"
 "#;
 
-/// Retire une clé dédiée, reconnue à son commentaire.
+/// Retire une clé dédiée, reconnue à son commentaire : `<nom de l'app>-app:<serveur>`, quel que soit le
+/// nom que l'app portait en la créant.
 pub async fn withdraw(ssh: &Ssh, server_id: &str) -> Outcome<()> {
-    for comment in [crate::keys::COMMENT, crate::keys::OLD_COMMENT] {
-        let mark = quote(&format!(" {comment}{server_id}"));
-        let script = format!("mark={mark}{WITHDRAW}");
-        checked(ssh.run(&script, &[], COMMAND_LIMIT).await?, "key_not_removed")?;
-    }
-    Ok(())
+    let mark = quote(&format!(" [a-z]*-app:{server_id}"));
+    let script = format!("mark={mark}{WITHDRAW}");
+    checked(ssh.run(&script, &[], COMMAND_LIMIT).await?, "key_not_removed").map(drop)
 }
 
 fn checked(output: crate::ssh::Output, code: &'static str) -> Outcome<String> {

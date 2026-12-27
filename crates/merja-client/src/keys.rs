@@ -9,8 +9,6 @@ use crate::failure::{Failure, Outcome};
 
 /// Commentaire qui permet à la désinstallation de retrouver la clé.
 pub const COMMENT: &str = "merja-app:";
-/// Celui des clés créées quand Merja s'appelait Relay.
-pub const OLD_COMMENT: &str = "relay-app:";
 
 pub struct DedicatedKey {
     /// Format OpenSSH, à garder dans le Trousseau.

@@ -45,8 +45,8 @@ L'updater de Tauri n'accepte qu'une archive signée. Cette clé est indépendant
 | `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | secret | son mot de passe |
 | `MERJA_UPDATE_PUBKEY` | variable | contenu du fichier `.pub` créé avec la clé |
 
-L'ancien nom de cette variable, `RELAY_UPDATE_PUBKEY`, est lu tant que le nouveau n'existe pas. La clé ne change pas :
-les apps installées sous le nom de Relay refuseraient une mise à jour signée par une autre.
+Ne changez pas de clé : les apps déjà installées, même sous l'ancien nom du projet, refuseraient une mise à jour signée par une
+autre.
 
 Gardez une copie de la clé privée et de son mot de passe hors de GitHub. Sans elle, les apps déjà installées
 ne peuvent plus être mises à jour ; avec elle, n'importe qui peut signer une version qu'elles accepteront.

@@ -16,7 +16,7 @@ use super::exec::{Repo, failure};
 use super::parse;
 use super::review::{COMPARE, MAX_BYTES, MAX_LINES, MAX_TOTAL, keep};
 use crate::error::{ApiError, ApiResult};
-use crate::legacy;
+use crate::legacy::Former;
 use crate::run::Output;
 use crate::util::{create_private_dir, random_hex};
 
@@ -419,12 +419,17 @@ impl Worktree {
 }
 
 /// Retire les références d'une session qui ne sont pas à garder. `common` : dossier Git partagé.
-pub async fn prune(common: &Path, session: &str, keep: &HashSet<String>) -> ApiResult<()> {
+pub async fn prune(
+    common: &Path,
+    session: &str,
+    keep: &HashSet<String>,
+    former: Option<&Former>,
+) -> ApiResult<()> {
     if !common.is_dir() {
         return Ok(());
     }
     let repo = Repo::open(common).await?;
-    for space in [REFS, legacy::REFS] {
+    for space in [Some(REFS.to_owned()), former.map(Former::refs)].into_iter().flatten() {
         let prefix = format!("{space}/{session}/");
         let names = repo.read(&["for-each-ref", "--format=%(refname)", &prefix]).await?;
         for name in String::from_utf8_lossy(&names).lines() {

@@ -1,4 +1,4 @@
-//! Terminaux relayés face au vrai tmux. Le juge est un émulateur indépendant (`vt100`) : un
+//! Terminaux transmis face au vrai tmux. Le juge est un émulateur indépendant (`vt100`) : un
 //! instantané prolongé par le direct doit donner le même écran que le flux complet.
 
 #![allow(clippy::unwrap_used, clippy::expect_used)]

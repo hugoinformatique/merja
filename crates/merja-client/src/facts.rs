@@ -25,7 +25,10 @@ id -nG 2>/dev/null | tr ' ' '\n' | grep -qxE 'sudo|wheel|admin' && v sudo yes
 if command -v tailscale >/dev/null 2>&1; then
   v tailscale yes; v tailscale_ips "$(tailscale ip 2>/dev/null | tr '\n' ' ')"
 fi
-for name in merja relay; do [ -x "$HOME/.local/bin/$name-agent" ] && v agent yes; done
+for agent in "$HOME"/.local/bin/*-agent; do
+  name=${agent##*/}; name=${name%-agent}
+  [ -x "$agent" ] && [ -d "$HOME/.local/share/$name/versions" ] && [ -f "$HOME/.config/$name/devices.json" ] && v agent yes
+done
 v end yes
 "#;
 
@@ -47,7 +50,7 @@ pub struct Facts {
     pub sudo: bool,
     pub tailscale: bool,
     pub tailscale_ips: Vec<IpAddr>,
-    /// Un agent Merja est déjà installé.
+    /// Un agent Merja est déjà installé, même sous un ancien nom : la forme de l'installation le dit.
     pub agent: bool,
 }
 

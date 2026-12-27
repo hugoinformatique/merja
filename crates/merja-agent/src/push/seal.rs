@@ -8,8 +8,7 @@ use merja_protocol::live::Live;
 /// Apple refuse une notification de plus de 4096 octets, enveloppe et base64 compris.
 const LIMIT: usize = 2600;
 /// Lie le message à son usage : un texte scellé pour autre chose ne s'ouvrirait pas ici.
-/// L'ancien nom de Merja reste : un agent et une app de versions différentes doivent se comprendre.
-const CONTEXT: &[u8] = b"relay-push-v1";
+const CONTEXT: &[u8] = b"merja-push-v1";
 
 /// Clé AES de 256 bits d'un appareil, reçue en base64.
 #[must_use]

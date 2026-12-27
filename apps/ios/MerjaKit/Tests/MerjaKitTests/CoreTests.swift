@@ -28,12 +28,6 @@ import Testing
     #expect(link == PairingLink(host: "100.64.0.9", port: 7410, fingerprint: print, code: "0A1B2C3D4E", name: "mon serveur"))
   }
 
-  /// Affiché par un agent ou une app Mac d'avant le changement de nom.
-  @Test func readsTheCodeOfAnOlderServer() throws {
-    let old = link().replacingOccurrences(of: "merja://", with: "relay://")
-    #expect(try PairingLink(old) == PairingLink(link()))
-  }
-
   @Test(arguments: ["https://example.com", "merja://other?v=1", "", "WIFI:S:maison;;"])
   func ignoresOtherCodes(text: String) { #expect(throws: PairingLink.Refusal.notMerja) { try PairingLink(text) } }
 

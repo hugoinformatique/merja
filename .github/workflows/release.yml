@@ -48,9 +48,8 @@ jobs:
       # Une mise à jour ne se signe que pour une étiquette. Sans clé, l'app ne cherche aucune mise à jour.
       TAURI_SIGNING_PRIVATE_KEY: ${{ github.ref_type == 'tag' && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
       TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-      # L'ancien nom de la variable sert encore tant qu'elle n'a pas été recréée dans les réglages du dépôt.
-      MERJA_UPDATE_PUBKEY: ${{ vars.MERJA_UPDATE_PUBKEY || vars.RELAY_UPDATE_PUBKEY }}
-      MERJA_UPDATE_URL: ${{ (vars.MERJA_UPDATE_PUBKEY || vars.RELAY_UPDATE_PUBKEY) && format('https://github.com/{0}/releases/latest/download/latest.json', github.repository) || '' }}
+      MERJA_UPDATE_PUBKEY: ${{ vars.MERJA_UPDATE_PUBKEY }}
+      MERJA_UPDATE_URL: ${{ vars.MERJA_UPDATE_PUBKEY && format('https://github.com/{0}/releases/latest/download/latest.json', github.repository) || '' }}
       MERJA_DOWNLOAD_URL: https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}
       MERJA_TARGET: universal-apple-darwin
     steps:

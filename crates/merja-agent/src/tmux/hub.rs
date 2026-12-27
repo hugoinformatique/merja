@@ -262,7 +262,7 @@ impl Actor {
             let Some(name) = self.hub.upgrade().map(|hub| hub.name.clone()) else { return };
             match self.attach(&name).await {
                 Ok(mut link) => {
-                    if self.relay(&mut link, &mut inbox).await.is_none() {
+                    if self.carry(&mut link, &mut inbox).await.is_none() {
                         return;
                     }
                 }
@@ -343,7 +343,7 @@ impl Actor {
     }
 
     /// Relaie jusqu'à la perte du lien. `None` si plus personne ne tient le terminal.
-    async fn relay(&mut self, link: &mut Link, inbox: &mut mpsc::Receiver<Command>) -> Option<()> {
+    async fn carry(&mut self, link: &mut Link, inbox: &mut mpsc::Receiver<Command>) -> Option<()> {
         loop {
             let result = tokio::select! {
                 message = link.messages.recv() => match message {

@@ -40,8 +40,8 @@ pub fn run() {
     if std::io::stdin().take(MAX_INPUT as u64).read_to_end(&mut input).is_err() {
         return;
     }
-    let Some(session) = current_session() else { return };
     let Ok(paths) = Paths::from_env() else { return };
+    let Some(session) = current_session(&paths) else { return };
     let Ok(input) = serde_json::from_slice::<Value>(&input) else { return };
     let waits = input["hook_event_name"] == PERMISSION;
     let Ok(id) = random_hex(8) else { return };

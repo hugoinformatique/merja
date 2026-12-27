@@ -9,8 +9,7 @@ use std::time::Duration;
 /// Port où l'app iPhone attend qu'un serveur se signale. Fermé dès qu'elle quitte cet écran.
 pub const PHONE_PORT: u16 = 7411;
 /// Premiers mots de l'app iPhone : rien n'est envoyé à un programme qui ne les dit pas.
-/// Garde l'ancien nom de Merja, pour s'entendre avec une app d'une autre version.
-pub const PHONE_GREETING: &[u8] = b"relay-phone 1\n";
+pub const PHONE_GREETING: &[u8] = b"merja-phone 1\n";
 const PHONE_LIMIT: Duration = Duration::from_secs(2);
 
 /// Remet le lien à un téléphone qui l'attend. Bloquant, quelques secondes au plus.

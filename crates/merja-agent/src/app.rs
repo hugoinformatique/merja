@@ -43,7 +43,7 @@ use crate::upkeep::{self, Busy};
 use crate::usage::UsageIndex;
 use crate::util::{now_ms, path_id, sha256_hex};
 use crate::voice::Dictation;
-use crate::{aiconfig, git, github, handover, history, library, needs, team};
+use crate::{aiconfig, git, github, handover, history, legacy, library, needs, team};
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 const CAPABILITIES: [&str; 40] = [
@@ -319,7 +319,8 @@ impl App {
         if self.sessions.inside(&folder) {
             return Err(ApiError::conflict("copy_in_use", "a session is open in this copy"));
         }
-        let kept = git::copies::remove(project, &folder).await?;
+        let kept =
+            git::copies::remove(project, &folder, legacy::former(&self.paths).as_ref()).await?;
         self.events.changed(Topic::Projects, None);
         Ok(kept)
     }

@@ -155,7 +155,7 @@ impl Bridge {
     }
 
     /// Relaie une connexion du terminal, sans rien changer aux messages.
-    async fn relay(self: Arc<Self>, terminal: UnixStream) {
+    async fn carry(self: Arc<Self>, terminal: UnixStream) {
         let service = match UnixStream::connect(&self.daemon).await {
             Ok(service) => service,
             // Le service a pu être arrêté ou remplacé pendant la session.
@@ -301,7 +301,7 @@ async fn bridge(
         let bridge = Arc::clone(&bridge);
         async move {
             while let Ok((terminal, _)) = listener.accept().await {
-                tokio::spawn(Arc::clone(&bridge).relay(terminal));
+                tokio::spawn(Arc::clone(&bridge).carry(terminal));
             }
         }
     });
@@ -425,8 +425,8 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let bridge = bridge_to(dir.path(), "/bin/false");
         let service = UnixListener::bind(&bridge.daemon).unwrap();
-        let (terminal, relayed) = UnixStream::pair().unwrap();
-        tokio::spawn(Arc::clone(&bridge).relay(relayed));
+        let (terminal, carried) = UnixStream::pair().unwrap();
+        tokio::spawn(Arc::clone(&bridge).carry(carried));
         let service = tokio::spawn(async move {
             let (stream, _) = service.accept().await.unwrap();
             let mut socket = tokio_tungstenite::accept_async(stream).await.unwrap();

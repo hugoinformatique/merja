@@ -22,7 +22,7 @@ public struct PairingLink: Hashable, Sendable {
 
   public init(_ text: String) throws(Refusal) {
     let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard let link = URLComponents(string: text), ["merja", "relay"].contains(link.scheme?.lowercased()), link.host == "pair" else {
+    guard let link = URLComponents(string: text), link.scheme?.lowercased() == "merja", link.host == "pair" else {
       throw .notMerja
     }
     var fields: [String: String] = [:]

@@ -359,10 +359,8 @@ async fn existing_statusline_is_chained() {
     set("cat");
     assert_eq!(respond(&state, &config, &input, false).await, input);
     assert_eq!(respond(&state, &config, &input, true).await, short);
-    for own in ["/usr/bin/merja-agent statusline", "/usr/bin/relay-agent statusline"] {
-        set(own);
-        assert_eq!(respond(&state, &config, &input, false).await, short);
-    }
+    set("/usr/bin/merja-agent statusline");
+    assert_eq!(respond(&state, &config, &input, false).await, short);
     set("exit 1");
     assert_eq!(respond(&state, &config, &input, false).await, short);
     set("sleep 30 | cat");

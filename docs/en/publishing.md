@@ -45,8 +45,7 @@ The Tauri updater only accepts a signed archive. This key is independent from Ap
 | `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | secret | its password |
 | `MERJA_UPDATE_PUBKEY` | variable | content of the `.pub` file created with the key |
 
-The former name of this variable, `RELAY_UPDATE_PUBKEY`, is read as long as the new one does not exist. The key does not change:
-apps installed under the name Relay would refuse an update signed by another one.
+Do not change the key: apps already installed, even under the project's former name, would refuse an update signed by another one.
 
 Keep a copy of the private key and its password outside GitHub. Without it, installed apps can no longer be
 updated; with it, anyone can sign a version they will accept.

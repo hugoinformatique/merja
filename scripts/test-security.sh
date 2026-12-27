@@ -210,21 +210,20 @@ IMAGE
   expect "aucun fichier" non "$(inside sh -c '[ -e /etc/ssh/sshd_config.d/00-merja.conf ] && echo oui || echo non')"
   clean
 
-  echo "- serveur protégé quand Merja s'appelait Relay : ses fichiers servent encore"
+  echo "- serveur protégé sous un ancien nom de Merja : ses fichiers servent encore"
   start
   apply 180 ssh,bans,updates
   wait_for confirm 300
   connect 'touch ~/confirme'; wait_for 'done' 10
-  inside sh -c 'cd /etc && mv ssh/sshd_config.d/00-merja.conf ssh/sshd_config.d/00-relay.conf &&
-    mv fail2ban/jail.d/merja.local fail2ban/jail.d/relay.local &&
-    mv apt/apt.conf.d/60merja-upgrades apt/apt.conf.d/60relay-upgrades &&
+  inside sh -c 'cd /etc && mv ssh/sshd_config.d/00-merja.conf ssh/sshd_config.d/00-ancien.conf &&
+    mv fail2ban/jail.d/merja.local fail2ban/jail.d/ancien.local &&
+    sed -i "1s/Merja/Ancien/" ssh/sshd_config.d/00-ancien.conf fail2ban/jail.d/ancien.local &&
     systemctl restart fail2ban && rm /home/camille/confirme'
   apply 10 ssh,bans,updates
   sleep 2; wait_for undone 60
   expect "toujours clé seulement" publickey "$(methods)"
   expect "fail2ban toujours là" "active enabled" "$(bans_state)"
-  expect "un seul jeu de réglages" "" "$(inside sh -c 'ls /etc/ssh/sshd_config.d/00-merja.conf /etc/fail2ban/jail.d/merja.local \
-    /etc/apt/apt.conf.d/60merja-upgrades 2> /dev/null' || true)"
+  expect "un seul jeu de réglages" "" "$(inside sh -c 'ls /etc/ssh/sshd_config.d/00-merja.conf /etc/fail2ban/jail.d/merja.local 2> /dev/null' || true)"
   clean
 done
 echo "Tout est conforme."

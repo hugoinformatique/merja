@@ -16,6 +16,7 @@ use merja_client::install::Agents;
 use merja_client::legacy::{self, Inherited};
 use merja_client::panel::{Listeners, MAIN, PANEL};
 use merja_client::pulse::Pulse;
+use merja_client::secrets::Secrets;
 use merja_client::web::Web;
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -138,16 +139,19 @@ fn core(
 ) -> Result<Arc<Core>, Box<dyn std::error::Error>> {
     let window = app.clone();
     let data = app.path().app_data_dir()?;
-    if let Err(error) = legacy::adopt(&data) {
-        tracing::warn!(%error, "the settings of the former app could not be read");
+    let mut secrets: Arc<dyn Secrets> =
+        Arc::new(keychain::Keychain(app.config().identifier.clone()));
+    if let Some(former) = legacy::former(&data) {
+        if let Err(error) = legacy::adopt(&data, &former) {
+            tracing::warn!(%error, "the settings of the former app could not be read");
+        }
+        secrets =
+            Arc::new(Inherited { current: secrets, former: Arc::new(keychain::Keychain(former)) });
     }
     let host = Host {
         data,
         agents: Agents(app.path().resource_dir()?.join("agent")),
-        secrets: Arc::new(Inherited {
-            current: Arc::new(keychain::Keychain(app.config().identifier.clone())),
-            former: Arc::new(keychain::Keychain(legacy::IDENTIFIER.to_owned())),
-        }),
+        secrets,
         device: device_name(),
         web: Web::Live,
         emit: Arc::new(move |event| listener.send(&event)),
