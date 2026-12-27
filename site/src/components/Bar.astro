@@ -1,13 +1,12 @@
 ---
 import { site } from "../site.config.ts";
-import Thread from "./Thread.astro";
 ---
 
 {/* Une bulle de verre qui flotte. Une goutte y suit la partie qu'on lit, et le verre s'éclaircit au-dessus du jour. */}
 <header class="bar" data-bar>
   <div class="bubble">
     <span class="drop" aria-hidden="true"></span>
-    <a class="brand" href="#top" aria-label="Merja, haut de la page"><Thread class="logo" /><span>Merja</span></a>
+    <a class="brand" href="#top" aria-label="Merja, haut de la page"><img src="/favicon.svg" width="32" height="32" alt="" /><span>merja</span></a>
     <nav aria-label="Sections">
       <a href="#fonctions">Fonctions</a>
       <a href="#ia"><span class="more">Vos </span>IA</a>
@@ -245,15 +244,11 @@ import Thread from "./Thread.astro";
   }
 
   .brand {
-    gap: 9px;
-    padding-inline: 14px 18px;
-    font-size: 1.3125rem;
-    font-weight: 620;
-    letter-spacing: -0.03em;
-  }
-
-  .brand :global(.logo) {
-    width: 26px;
+    gap: 7px;
+    padding-inline: 12px 18px;
+    font-size: 1.4375rem;
+    font-weight: 700;
+    letter-spacing: -0.045em;
   }
 
   nav {

@@ -21,3 +21,5 @@ Refaire les captures de l'app / Retake the app screenshots, depuis / from `apps/
 SITE_SHOTS=/tmp/captures SITE_FONTS="$PWD/../../site/node_modules" npx playwright test site
 cd ../../site && node scripts/images.mjs /tmp/captures
 ```
+
+Après un changement de / After a change to `public/favicon.svg` : `node scripts/icons.mjs`.

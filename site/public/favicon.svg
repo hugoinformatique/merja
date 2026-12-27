@@ -1,15 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="27 30 144 144">
   <defs>
-    <linearGradient id="fond" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#3f6283" />
-      <stop offset="1" stop-color="#26405a" />
-    </linearGradient>
-    <filter id="ombre" x="-10%" y="-10%" width="120%" height="125%">
-      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#0b131b" flood-opacity="0.32" />
-    </filter>
+    <linearGradient id="eau" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="200" y2="200"><stop offset="0" stop-color="#7DD3FC" /><stop offset="1" stop-color="#2563EB" /></linearGradient>
+    <radialGradient id="reflet" gradientUnits="userSpaceOnUse" cx="70" cy="60" r="100"><stop offset="0" stop-color="#fff" stop-opacity="0.55" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></radialGradient>
   </defs>
-  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#fond)" filter="url(#ombre)" />
-  <path d="M332 692 V592 A80 80 0 0 1 412 512 H612 A80 80 0 0 0 692 432 V332" fill="none" stroke="#e9f0f6" stroke-width="44" stroke-linecap="round" />
-  <circle cx="332" cy="692" r="74" fill="#e9f0f6" />
-  <circle cx="692" cy="332" r="74" fill="#2d4a66" stroke="#e9f0f6" stroke-width="44" />
+  <path fill="url(#eau)" d="M131.72 116.55C122.51 124.06 122.75 137.34 107.36 148.78C96.83 156.62 83.44 159.56 70.58 156.87C57.75 154.17 46.68 146.11 40.18 134.72C33.70 123.35 32.38 109.75 36.56 97.35C40.75 84.93 50.06 74.90 62.13 69.78C79.48 62.43 90.56 69.19 101.74 64.06C111.50 59.59 117.90 48.16 134.95 48.68C145.86 49.01 155.81 54.99 161.21 64.47C166.62 73.95 166.71 85.56 161.45 95.12C153.29 109.93 140.05 109.76 131.72 116.55Z" />
+  <path fill="url(#reflet)" d="M131.72 116.55C122.51 124.06 122.75 137.34 107.36 148.78C96.83 156.62 83.44 159.56 70.58 156.87C57.75 154.17 46.68 146.11 40.18 134.72C33.70 123.35 32.38 109.75 36.56 97.35C40.75 84.93 50.06 74.90 62.13 69.78C79.48 62.43 90.56 69.19 101.74 64.06C111.50 59.59 117.90 48.16 134.95 48.68C145.86 49.01 155.81 54.99 161.21 64.47C166.62 73.95 166.71 85.56 161.45 95.12C153.29 109.93 140.05 109.76 131.72 116.55Z" />
 </svg>

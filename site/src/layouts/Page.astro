@@ -19,7 +19,9 @@ const image = site.url && new URL("/partage.png", site.url).href;
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#1d4454" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
     {!site.url && <meta name="robots" content="noindex" />}
     {site.url && <link rel="canonical" href={site.url} />}
