@@ -11,9 +11,9 @@ export const site: {
   /** Adresse publique, donnée aussi aux aperçus de partage. À `null`, la page reste hors des moteurs de recherche. */
   url: "https://merja.app",
   /** Page de téléchargement de l'app Mac. */
-  download: null,
+  download: "https://github.com/hugoinformatique/merja/releases/latest",
   /** Dépôt du code source. */
-  code: null,
+  code: "https://github.com/hugoinformatique/merja",
   /** Compte X où suivre le projet. */
   x: null,
 };
