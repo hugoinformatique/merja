@@ -1,0 +1,40 @@
+---
+import Text from "../layouts/Text.astro";
+---
+
+<Text title="Aide" description="Relier un iPhone, régler les pannes courantes et nous écrire.">
+  <h2>Nous écrire</h2>
+  <p>
+    Pour une question ou un problème : <a href="mailto:contact@hugoinformatique.fr">contact@hugoinformatique.fr</a>. Indiquez la version de Merja,
+    votre appareil et ce qu’affiche l’écran. N’envoyez ni mot de passe, ni clé, ni jeton.
+  </p>
+  <p>
+    Vous pouvez aussi <a href="https://github.com/hugoinformatique/merja/issues">ouvrir un ticket public</a> sur GitHub. Une faille de sécurité se
+    signale <a href="https://github.com/hugoinformatique/merja/security">en privé</a>.
+  </p>
+
+  <h2>Relier un iPhone</h2>
+  <p>L’app iPhone est encore en test. Pour l’essayer sans serveur, touchez « Essayer la démonstration » sur l’écran d’accueil.</p>
+  <ul>
+    <li>Connectez Tailscale sur l’iPhone, avec le même compte que votre serveur.</li>
+    <li>Ouvrez Merja et laissez l’écran d’accueil affiché : le serveur trouvé apparaît.</li>
+    <li>S’il n’apparaît pas, tapez <code>merja-agent pair</code> dans un terminal du serveur, puis scannez le code affiché.</li>
+  </ul>
+
+  <h2>Le serveur ne répond pas</h2>
+  <p>
+    Sur l’iPhone, vérifiez que Tailscale est connecté. Sur le Mac, si l’adresse a été bannie après plusieurs essais, attendez une heure ou passez
+    par une autre connexion Internet.
+  </p>
+
+  <h2>L’identité du serveur a changé</h2>
+  <p>C’est normal après une réinstallation : retirez le serveur, puis reliez-le de nouveau. Sinon, ne continuez pas.</p>
+
+  <h2>Un appareil est perdu</h2>
+  <p>Dans les réglages d’un autre appareil relié, ouvrez « Appareils autorisés » et retirez celui qui manque. Il perd son accès aussitôt.</p>
+
+  <h2>Aller plus loin</h2>
+  <p>
+    La <a href="https://github.com/hugoinformatique/merja/tree/main/docs/fr">documentation complète</a> détaille l’app Mac, l’app iPhone et l’agent.
+  </p>
+</Text>
