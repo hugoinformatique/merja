@@ -1,0 +1,191 @@
+---
+/** Une page à lire : la barre réduite à la marque, une colonne, le soir en bas. */
+import Links from "../components/Links.astro";
+import Page from "./Page.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  /** Date de la dernière modification, telle qu'on la lit. */
+  date?: string;
+}
+const { title, description, date } = Astro.props;
+---
+
+<Page title={`${title}, Merja`} description={description}>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Merja, accueil"><img src="/favicon.svg" width="32" height="32" alt="" /><span>merja</span></a>
+      <h1 id="contenu">{title}</h1>
+      {date && <p>En vigueur le {date}</p>}
+    </div>
+  </header>
+  <main>
+    <div class="wrap">
+      <article>
+        <slot />
+      </article>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap"><Links /></div>
+  </footer>
+</Page>
+
+<style>
+  header {
+    padding-block: max(22px, env(safe-area-inset-top)) clamp(40px, 5vw, 72px);
+    background: linear-gradient(#0f2029, #1d4454);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 44px;
+    font-weight: 620;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+
+  h1 {
+    margin-top: clamp(44px, 7vw, 104px);
+    font-size: clamp(2.25rem, 1.2rem + 4.4vw, 4.75rem);
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+  }
+
+  header p {
+    margin-top: 20px;
+    color: #c3d0d8;
+  }
+
+  main {
+    --focus: var(--slate);
+    padding-block: clamp(40px, 5vw, 76px) clamp(64px, 8vw, 120px);
+    background: var(--day);
+    color: var(--ink);
+  }
+
+  article {
+    max-width: 41em;
+  }
+
+  article :global(h2) {
+    margin: 2.1em 0 0.6em;
+    font-size: clamp(1.5rem, 1.25rem + 0.9vw, 2rem);
+    letter-spacing: -0.028em;
+    line-height: 1.1;
+    scroll-margin-top: 24px;
+  }
+
+  article > :global(h2:first-child) {
+    margin-top: 0;
+  }
+
+  article :global(h3) {
+    margin: 1.5em 0 0.35em;
+    font-size: 1.1875rem;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+  }
+
+  article :global(p),
+  article :global(li),
+  article :global(td) {
+    color: var(--ink-soft);
+  }
+
+  article :global(p + p),
+  article :global(ul + p),
+  article :global(table + p) {
+    margin-top: 0.9em;
+  }
+
+  article :global(strong),
+  article :global(th) {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  article :global(ul) {
+    margin-top: 0.8em;
+    padding-left: 1.15em;
+    list-style: disc;
+  }
+
+  article :global(li + li) {
+    margin-top: 0.45em;
+  }
+
+  article :global(li::marker) {
+    color: var(--slate);
+  }
+
+  article :global(a) {
+    color: var(--slate);
+  }
+
+  article :global(table) {
+    width: 100%;
+    margin-top: 1.1em;
+    border-collapse: collapse;
+    font-size: 1.0625rem;
+    line-height: 1.4;
+  }
+
+  article :global(th),
+  article :global(td) {
+    padding: 12px 20px 12px 0;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  article :global(tr + tr) {
+    border-top: 1px solid #c9d6de;
+  }
+
+  article :global(thead tr) {
+    border-bottom: 1px solid #a9bac5;
+  }
+
+  /* Sur un téléphone, trois colonnes ne tiennent pas : chaque ligne devient un petit bloc. Les rôles gardent le tableau aux lecteurs d'écran. */
+  @media (max-width: 640px) {
+    article :global(thead) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    article :global(tbody),
+    article :global(tr),
+    article :global(td) {
+      display: block;
+    }
+
+    article :global(tr) {
+      padding-block: 14px;
+    }
+
+    article :global(td) {
+      padding: 0;
+    }
+
+    article :global(td:first-child) {
+      color: var(--ink);
+      font-weight: 600;
+    }
+  }
+
+  footer {
+    padding-block: 20px max(28px, env(safe-area-inset-bottom));
+    background: #0f2029;
+    color: #c3d0d8;
+  }
+
+  footer :global(ul) {
+    margin-top: 0;
+  }
+</style>

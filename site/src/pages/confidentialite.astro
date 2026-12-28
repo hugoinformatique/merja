@@ -1,0 +1,137 @@
+---
+import Text from "../layouts/Text.astro";
+
+/** Service, raison, moment. À tenir avec le code : chaque connexion que Merja ouvre d’elle-même y est. */
+const services = [
+  ["GitHub", "Trouver et télécharger les nouvelles versions de Merja", "App Mac ouverte, app iPhone de test, et agent à la demande d’une app"],
+  ["GitHub, avec votre compte", "Vos dépôts, pull requests et tickets", "Si vous avez connecté GitHub sur le serveur"],
+  ["Pages d’état des éditeurs", "Signaler une panne de GitHub ou d’un outil d’IA installé", "App Mac ouverte"],
+  ["OVHcloud et Scaleway", "Afficher les prix de leurs serveurs", "Si vous cherchez un serveur dans l’app Mac"],
+  ["npm, GitHub et sites des outils", "Vérifier les versions, installer un outil ou une skill", "Liste des outils ouverte, ou à votre demande"],
+  ["Anthropic, avec votre compte", "Lire ce qu’il reste de vos limites Claude", "Quand une app l’affiche ou qu’un compte atteint sa limite"],
+  ["Vos serveurs MCP", "Vérifier qu’ils répondent", "Quand vous ouvrez leur liste"],
+  ["Tailscale", "Relier vos appareils à votre serveur", "Si vous l’utilisez, selon ses propres règles"],
+];
+---
+
+<Text
+  title="Politique de confidentialité"
+  description="Ce que Merja envoie, à qui, et ce qui reste chez vous."
+  date="28 décembre 2026"
+>
+  <h2>En bref</h2>
+  <p>
+    Vos projets, vos conversations et vos fichiers restent entre vos appareils, votre serveur et les services que vous avez choisis. Merja n’a pas
+    de serveur qui les reçoive. Il n’y a ni compte Merja, ni publicité, ni statistiques d’usage, ni suivi.
+  </p>
+  <p>Cette page couvre l’app Mac, l’app iPhone et Apple Watch, l’agent installé sur votre serveur et le site merja.app.</p>
+
+  <h2>Qui est responsable</h2>
+  <p>
+    Hugo Informatique, entreprise individuelle, SIRET 929 893 246 00025. Contact : <a href="mailto:contact@hugoinformatique.fr">contact@hugoinformatique.fr</a>. Coordonnées complètes dans les <a href="/mentions-legales/">mentions légales</a>.
+  </p>
+
+  <h2>Ce que nous recevons</h2>
+  <ul>
+    <li><strong>Vos messages</strong>, si vous nous écrivez. Ils servent à vous répondre et sont supprimés au plus tard trois ans après le dernier échange.</li>
+    <li>
+      <strong>Les journaux du site</strong>, tenus par notre hébergeur Hostinger pour le faire fonctionner et le protéger : adresse IP, page demandée et
+      heure. Le site ne dépose aucun cookie et ne mesure pas son audience.
+    </li>
+    <li>
+      <strong>Les informations d’Apple</strong>. Si vous testez l’app avec TestFlight, Apple nous transmet vos retours, les rapports de plantage et des
+      informations sur l’appareil. Pour une app de l’App Store, Apple nous donne des chiffres d’ensemble et, si vous l’acceptez dans les réglages de
+      l’iPhone, des rapports de plantage.
+    </li>
+    <li><strong>Le nombre de téléchargements</strong> de chaque version sur GitHub, sans savoir qui télécharge.</li>
+  </ul>
+  <p>
+    Nous répondons à vos messages parce que vous nous le demandez. Le reste repose sur notre intérêt légitime à faire fonctionner, protéger et
+    corriger Merja. Nous ne vendons rien et ne transmettons ces données à personne d’autre.
+  </p>
+
+  <h2>Les outils d’IA</h2>
+  <p>
+    Ce que vous écrivez, dictez ou joignez arrive sur votre serveur, puis l’outil que vous y avez installé l’envoie à son éditeur : Anthropic pour
+    Claude Code, OpenAI pour Codex, ou un autre selon votre choix. L’outil peut aussi lui envoyer des fichiers de votre projet. Cet éditeur traite ces
+    données selon ses propres règles et le compte que vous y avez.
+  </p>
+  <p>L’app iPhone vous le rappelle avant de relier un serveur. Sans votre accord, rien n’est relié.</p>
+
+  <h2>La dictée</h2>
+  <p>
+    Par défaut, l’iPhone transcrit votre voix lui-même, sans l’envoyer à Apple ni à personne. Vous pouvez choisir un service plus précis : OpenAI,
+    Groq, Wispr Flow ou une adresse à vous. L’enregistrement passe alors par votre serveur, qui ne le garde pas, puis part vers ce service.
+  </p>
+  <p>
+    L’iPhone demande votre accord avant le premier envoi. Si vous refusez, il transcrit seul. Vous changez d’avis dans Réglages, Dictée. Sur le Mac, la
+    dictée ne fonctionne qu’avec un service que vous avez réglé.
+  </p>
+  <p>La dictée du clavier et celle de l’Apple Watch appartiennent à Apple et suivent vos réglages iOS.</p>
+
+  <h2>Les notifications</h2>
+  <p>
+    Quand l’app iPhone est fermée, votre serveur la prévient par le service de notifications d’Apple, si vous y avez mis une clé d’envoi Apple.
+  </p>
+  <ul>
+    <li><strong>Apple peut lire</strong> un texte général comme « Un agent vous attend », le type d’événement, le son choisi, des identifiants techniques, l’heure et la taille de l’envoi.</li>
+    <li><strong>Apple ne peut pas lire</strong> le nom du serveur, celui des sessions et des dossiers, ni la commande à autoriser. Ils sont chiffrés avec une clé que seuls votre iPhone et votre serveur connaissent.</li>
+  </ul>
+  <p>Vous coupez ces envois dans Réglages, Être prévenu.</p>
+
+  <h2>Les autres services contactés</h2>
+  <p>Comme toute connexion, celles-ci montrent une adresse IP au service. Merja n’y ajoute ni vos projets ni votre identité, sauf mention contraire.</p>
+  <table role="table">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader">Service</th><th role="columnheader">Pourquoi</th><th role="columnheader">Quand</th></tr></thead>
+    <tbody role="rowgroup">
+      {services.map((row) => <tr role="row">{row.map((text) => <td role="cell">{text}</td>)}</tr>)}
+    </tbody>
+  </table>
+  <p>
+    Certains de ces services, comme GitHub, Apple, Anthropic, OpenAI et Groq, sont établis aux États-Unis. Vos données peuvent donc y être traitées,
+    selon le contrat que vous avez avec eux.
+  </p>
+
+  <h2>Ce qui est gardé chez vous</h2>
+  <h3>Sur l’iPhone et le Mac</h3>
+  <p>
+    L’accès au serveur est rangé dans le Trousseau de l’appareil. L’app garde aussi l’adresse de vos serveurs, vos réglages, vos brouillons et le dernier
+    état des agents. L’Apple Watch garde ce dernier état et la dernière réponse affichée.
+  </p>
+  <h3>Sur votre serveur</h3>
+  <p>
+    L’agent garde le nom de chaque appareil relié, sa dernière visite et de quoi lui envoyer des notifications. Les photos et fichiers joints sont
+    effacés à la fermeture de la session. Les outils d’IA conservent leurs propres conversations, avec une copie des images.
+  </p>
+
+  <h2>Tout effacer</h2>
+  <ul>
+    <li><strong>Un appareil</strong> : retirez-le dans Réglages, Appareils autorisés. Son accès et son inscription aux notifications sont effacés du serveur.</li>
+    <li><strong>L’iPhone</strong> : retirez d’abord le serveur dans l’app, ce qui vide le Trousseau, puis supprimez l’app.</li>
+    <li><strong>Le serveur</strong> : la commande <code>merja-agent uninstall</code> retire l’agent. Vos projets ne sont pas touchés.</li>
+  </ul>
+  <p>Comme ces données ne sont pas chez nous, nous ne pouvons ni les lire ni les effacer à votre place.</p>
+
+  <h2>Les accès demandés par l’iPhone</h2>
+  <ul>
+    <li><strong>Appareil photo</strong> : scanner le code de liaison ou joindre une photo. Les photos sont envoyées sans leur lieu de prise de vue.</li>
+    <li><strong>Micro et reconnaissance vocale</strong> : dicter, ou parler à un agent en mains libres.</li>
+    <li><strong>Face ID</strong> : confirmer une autorisation ou verrouiller l’app. Merja ne reçoit jamais votre visage.</li>
+    <li><strong>Réseau local</strong> : joindre votre serveur.</li>
+    <li><strong>Notifications</strong> : vous prévenir.</li>
+  </ul>
+  <p>Chacun se refuse ou se retire dans les réglages d’iOS.</p>
+
+  <h2>Vos droits</h2>
+  <p>
+    Pour les données que nous recevons, vous pouvez demander une copie, une correction, un effacement ou une limitation, et vous opposer à leur
+    utilisation. Écrivez à <a href="mailto:contact@hugoinformatique.fr">contact@hugoinformatique.fr</a>, nous répondons sous un mois. Vous pouvez aussi
+    vous adresser à la <a href="https://www.cnil.fr/fr/plaintes">CNIL</a>.
+  </p>
+  <p>Merja s’adresse à des personnes qui administrent un serveur. Il n’est pas destiné aux enfants.</p>
+
+  <h2>Changements</h2>
+  <p>
+    Si Merja se met à traiter d’autres données, cette page change avant la version concernée. Son historique est public, avec le <a href="https://github.com/hugoinformatique/merja">code source</a>.
+  </p>
+</Text>

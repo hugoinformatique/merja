@@ -8,6 +8,8 @@ interface Props {
   description: string;
 }
 const { title, description } = Astro.props;
+// Sans barre finale à l'accueil, comme l'adresse donnée partout.
+const address = site.url && new URL(Astro.url.pathname, site.url).href.replace(/^(https?:\/\/[^/]+)\/$/, "$1");
 const image = site.url && new URL("/partage.png", site.url).href;
 ---
 
@@ -24,7 +26,7 @@ const image = site.url && new URL("/partage.png", site.url).href;
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
     {!site.url && <meta name="robots" content="noindex" />}
-    {site.url && <link rel="canonical" href={site.url} />}
+    {address && <link rel="canonical" href={address} />}
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_FR" />
     <meta property="og:title" content={title} />
