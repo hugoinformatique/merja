@@ -21,8 +21,8 @@ const services = [
 >
   <h2>En bref</h2>
   <p>
-    Vos projets, vos conversations et vos fichiers restent entre vos appareils, votre serveur et les services que vous avez choisis. Merja n’a pas
-    de serveur qui les reçoive. Il n’y a ni compte Merja, ni publicité, ni statistiques d’usage, ni suivi.
+    Vos projets, vos conversations et vos fichiers restent entre vos appareils, votre serveur et les services que vous avez choisis. Nous ne
+    pouvons pas les lire. Il n’y a ni compte Merja, ni publicité, ni statistiques d’usage, ni suivi.
   </p>
   <p>Cette page couvre l’app Mac, l’app iPhone et Apple Watch, l’agent installé sur votre serveur et le site merja.app.</p>
 
@@ -33,6 +33,10 @@ const services = [
 
   <h2>Ce que nous recevons</h2>
   <ul>
+    <li>
+      <strong>Les notifications de l’app iPhone</strong>, le temps de les passer à Apple. Notre relais ne peut pas en lire le détail et ne les garde
+      pas : voir <a href="#notifications">Les notifications</a>.
+    </li>
     <li><strong>Vos messages</strong>, si vous nous écrivez. Ils servent à vous répondre et sont supprimés au plus tard trois ans après le dernier échange.</li>
     <li>
       <strong>Les journaux du site</strong>, tenus par notre hébergeur Hostinger pour le faire fonctionner et le protéger : adresse IP, page demandée et
@@ -46,8 +50,8 @@ const services = [
     <li><strong>Le nombre de téléchargements</strong> de chaque version sur GitHub, sans savoir qui télécharge.</li>
   </ul>
   <p>
-    Nous répondons à vos messages parce que vous nous le demandez. Le reste repose sur notre intérêt légitime à faire fonctionner, protéger et
-    corriger Merja. Nous ne vendons rien et ne transmettons ces données à personne d’autre.
+    Nous répondons à vos messages et transmettons vos notifications parce que vous nous le demandez. Le reste repose sur notre intérêt légitime à faire fonctionner, protéger et
+    corriger Merja. Nous ne vendons rien et ne transmettons ces données à personne d’autre que les prestataires cités ici.
   </p>
 
   <h2>Les outils d’IA</h2>
@@ -69,14 +73,21 @@ const services = [
   </p>
   <p>La dictée du clavier et celle de l’Apple Watch appartiennent à Apple et suivent vos réglages iOS.</p>
 
-  <h2>Les notifications</h2>
+  <h2 id="notifications">Les notifications</h2>
   <p>
-    Quand l’app iPhone est fermée, votre serveur la prévient par le service de notifications d’Apple, si vous y avez mis une clé d’envoi Apple.
+    Quand l’app iPhone est fermée, votre serveur la prévient par le service de notifications d’Apple. Apple n’accepte que les envois signés par
+    l’éditeur de l’app : votre serveur passe donc par notre relais, qui signe et transmet.
   </p>
   <ul>
-    <li><strong>Apple peut lire</strong> un texte général comme « Un agent vous attend », le type d’événement, le son choisi, des identifiants techniques, l’heure et la taille de l’envoi.</li>
-    <li><strong>Apple ne peut pas lire</strong> le nom du serveur, celui des sessions et des dossiers, ni la commande à autoriser. Ils sont chiffrés avec une clé que seuls votre iPhone et votre serveur connaissent.</li>
+    <li><strong>Le relais et Apple peuvent lire</strong> un texte général comme « Un agent vous attend », le type d’événement, le son choisi, des identifiants techniques, l’heure et la taille de l’envoi. Le relais voit aussi l’adresse IP de votre serveur.</li>
+    <li><strong>Ils ne peuvent pas lire</strong> le nom du serveur, celui des sessions et des dossiers, ni la commande à autoriser. Ils sont chiffrés avec une clé que seuls votre iPhone et votre serveur connaissent.</li>
+    <li><strong>Le relais ne garde rien</strong>. Il n’a ni journal ni base de données, seulement des compteurs d’une minute contre les abus.</li>
+    <li><strong>Une première fois</strong>, votre iPhone prouve au relais, avec Apple, qu’il utilise bien l’app Merja. Cette preuve ne contient ni votre nom ni votre compte Apple.</li>
   </ul>
+  <p>
+    Le relais est hébergé par Cloudflare, société américaine, en général dans un centre proche de votre serveur. Un serveur qui a sa propre clé
+    d’Apple n’utilise pas le relais.
+  </p>
   <p>Vous coupez ces envois dans Réglages, Être prévenu.</p>
 
   <h2>Les autres services contactés</h2>
@@ -88,7 +99,7 @@ const services = [
     </tbody>
   </table>
   <p>
-    Certains de ces services, comme GitHub, Apple, Anthropic, OpenAI et Groq, sont établis aux États-Unis. Vos données peuvent donc y être traitées,
+    Certains de ces services, comme GitHub, Apple, Cloudflare, Anthropic, OpenAI et Groq, sont établis aux États-Unis. Vos données peuvent donc y être traitées,
     selon le contrat que vous avez avec eux.
   </p>
 
