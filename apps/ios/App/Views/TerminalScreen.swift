@@ -69,8 +69,8 @@ struct TerminalScreen: View {
 }
 
 /// Les touches que le clavier d'un iPhone n'a pas.
-private struct KeyBar: View {
-  var link: TerminalLink
+struct KeyBar: View {
+  var link: any TerminalLinking
   @State private var isControl = false
 
   var body: some View {

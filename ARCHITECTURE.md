@@ -158,7 +158,7 @@ conversation revient, pas un programme en cours d'exécution.
   tient le premier, le tronc garde sa couleur, une branche rend son couloir en rejoignant la sienne.
 - Apps en développement (`ports`) : écoutes locales de l'utilisateur lues dans `/proc/net/tcp`, reliées au
   processus par le numéro de la prise, puis au projet par son dossier de départ. Une seule question HTTP par
-  écoute ; ce qui ne parle pas HTTP n'est jamais montré. Le Mac ouvre ces ports par SSH ; l'iPhone, qui n'a pas SSH, par un
+  écoute ; ce qui ne parle pas HTTP n'est jamais montré. Le Mac ouvre ces ports par SSH ; l'iPhone, qui ne garde pas de liaison SSH, par un
   WebSocket de l'agent (3.17).
 - Écriture, limitée à quatre cas : créer un dossier de projet, cloner un dépôt, ajouter ou retirer une copie de travail
   (3.18), enregistrer ce qui vient d'être relu (3.19). Sans les deux premiers, un client au VPS vide arriverait sur un
@@ -482,8 +482,15 @@ le seul service central de Merja, et il ne peut ni lire ni parler à la place d'
 
 ### 3.14 App iPhone
 
-- Native, iOS 26.1 au moins, pour le verre et l'accessoire de la barre d'onglets. Une seule dépendance : SwiftTerm,
-  l'émulateur de terminal.
+- Native, iOS 26.1 au moins, pour le verre et l'accessoire de la barre d'onglets. Deux dépendances : SwiftTerm,
+  l'émulateur de terminal, et `swift-nio-ssh` d'Apple, dans le produit `MerjaSSH` que seule l'app embarque.
+- Installer un serveur (`MerjaSSH`) : même relevé et mêmes commandes que le Mac. L'iPhone n'embarque pas l'agent : le serveur
+  télécharge celui des Releases, et l'iPhone vérifie la signature minisign à partir du condensé `b2sum`, avant `chmod`. Un serveur
+  hostile peut mentir sur ce condensé, mais il ne trompe alors que lui-même. SSH ne sert qu'à l'installation : ensuite,
+  l'app passe par l'agent. Aucune clé ne reste sur le serveur, sauf si l'utilisateur a ajouté celle de l'iPhone.
+- `sudo` n'est jamais lancé par l'app : la commande est écrite dans un terminal, l'utilisateur la valide et tape son mot de passe.
+- Trouver une machine : balayage du port 22 sur le Wi-Fi, noms courants par MagicDNS, ou API de Tailscale avec une clé collée
+  et oubliée aussitôt. La bannière SSH ne dit pas toujours le système : il reste alors « non précisé ».
 - Mêmes règles que l'app Mac : une valeur inconnue s'affiche « indisponible », une valeur d'énumération plus récente
   se lit `unknown`, un message envoyé se confirme par la lecture suivante.
 - iOS refuse un certificat auto-signé, même épinglé, hors du réseau local. L'exception des `Info.plist` se limite aux

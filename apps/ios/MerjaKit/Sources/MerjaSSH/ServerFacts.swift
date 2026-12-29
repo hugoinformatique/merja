@@ -67,7 +67,7 @@ public struct ServerFacts: Equatable, Sendable {
     """
 
   /// `nil` si le script n'est pas allé au bout : compte sans shell, par exemple.
-  init?(_ text: String) {
+  public init?(_ text: String) {
     var values: [Substring: String] = [:]
     // Le préfixe écarte ce que le profil de l'utilisateur affiche parfois à la connexion.
     for line in text.split(whereSeparator: \.isNewline) where line.hasPrefix("merja:") {

@@ -28,6 +28,7 @@ cd src-tauri && cargo-zigbuild clippy --target aarch64-apple-darwin -- -D warnin
 ```bash
 cd apps/relay && npm ci && npm run typecheck && npm test   # relais des notifications ; mise en ligne : docs/fr/publier.md
 apps/ios/scripts/test-kit.sh                 # cœur Swift sous Linux (Docker) ; types.mjs après un changement de l'API
+apps/ios/scripts/test-ssh.sh                 # installation par l'iPhone : vrai sshd et agent publié, dans un conteneur
 git push origin HEAD:refs/heads/ci/ios       # compile et essaie l'app iPhone sur un Mac de GitHub (ios.yml)
 ```
 
@@ -55,7 +56,7 @@ une machine partagée. Les autres tests lisent un faux système par `MERJA_SYSTE
   `dev/claude.js` y joue Claude Code : les messages « question », « autorisation », « plan » et
   « limite » les déclenchent ; `~/.demo/ask-folder` lui fait demander l'approbation du dossier.
 - `apps/desktop/src` : `app/` fenêtre, `features/` écrans, `ui/` composants, `lib/fr/` tous les textes.
-- `apps/ios` : `MerjaKit` cœur sans interface (`API.swift` est généré), `Shared` compilé dans l'app et ses extensions,
+- `apps/ios` : `MerjaKit` cœur sans interface (`API.swift` est généré), `MerjaSSH` installation d'un serveur depuis l'iPhone (l'app seule le lie), `Shared` compilé dans l'app et ses extensions,
   `Island` activité en direct et widgets, `Notice` déchiffre les notifications, `Demo` réponses enregistrées par
   `scripts/record.py`, `scripts/fake-agent.mjs` faux agent des essais. Agent : `live.rs` et `push/`. `Watch` : la montre ;
   `App/CarPlay` : inactif par défaut.

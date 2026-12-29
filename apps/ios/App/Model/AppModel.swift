@@ -1,5 +1,6 @@
 import MerjaKit
 import SwiftUI
+import UIKit
 import WidgetKit
 
 enum AppTab: String, Hashable { case agents, projects, pulls, usage }
@@ -28,6 +29,8 @@ enum Sheet: Identifiable, Hashable {
   case scanner
   /// La reprise d'une session, à relire avant d'en ouvrir une neuve.
   case carry(String)
+  /// Configurer un serveur depuis l'iPhone.
+  case setup
 
   var id: Int {
     switch self {
@@ -37,6 +40,7 @@ enum Sheet: Identifiable, Hashable {
     case .scanner: 3
     case .found: 4
     case .carry: 5
+    case .setup: 6
     }
   }
 }
@@ -50,6 +54,8 @@ enum Sheet: Identifiable, Hashable {
   var tab = AppTab.agents
   var paths: [AppTab: [Route]] = [:]
   var sheet: Sheet?
+  /// La configuration en cours. Gardée ici : l'écran sous la feuille change quand le serveur est relié.
+  private(set) var setup: SetupFlow?
   /// Session à ouvrir côté terminal, pour une demande qui ne se règle que là. Le choix n'est pas retenu.
   var terminalWanted: String?
   let doorbell = Doorbell()
@@ -95,7 +101,32 @@ enum Sheet: Identifiable, Hashable {
   }
 
   /// L'app n'attend un serveur que si l'on en cherche un.
-  var isSeeking: Bool { !isLocked && (store == nil || sheet == .scanner) }
+  var isSeeking: Bool { !isLocked && sheet != .setup && (store == nil || sheet == .scanner) }
+
+  func configure() {
+    setup = SetupFlow(world: SetupWorlds.current)
+    sheet = .setup
+  }
+
+  /// La suite d'une liaison, la même pour un code scanné et pour un serveur configuré par SSH.
+  func adopt(_ server: Server, token: String) throws {
+    try Vault.add(server, Secrets(token: token, sealKey: Seal.newKey()))
+    Haptics.drop()
+    added(server)
+  }
+
+  /// Sans jeton : seul le code du lien donne droit à un accès, et le certificat est déjà connu.
+  func claim(_ link: PairingLink) async throws {
+    let wire = PinnedWire(host: link.host, port: link.port, fingerprint: link.fingerprint, token: nil)
+    let access = try await MerjaAPI(wire).claim(code: link.code, device: UIDevice.current.name)
+    try adopt(Server(id: access.deviceId, name: link.name, host: link.host, port: link.port, fingerprint: link.fingerprint), token: access.token)
+  }
+
+  /// Déjà tranchée, iOS ne redemande rien. Refusée, le serveur s'inscrit quand même pour l'île.
+  func afterLinking() async {
+    if NotifyMode.current != .never { _ = await AppDelegate.askPermission() }
+    await IslandKeeper.shared.register()
+  }
 
   /// Un serveur s'est présenté : le proposer, sauf s'il est déjà relié, écarté, ou si l'on fait autre chose.
   func offered() {

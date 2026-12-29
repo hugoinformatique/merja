@@ -9,10 +9,12 @@ public enum SetupStep: Hashable, Sendable {
 }
 
 /// Commande à montrer à l'utilisateur. Merja ne lance jamais `sudo`.
-public struct Advice: Hashable, Sendable {
+public struct SetupAdvice: Hashable, Sendable {
   public enum Kind: Hashable, Sendable { case linger, tailscaleMissing, tailscaleDown }
   public var kind: Kind
   public var command: String
+
+  public init(kind: Kind, command: String) { (self.kind, self.command) = (kind, command) }
 }
 
 public struct Installation: Equatable, Sendable {
@@ -27,13 +29,21 @@ public struct Installation: Equatable, Sendable {
   public var warnings: [String]
   /// `false` : systemd arrêtera l'agent à la fermeture de la session SSH. `nil` : inconnu.
   public var survives: Bool?
-  public var advice: [Advice]
+  public var advice: [SetupAdvice]
+
+  public init(
+    deviceID: String, token: String, fingerprint: String, port: Int, host: String?, version: String, warnings: [String] = [],
+    survives: Bool?, advice: [SetupAdvice] = []
+  ) {
+    (self.deviceID, self.token, self.fingerprint, self.port, self.host) = (deviceID, token, fingerprint, port, host)
+    (self.version, self.warnings, self.survives, self.advice) = (version, warnings, survives, advice)
+  }
 }
 
 public enum SetupOutcome: Equatable, Sendable {
   case installed(Installation)
   /// Un agent était déjà là. Sa version n'a pas été touchée.
-  case paired(PairingLink, advice: [Advice])
+  case paired(PairingLink, advice: [SetupAdvice])
 }
 
 public enum SetupFailure: Error, Equatable, Sendable {
@@ -250,18 +260,18 @@ public struct ServerSetup: Sendable {
     }.value
   }
 
-  public static func advice(_ facts: ServerFacts, linger: Bool?) -> [Advice] {
-    var advice: [Advice] = []
+  public static func advice(_ facts: ServerFacts, linger: Bool?) -> [SetupAdvice] {
+    var advice: [SetupAdvice] = []
     // Une Debian minimale ouverte en root n'a pas toujours `sudo`, et n'en a pas besoin.
     let sudo = facts.root ? "" : "sudo "
     if facts.systemd && linger == false {
       let user = facts.user.allSatisfy { $0.isLetter || $0.isNumber || "-_.".contains($0) } ? facts.user : shellQuote(facts.user)
-      advice.append(Advice(kind: .linger, command: "\(sudo)loginctl enable-linger \(user)"))
+      advice.append(SetupAdvice(kind: .linger, command: "\(sudo)loginctl enable-linger \(user)"))
     }
     if !facts.tailscale {
-      advice.append(Advice(kind: .tailscaleMissing, command: "curl -fsSL https://tailscale.com/install.sh | sh && \(sudo)tailscale up"))
+      advice.append(SetupAdvice(kind: .tailscaleMissing, command: "curl -fsSL https://tailscale.com/install.sh | sh && \(sudo)tailscale up"))
     } else if facts.tailscaleIPs.isEmpty {
-      advice.append(Advice(kind: .tailscaleDown, command: "\(sudo)tailscale up"))
+      advice.append(SetupAdvice(kind: .tailscaleDown, command: "\(sudo)tailscale up"))
     }
     return advice
   }

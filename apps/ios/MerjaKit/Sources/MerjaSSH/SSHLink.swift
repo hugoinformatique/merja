@@ -44,6 +44,11 @@ public struct SSHProbe: Equatable, Sendable {
   /// Entré sans rien envoyer (Tailscale SSH).
   public var open: Bool
   public var banner: String
+
+  /// Publics pour que l'app puisse jouer un faux serveur dans ses parcours.
+  public init(fingerprint: String, algorithm: String, methods: SSHMethods, open: Bool, banner: String) {
+    (self.fingerprint, self.algorithm, self.methods, self.open, self.banner) = (fingerprint, algorithm, methods, open, banner)
+  }
 }
 
 public struct SSHOutput: Equatable, Sendable {

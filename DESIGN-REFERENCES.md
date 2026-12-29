@@ -258,6 +258,21 @@ Recherche du 24/12/2026, avant le premier code de l'app.
 - **Conversation** : les réponses de l'agent sans bulle, ses gestes réunis en une ligne qui se déplie.
 - **Verre** : barres, composeur et touches seulement. Le contenu reste sur des surfaces pleines.
 
+### Recherche du 29/12/2026, configurer un serveur depuis l'iPhone
+
+| Service | Requête | Résultat |
+|---|---|---|
+| Refero | appareils trouvés sur le réseau, ajout à la main | Utile : [Ledger dans Phantom](https://refero.design/screens/e4a11e96-2f71-4d9d-8a8d-db0d4d2afa2e) (ce que l'on cherche, puis quoi faire si rien ne vient), [TikTok](https://refero.design/screens/f94dc504-3cff-481d-9190-c8a9a03b0821) (la condition dite sous l'attente) |
+| Refero | parcours « ajouter un appareil » | Rien : surtout des choix de lieu |
+| 21st | liste de découverte avec ajout manuel | Rien d'adapté à iOS |
+| Subframe, Palate | configuration d'un appareil pas à pas | Rien retenu, des pages de vente |
+| Bencho | registre | Rien à intégrer (`step-player` et `checklist` font double emploi avec des lignes natives) |
+
+- **Une question par écran** : quelle machine, comment y entrer, est-ce la bonne, où en est-on.
+- **La liste se remplit pendant que l'on lit**, et le champ d'adresse reste visible : on n'attend jamais la fin de la recherche.
+- **Rien n'est affirmé** : sans indice sur le système, la ligne dit « Système non précisé ».
+- **Le terminal est le dernier recours**, commande déjà écrite, jamais validée à la place de l'utilisateur.
+
 ## Serveurs, dictée, file de demandes et relecture
 
 Recherche du 25/12/2026, avant le premier code de ces quatre écrans.

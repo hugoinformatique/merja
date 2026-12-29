@@ -3,8 +3,28 @@ import MerjaKit
 import SwiftTerm
 import UIKit
 
+/// Ce que le dessin du terminal et la barre de touches demandent à une liaison : l'agent, ou SSH.
+protocol TerminalLinking: AnyObject {
+  var view: TerminalView? { get set }
+  var title: String { get set }
+  func type(_ bytes: [UInt8])
+  func resized(_ columns: Int, _ rows: Int)
+  func sendTheme()
+}
+
+extension TerminalLinking {
+  /// Colle un texte, sans caractère de contrôle : seuls restent la tabulation et les retours à la ligne.
+  func paste(_ text: String) {
+    guard let view else { return }
+    let safe = String(String.UnicodeScalarView(text.unicodeScalars.filter { $0 == "\t" || $0 == "\n" || $0 == "\r" || $0.properties.generalCategory != .control }))
+      .replacingOccurrences(of: "\r\n", with: "\r").replacingOccurrences(of: "\n", with: "\r")
+    let framed = view.getTerminal().bracketedPasteMode
+    type((framed ? [0x1B, 0x5B, 0x32, 0x30, 0x30, 0x7E] : []) + Array(safe.utf8) + (framed ? [0x1B, 0x5B, 0x32, 0x30, 0x31, 0x7E] : []))
+  }
+}
+
 /// Relie un terminal du serveur à l'écran. Une coupure reprend là où le flux s'était arrêté.
-@Observable final class TerminalLink {
+@Observable final class TerminalLink: TerminalLinking {
   enum State: Equatable {
     case connecting
     case live
@@ -119,15 +139,6 @@ import UIKit
   }
 
   func type(_ bytes: [UInt8]) { outbox?.yield(.data(Data(bytes))) }
-
-  /// Colle un texte, sans caractère de contrôle : seuls restent la tabulation et les retours à la ligne.
-  func paste(_ text: String) {
-    guard let view else { return }
-    let safe = String(String.UnicodeScalarView(text.unicodeScalars.filter { $0 == "\t" || $0 == "\n" || $0 == "\r" || $0.properties.generalCategory != .control }))
-      .replacingOccurrences(of: "\r\n", with: "\r").replacingOccurrences(of: "\n", with: "\r")
-    let framed = view.getTerminal().bracketedPasteMode
-    type((framed ? [0x1B, 0x5B, 0x32, 0x30, 0x30, 0x7E] : []) + Array(safe.utf8) + (framed ? [0x1B, 0x5B, 0x32, 0x30, 0x31, 0x7E] : []))
-  }
 
   private func control(_ message: ClientMessage) {
     guard let data = try? JSONEncoder().encode(message) else { return }

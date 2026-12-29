@@ -20,11 +20,13 @@ struct RootView: View {
         case .found(let link): PairingView(link: link, isFound: true)
         case .scanner: ScannerView()
         case .carry(let session): CarrySheet(session: session)
+        case .setup: if let flow = model.setup { SetupView(flow: flow) }
         }
       }
       .environment(model)
       .tint(Ink.accent)
-      .modifier(WithStore(store: model.store))
+      // Sans branche selon qu'un serveur est là : la feuille garde son écran quand il arrive.
+      .environment(model.store)
     }
     .overlay(alignment: .top) { TroubleBanner() }
     .overlay(alignment: .top) { ConfirmationBanner() }
@@ -54,11 +56,6 @@ private struct UpdateAlert: ViewModifier {
       Text("\(summary)Vous avez la \(UpdateWatch.installed). La mise à jour se fait dans TestFlight.")
     }
   }
-}
-
-private struct WithStore: ViewModifier {
-  var store: ServerStore?
-  func body(content: Content) -> some View { if let store { content.environment(store) } else { content } }
 }
 
 private struct Tabs: View {
