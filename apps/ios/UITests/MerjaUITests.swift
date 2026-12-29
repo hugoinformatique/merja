@@ -51,6 +51,13 @@ import XCTest
     press()
   }
 
+  /// Sur ce même Mac, un texte tapé arrive après coup : attendre qu'il soit là avant de toucher autre chose.
+  func reads(_ element: XCUIElement, _ value: String, _ why: String, line: UInt = #line) {
+    let limit = Date.now.addingTimeInterval(12 * Self.patience)
+    while element.value as? String != value, Date.now < limit { settle(0.3) }
+    XCTAssertEqual(element.value as? String, value, why, line: line)
+  }
+
   /// La première ouverture : l'app vient d'être installée.
   static var opened: Date?
 

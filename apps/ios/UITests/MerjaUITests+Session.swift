@@ -159,7 +159,7 @@ extension MerjaUITests {
       XCTAssertFalse(app.buttons["Revenir en bas"].exists, "le fil suit la fin")
 
       app.buttons["Ajouter"].tap()
-      app.buttons["Choisir des photos"].tap()
+      tap({ app.buttons["Choisir des photos"].tap() }, "le choix des photos") { !app.buttons["Choisir des photos"].exists }
       let photo = app.scrollViews.images.matching(NSPredicate(format: "label CONTAINS 'Photo'")).firstMatch
       expect(photo, "une photo du simulateur")
       settle(1.5)

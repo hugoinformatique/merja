@@ -45,7 +45,9 @@ struct SetupAccess: View {
       if !isBlocked {
         Section {
           // Pas de `textContentType(.username)` : iOS proposerait de garder ce couple dans ses mots de passe.
-          LabeledContent("Utilisateur") {
+          // Pas de `LabeledContent` non plus : VoiceOver lirait le nom du champ deux fois.
+          HStack {
+            Text("Utilisateur").accessibilityHidden(true)
             TextField("Utilisateur", text: $flow.user, prompt: .hint("root, ubuntu…"))
               .textInputAutocapitalization(.never).autocorrectionDisabled()
               .multilineTextAlignment(.trailing).accessibilityLabel("Utilisateur")
@@ -94,7 +96,8 @@ struct SetupAccess: View {
       .listRowBackground(Ink.card)
     } else if !isOpen, methods.contains(.password) {
       Section {
-        LabeledContent("Mot de passe") {
+        HStack {
+          Text("Mot de passe").accessibilityHidden(true)
           SecureField("Mot de passe", text: $password, prompt: .hint("celui du serveur"))
             .textContentType(.password).multilineTextAlignment(.trailing).accessibilityLabel("Mot de passe")
             .submitLabel(.go).onSubmit(connect)

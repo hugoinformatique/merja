@@ -68,7 +68,7 @@ extension MerjaUITests {
     expect(field, "le nom à écrire")
     field.tap()
     field.typeText("Vitrine")
-    settle()
+    reads(field, "Vitrine", "le nom tapé")
     shoot("95 nom et note")
     app.buttons["Enregistrer"].tap()
     expect(app.staticTexts["Vitrine"], "le nom sur la ligne de la copie")
