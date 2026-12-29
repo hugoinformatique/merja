@@ -9,6 +9,12 @@
         "on": ["iphone"],
         "title": "Configurer un serveur sans ordinateur",
         "body": "Merja propose les machines trouvées, ou prend une adresse IP. Il se connecte, installe l’agent et relie l’iPhone, sans QR code."
+      },
+      {
+        "kind": "fixed",
+        "on": ["mac"],
+        "title": "Vos outils, reconnus dès l’ouverture",
+        "body": "Juste après le lancement, le menu Nouvelle session pouvait dire « à installer » pour un outil déjà installé."
       }
     ]
   },
