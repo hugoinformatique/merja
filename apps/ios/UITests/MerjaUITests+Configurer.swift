@@ -35,6 +35,15 @@ extension MerjaUITests {
 
   private func back() { app.navigationBars.buttons.element(boundBy: 0).tap() }
 
+  /// Ferme la configuration. iOS propose, quelques secondes après, de garder un mot de passe resté dans son champ :
+  /// sa fenêtre couvrirait l'accueil.
+  private func leave(_ secret: String) {
+    back()
+    app.buttons["Fermer"].firstMatch.tap()
+    settle(6)
+    XCTAssertTrue(app.buttons["Configurer un serveur"].isHittable, "iOS ne propose pas de garder \(secret)")
+  }
+
   private func start(_ address: String? = nil) {
     // La feuille précédente finit de descendre.
     settle()
@@ -76,7 +85,7 @@ extension MerjaUITests {
     expect(app.navigationBars.buttons["Nouvelle session"], "le serveur est relié")
   }
 
-  /// Ce qui empêche : Tailscale absent, mot de passe refusé, identité changée, serveur à clé.
+  /// Ce qui empêche : Tailscale absent, mot de passe refusé, identité changée.
   func test93ConfigurerManque() {
     welcome("manque")
     start()
@@ -91,9 +100,7 @@ extension MerjaUITests {
     expect(find("Mot de passe refusé"), "le refus")
     settle()
     shoot("47 mot de passe refusé")
-    // iOS ne doit pas proposer de garder un mot de passe refusé : sa fenêtre bloquerait la suite.
-    back()
-    app.buttons["Fermer"].firstMatch.tap()
+    leave("un mot de passe refusé")
 
     start("192.168.1.32")
     write("root", in: app.textFields["Utilisateur"], "l'utilisateur")
@@ -102,9 +109,12 @@ extension MerjaUITests {
     XCTAssertFalse(app.buttons["Se connecter"].exists, "on ne continue pas")
     settle()
     shoot("48 identité changée")
-    back()
-    app.buttons["Fermer"].firstMatch.tap()
+    leave("un mot de passe non envoyé")
+  }
 
+  /// Un serveur sans mot de passe ni Tailscale : la clé de l'iPhone, puis la commande lancée à la main.
+  func test93ConfigurerCle() {
+    welcome("manque")
     start()
     expect(row("192.168.1.30"), "le serveur à clé")
     row("192.168.1.30").tap()

@@ -132,8 +132,8 @@ struct SetupAccess: View {
     password = ""
     Task {
       await flow.open(password: typed, usesKey: usesKey)
-      // Une coupure n'est pas un refus : ne pas le faire retaper.
-      if flow.link == nil, flow.accessFailure?.code != "ssh_password_refused" { password = typed }
+      // Une coupure n'est pas un refus : ne pas le faire retaper. Jamais pour un serveur dont l'identité a changé.
+      if flow.link == nil, !isBlocked, flow.accessFailure?.code != "ssh_password_refused" { password = typed }
     }
   }
 }
