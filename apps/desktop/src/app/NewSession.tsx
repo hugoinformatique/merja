@@ -52,7 +52,8 @@ interface Choice {
   assistant?: string;
   name: string;
   account: string | undefined;
-  ready: boolean;
+  /** Installé ou non ; `undefined` tant que la liste des outils n'est pas lue. */
+  ready: boolean | undefined;
   /** Ce qui reste au compte, pour Claude Code et Codex. */
   limits?: { account: string; reading: Reading; refused: boolean };
   /** Présent sur le compte conseillé de son outil. */
@@ -94,7 +95,7 @@ export function useChoices(server: string): Choice[] {
   const others = useAssistants(server).data?.filter((other) => other.installed) ?? [];
   const main = KINDS.flatMap((kind): Choice[] => {
     const name = text.kinds[kind];
-    const ready = tools?.find((tool) => tool.id === kind)?.installed ?? false;
+    const ready = tools && (tools.find((tool) => tool.id === kind)?.installed ?? false);
     const own = accounts?.filter((account) => account.tool === kind) ?? [];
     const limits = (id: string, label: string) => ({
       account: label,
@@ -175,18 +176,18 @@ export function NewSessionItems({
           key={choice.key}
           icon={<KindIcon of={choice} />}
           onSelect={() =>
-            choice.ready
-              ? launch({
+            choice.ready === false
+              ? onInstall()
+              : launch({
                   kind: choice.kind,
                   assistant: choice.assistant,
                   cwd,
                   account: choice.account,
                 })
-              : onInstall()
           }
         >
           {choice.name}
-          {!choice.ready && `, ${text.toInstall}`}
+          {choice.ready === false && `, ${text.toInstall}`}
           {choice.advice && <small className={css.advised}> {t.usage.quota.advised}</small>}
         </MenuItem>
       ))}
@@ -267,7 +268,8 @@ export function NewSessionDialog({
   const changes = git ? git.modified + git.staged + git.untracked + git.conflicted : 0;
   const start = (base?: string) => {
     if (!chosen || launch.isPending) return;
-    if (!chosen.ready) {
+    // Liste pas encore lue : l'agent refuse lui-même un outil absent, et le dit.
+    if (chosen.ready === false) {
       onInstall();
       return;
     }
@@ -351,7 +353,7 @@ export function NewSessionDialog({
               aria-label={[
                 choice.name,
                 choice.advice && t.usage.quota.advised,
-                !choice.ready && text.toInstall,
+                choice.ready === false && text.toInstall,
               ]
                 .filter(Boolean)
                 .join(", ")}
@@ -370,7 +372,7 @@ export function NewSessionDialog({
             >
               <KindIcon of={choice} size={18} />
               <span>{choice.name}</span>
-              {!choice.ready && <small>{text.toInstall}</small>}
+              {choice.ready === false && <small>{text.toInstall}</small>}
               {choice.ready && choice.limits && (
                 <span className={css.limits}>
                   <QuotaRest id={`choice-${choice.key}-limits`} {...choice.limits} now={now} />

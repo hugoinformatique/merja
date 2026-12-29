@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.0, 29/12/2026
 
 ### Ajouté / Added
 
@@ -9,6 +9,12 @@
   enregistré.
   / iPhone: set up a Linux server without a computer. The app offers the machines found on Wi-Fi and Tailscale, or takes an IP address,
   connects over SSH, installs the agent after checking its signature, then links by itself. The password is not saved.
+
+### Corrigé / Fixed
+
+- App Mac et Windows : juste après l'ouverture, le menu « Nouvelle session » annonçait un outil installé comme « à installer » et menait
+  aux réglages.
+  / Mac and Windows app: right after opening, the new session menu showed an installed tool as "to install" and led to the settings.
 
 ## 1.2.0, 29/12/2026
 

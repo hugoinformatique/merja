@@ -460,9 +460,8 @@ s'est figé plus d'une seconde et demie, `charge-*.log` ce qui occupait le Mac.
 
 ## Pas encore prouvé
 
-- Configurer un serveur sans ordinateur : la connexion, la vérification et l'installation sont essayées face à un vrai serveur
-  SSH et à l'agent publié, dans un conteneur sans systemd. Restent un vrai VPS, la recherche sur un vrai Wi-Fi et un vrai
-  réseau Tailscale, la liste par clé et Tailscale SSH.
+- Configurer un serveur sans ordinateur : essayé sur un vrai iPhone et un vrai VPS, avec la recherche sur le Wi-Fi et sur
+  Tailscale. Restent la liste complète par clé, Tailscale SSH, un serveur ARM et un serveur qui n'atteint pas GitHub.
 - Serveur trouvé tout seul sur un vrai iPhone : l'agent a été essayé avec un faux téléphone à une vraie adresse Tailscale,
   l'app dans un simulateur.
 - Annonce d'une nouvelle version, qui ouvre TestFlight : la fenêtre est essayée dans un simulateur, sans TestFlight.
