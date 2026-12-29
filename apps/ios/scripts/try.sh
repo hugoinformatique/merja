@@ -49,7 +49,22 @@ while true; do
   top -l 2 -n 8 -o cpu -s 1 -stats command,cpu,mem 2>/dev/null | tail -8
   sleep 15
 done > "build/logs/charge-$look.log" &
-trap 'kill $(jobs -p) 2>/dev/null || true' EXIT
+trap 'kill $(jobs -p) 2>/dev/null || true; [ ! -f build/sshd/pid ] || sudo kill "$(cat build/sshd/pid)" 2>/dev/null || true' EXIT
+# Un vrai sshd pour essayer le SSH de l'app (test94), sur la même adresse que le faux agent. Sur les Mac de
+# GitHub seulement : ailleurs, personne n'ouvre un serveur SSH sans l'avoir demandé.
+rm -rf build/sshd
+if [ -n "${CI:-}" ]; then
+  keys="$PWD/build/sshd"
+  mkdir -p "$keys"
+  ssh-keygen -q -t ed25519 -N '' -f "$keys/host"
+  # Sans pénalités : l'app se présente plusieurs fois de suite, et le parcours se rejoue.
+  printf '%s\n' "Port 2222" "ListenAddress 100.101.102.103" "HostKey $keys/host" "PidFile $keys/pid" "UsePAM no" \
+    "PasswordAuthentication yes" "KbdInteractiveAuthentication no" "AuthorizedKeysFile $keys/personne" "PerSourcePenalties no" > "$keys/config"
+  sudo /usr/sbin/sshd -D -e -f "$keys/config" > "build/logs/sshd-$look.log" 2>&1 &
+  for _ in $(seq 100); do nc -z 100.101.102.103 2222 2>/dev/null && break; sleep 0.1; done
+  nc -z 100.101.102.103 2222 || { echo "sshd n'a pas démarré"; cat "build/logs/sshd-$look.log"; exit 1; }
+  export TEST_RUNNER_MERJA_SSH=1
+fi
 # Sur un Mac débordé, Node peut mettre plus de cinq secondes à démarrer.
 for _ in $(seq 300); do [ -s build/link ] && break; sleep 0.1; done
 [ -s build/link ] || { echo "le faux agent n'a pas démarré"; cat "build/logs/faux-agent-$look.log"; exit 1; }

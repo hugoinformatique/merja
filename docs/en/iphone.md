@@ -39,6 +39,35 @@ Without a camera, copy the link under the code and paste it in the app's scanner
 The code holds the address, the fingerprint of the agent's certificate and a single-use code. The iPhone gets
 its own token, kept in this device's Keychain. It can be revoked from the Mac or from another device.
 
+### Setting up a server without a computer
+
+You need a Linux server (a VPS or a machine at home), its user and password, and Tailscale on the iPhone. On the welcome
+screen or in the settings, tap *Configurer un serveur* (set up a server):
+
+1. **Pick the machine.** Merja offers those that answer over SSH on your Wi-Fi, and those of your Tailscale network with a
+   common name (`ubuntu`, `raspberrypi`, `proxmox`…). Otherwise, type its name or IP address. `user@address` and
+   `address:port` are understood.
+2. **Sign in** with the server's password. Merja does not save it. If the server only accepts keys, the app creates one and
+   gives you the line to paste at your hosting provider or in `~/.ssh/authorized_keys`. With Tailscale SSH, nothing is asked.
+3. **Read what Merja found**, then install. If Tailscale is missing on the server, the app opens a terminal with the command
+   already written: you are the one who runs it and types your password.
+4. **The iPhone links by itself**, without a QR code. What remains is installing Claude Code or Codex, in *Réglages → Outils IA*
+   (settings, AI tools).
+
+A server that already has Merja is neither reinstalled nor updated: the iPhone links to it.
+
+**Seeing all your Tailscale machines.** iOS does not give this list to an app. To get it, create in the Tailscale console an
+OAuth client limited to reading devices (*Trust credentials*, *Devices: Core, Read* scope), then paste its key in the app. It
+is used once, at that moment, and not saved. You can revoke it afterwards.
+
+**What protects the installation.** The server's fingerprint is shown before the password is sent, and a fingerprint that
+changes stops everything. The server downloads the agent published on GitHub; the iPhone checks its signature before it can be
+run. If the server cannot reach GitHub, the iPhone downloads the agent and sends it over. The agent is installed in your home
+folder, without administrator rights.
+
+**Limits.** The server must present an Ed25519 or ECDSA key and accept AES-GCM, which OpenSSH does by default. A sign-in that
+asks for a second code is not supported. `b2sum` is required; Debian, Ubuntu and Fedora have it.
+
 ### With the Mac off
 
 The iPhone does not need the Mac. The agent is a service on the server: it runs with the Mac closed, keeps sessions open
@@ -55,7 +84,7 @@ signature and restarts. Sessions keep running. If the new version does not hold,
 screen gives the reason. "Revenir à la version …" (go back) takes the previous one. The agent must have been published with this
 ability (`agent.release`): an older one is updated one last time from the Mac. Not yet proven with a real release.
 
-To do without the Mac from the start, [install the agent by hand](agent.md#commands), then run `merja-agent pair`.
+To do without the Mac from the start, [set the server up from the iPhone](#setting-up-a-server-without-a-computer).
 
 « Essayer la démonstration » opens the app on recorded data, without a server.
 
@@ -397,6 +426,7 @@ choose the new team and link the server again.
 
 ```bash
 apps/ios/scripts/test-kit.sh              # Swift core, on Linux (Docker)
+apps/ios/scripts/test-ssh.sh              # server setup: real sshd, published agent (Docker, network)
 node apps/ios/scripts/types.mjs           # models, after an API change; --check verifies
 apps/ios/scripts/record.py                # demo answers, against the real agent
 bash apps/ios/scripts/build.sh simulateur # on a Mac
@@ -426,6 +456,9 @@ and a half, `charge-*.log` what kept the Mac busy.
 
 ## Not proven yet
 
+- Setting up a server without a computer: connecting, checking and installing are tried against a real SSH server and the
+  published agent, in a container without systemd. Still to prove: a real VPS, the search on a real Wi-Fi and a real Tailscale
+  network, the list by key and Tailscale SSH.
 - Finding the server on a real iPhone: the agent was tried with a fake phone at a real Tailscale address, the app in a
   simulator.
 - Announcing a new version, which opens TestFlight: the window was tried in a simulator, without TestFlight.

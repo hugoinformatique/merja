@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Ajouté / Added
+
+- iPhone : configurer un serveur Linux sans ordinateur. L'app propose les machines trouvées sur le Wi-Fi et Tailscale, ou prend une
+  adresse IP, se connecte en SSH, installe l'agent après avoir vérifié sa signature, puis se relie seule. Le mot de passe n'est pas
+  enregistré.
+  / iPhone: set up a Linux server without a computer. The app offers the machines found on Wi-Fi and Tailscale, or takes an IP address,
+  connects over SSH, installs the agent after checking its signature, then links by itself. The password is not saved.
+
 ## 1.2.0, 29/12/2026
 
 ### Ajouté / Added

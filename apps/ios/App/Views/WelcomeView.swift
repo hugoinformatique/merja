@@ -9,7 +9,7 @@ struct WelcomeView: View {
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 28) {
-        DropMark(mood: .working, size: 64).padding(.top, 72)
+        DropMark(mood: .working, size: 64).padding(.top, 48)
         VStack(alignment: .leading, spacing: 10) {
           Text("Vos agents travaillent, vous gardez la main").font(.largeTitle.weight(.bold)).fixedSize(horizontal: false, vertical: true)
           Text("Merja montre ce que font Claude Code et Codex sur votre serveur, et vous laisse répondre d’un geste.").font(.title3).foregroundStyle(Ink.soft)
@@ -17,7 +17,7 @@ struct WelcomeView: View {
         Search()
         VStack(alignment: .leading, spacing: 6) {
           Text("Il ne le trouve pas ?").font(.headline)
-          Text("Tapez merja-agent pair dans un terminal du serveur. Ou, dans Merja sur le Mac : Réglages, Appareils autorisés, Ajouter un iPhone. Puis scannez le code affiché.").foregroundStyle(Ink.soft)
+          Text("Si Merja n’y est pas encore, configurez-le d’ici. Sinon, scannez le code affiché par l’app Mac, ou par merja-agent pair sur le serveur.").foregroundStyle(Ink.soft)
         }
       }
       .padding(.horizontal, 22).padding(.bottom, 24)
@@ -26,8 +26,9 @@ struct WelcomeView: View {
     .background(Ink.page)
     .safeAreaBar(edge: .bottom) {
       VStack(spacing: 10) {
-        Button { model.sheet = .scanner } label: { Text("Scanner le code").frame(maxWidth: .infinity) }.prominent()
-        Button { model.open(.demo) } label: { Text("Essayer la démonstration").frame(maxWidth: .infinity) }.buttonStyle(.glass)
+        Button { model.configure() } label: { Text("Configurer un serveur").frame(maxWidth: .infinity) }.prominent()
+        Button { model.sheet = .scanner } label: { Text("Scanner le code").frame(maxWidth: .infinity) }.buttonStyle(.glass)
+        Button { model.open(.demo) } label: { Text("Essayer la démonstration").frame(maxWidth: .infinity, minHeight: 32) }.buttonStyle(.borderless)
       }
       .controlSize(.extraLarge).padding(.horizontal, 22).padding(.vertical, 12)
     }
@@ -73,12 +74,13 @@ struct WelcomeView: View {
       .animation(.snappy, value: doorbell.offers)
       .animation(.snappy, value: doorbell.state)
     }
-
-    private func openTailscale() async {
-      guard let app = URL(string: "tailscale://"), let store = URL(string: "https://apps.apple.com/app/tailscale/id1470499037") else { return }
-      if await !UIApplication.shared.open(app) { await UIApplication.shared.open(store) }
-    }
   }
+}
+
+/// L'app Tailscale, ou sa fiche dans l'App Store si elle manque.
+func openTailscale() async {
+  guard let app = URL(string: "tailscale://"), let store = URL(string: "https://apps.apple.com/app/tailscale/id1470499037") else { return }
+  if await !UIApplication.shared.open(app) { await UIApplication.shared.open(store) }
 }
 
 struct ScannerView: View {
@@ -201,17 +203,9 @@ struct PairingView: View {
     // Le serveur renouvelle son code pendant que l'on hésite.
     let link = isFound ? model.doorbell.latest(link) : link
     do {
-      // Sans jeton : seul le code du lien donne droit à un accès, et le certificat est déjà connu.
-      let wire = PinnedWire(host: link.host, port: link.port, fingerprint: link.fingerprint, token: nil)
-      let access = try await MerjaAPI(wire).claim(code: link.code, device: UIDevice.current.name)
-      let server = Server(id: access.deviceId, name: link.name, host: link.host, port: link.port, fingerprint: link.fingerprint)
-      try Vault.add(server, Secrets(token: access.token, sealKey: Seal.newKey()))
-      Haptics.drop()
-      model.added(server)
+      try await model.claim(link)
       dismiss()
-      // Déjà tranchée, iOS ne redemande rien. Refusée, le serveur s'inscrit quand même pour l'île.
-      if NotifyMode.current != .never { _ = await AppDelegate.askPermission() }
-      await IslandKeeper.shared.register()
+      await model.afterLinking()
     } catch {
       Haptics.failure()
       withAnimation(.snappy) { failure = error as? Failure ?? .offline }

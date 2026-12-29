@@ -82,11 +82,11 @@ extension MerjaUITests {
     expect(annotation, "la capture à annoter, de nouveau")
     settle()
     XCTAssertEqual(annotation.value as? String, "Aucun trait")
-    stroke(from: CGVector(dx: 0.12, dy: 0.62), to: CGVector(dx: 0.88, dy: 0.66))
-    stroke(from: CGVector(dx: 0.2, dy: 0.2), to: CGVector(dx: 0.7, dy: 0.3))
-    XCTAssertEqual(annotation.value as? String, "2\u{a0}traits")
+    tap({ stroke(from: CGVector(dx: 0.12, dy: 0.62), to: CGVector(dx: 0.88, dy: 0.66)) }, "le premier trait") { drawn("1\u{a0}trait") }
+    tap({ stroke(from: CGVector(dx: 0.2, dy: 0.2), to: CGVector(dx: 0.7, dy: 0.3)) }, "le deuxième trait") { drawn("2\u{a0}traits") }
+    reads(annotation, "2\u{a0}traits", "les deux traits")
     app.buttons["Annuler le dernier trait"].tap()
-    XCTAssertEqual(annotation.value as? String, "1\u{a0}trait")
+    reads(annotation, "1\u{a0}trait", "le dernier trait annulé")
     settle()
     shoot("84 annotation")
 
@@ -156,6 +156,8 @@ extension MerjaUITests {
   }
 
   private var annotation: XCUIElement { app.descendants(matching: .any)["annotation"] }
+
+  private func drawn(_ value: String) -> Bool { annotation.value as? String == value }
 
   private func stroke(from: CGVector, to: CGVector) {
     annotation.coordinate(withNormalizedOffset: from).press(forDuration: 0.05, thenDragTo: annotation.coordinate(withNormalizedOffset: to), withVelocity: .slow, thenHoldForDuration: 0.05)

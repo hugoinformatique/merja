@@ -15,6 +15,10 @@
 			isa = PBXBuildFile;
 			productRef = 7E1A00000000000000000011 /* MerjaKit */;
 		};
+		7E1A00000000000000000072 /* MerjaSSH */ = {
+			isa = PBXBuildFile;
+			productRef = 7E1A00000000000000000071 /* MerjaSSH */;
+		};
 		7E1A00000000000000000014 /* SwiftTerm */ = {
 			isa = PBXBuildFile;
 			productRef = 7E1A00000000000000000013 /* SwiftTerm */;
@@ -233,6 +237,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				7E1A00000000000000000012 /* MerjaKit */,
+				7E1A00000000000000000072 /* MerjaSSH */,
 				7E1A00000000000000000014 /* SwiftTerm */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -329,6 +334,7 @@
 			name = Merja;
 			packageProductDependencies = (
 				7E1A00000000000000000011 /* MerjaKit */,
+				7E1A00000000000000000071 /* MerjaSSH */,
 				7E1A00000000000000000013 /* SwiftTerm */,
 			);
 			productName = Merja;
@@ -852,6 +858,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 7E1A0000000000000000000F /* MerjaKit */;
 			productName = MerjaKit;
+		};
+		7E1A00000000000000000071 /* MerjaSSH */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7E1A0000000000000000000F /* MerjaKit */;
+			productName = MerjaSSH;
 		};
 		7E1A00000000000000000013 /* SwiftTerm */ = {
 			isa = XCSwiftPackageProductDependency;

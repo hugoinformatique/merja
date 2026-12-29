@@ -58,6 +58,7 @@ struct SettingsView: View {
             .swipeActions { Button("Retirer", systemImage: "trash") { removing = server }.tint(Ink.danger) }
           }
           Button("Relier un serveur", systemImage: "qrcode.viewfinder") { model.sheet = .scanner }
+          Button("Configurer un nouveau serveur", systemImage: "server.rack") { model.configure() }
           if store?.server.isDemo == true { Button("Quitter la démonstration", systemImage: "arrow.uturn.backward") { Task { await model.remove(.demo) }; dismiss() } } else { Button("Ouvrir la démonstration", systemImage: "play.circle") { model.open(.demo); dismiss() } }
         } header: { SectionTitle("Serveurs") }.listRowBackground(Ink.card)
 

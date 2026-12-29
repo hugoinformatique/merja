@@ -4,7 +4,7 @@ import UIKit
 
 /// Le terminal lui-même, dessiné par SwiftTerm aux couleurs de Merja.
 struct TerminalCanvas: UIViewRepresentable {
-  var link: TerminalLink
+  var link: any TerminalLinking
   var fontSize: CGFloat
   @Environment(\.colorScheme) private var scheme
 
@@ -60,9 +60,9 @@ struct TerminalCanvas: UIViewRepresentable {
   ]
 
   final class Coordinator: NSObject, @preconcurrency TerminalViewDelegate {
-    let link: TerminalLink
+    let link: any TerminalLinking
     var scheme = ColorScheme.light
-    init(_ link: TerminalLink) { self.link = link }
+    init(_ link: any TerminalLinking) { self.link = link }
 
     func sizeChanged(source: TerminalView, newCols: Int, newRows: Int) { link.resized(newCols, newRows) }
     func setTerminalTitle(source: TerminalView, title: String) { link.title = title }
