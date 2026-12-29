@@ -17,7 +17,7 @@ struct WelcomeView: View {
         Search()
         VStack(alignment: .leading, spacing: 6) {
           Text("Il ne le trouve pas ?").font(.headline)
-          Text("Si Merja n’y est pas encore, configurez-le d’ici. Sinon, affichez un code avec merja-agent pair sur le serveur, ou dans Appareils autorisés sur le Mac, puis scannez-le.").foregroundStyle(Ink.soft)
+          Text("Si Merja n’y est pas encore, configurez-le d’ici. Sinon, scannez le code affiché par l’app Mac, ou par merja-agent pair sur le serveur.").foregroundStyle(Ink.soft)
         }
       }
       .padding(.horizontal, 22).padding(.bottom, 24)

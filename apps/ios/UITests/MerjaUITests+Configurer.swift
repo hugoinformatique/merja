@@ -29,8 +29,8 @@ extension MerjaUITests {
     reach(field, why)
     field.tap()
     field.typeText(text)
-    // Un mot de passe ne se relit pas, et un retour à la ligne quitte l'écran.
-    if field.elementType == .textField, !text.hasSuffix("\n") { reads(field, text, why) }
+    // Un retour à la ligne quitte l'écran, le champ avec lui ; un mot de passe ne se relit pas.
+    if !text.hasSuffix("\n"), field.elementType == .textField { reads(field, text, why) }
   }
 
   private func back() { app.navigationBars.buttons.element(boundBy: 0).tap() }
