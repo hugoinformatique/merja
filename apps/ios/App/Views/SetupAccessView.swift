@@ -44,17 +44,24 @@ struct SetupAccess: View {
       }
       if !isBlocked {
         Section {
-          TextField("Utilisateur", text: $flow.user, prompt: .hint("root, ubuntu, debian…"))
-            .textContentType(.username).textInputAutocapitalization(.never).autocorrectionDisabled()
-            .frame(minHeight: 44).accessibilityLabel("Utilisateur")
+          // Pas de `textContentType(.username)` : iOS proposerait de garder ce couple dans ses mots de passe.
+          LabeledContent("Utilisateur") {
+            TextField("Utilisateur", text: $flow.user, prompt: .hint("root, ubuntu…"))
+              .textInputAutocapitalization(.never).autocorrectionDisabled()
+              .multilineTextAlignment(.trailing).accessibilityLabel("Utilisateur")
+          }
+          .frame(minHeight: 44)
         }
         .listRowBackground(Ink.card)
         if flow.probe != nil { secret }
       }
       if let fingerprint = flow.probe?.fingerprint {
         Section {
-          Text(fingerprint).font(.caption.monospaced()).foregroundStyle(Ink.soft).textSelection(.enabled)
-            .accessibilityLabel("Empreinte du serveur \(fingerprint)")
+          VStack(alignment: .leading, spacing: 4) {
+            Text("Empreinte du serveur")
+            Text(fingerprint).font(.caption.monospaced()).foregroundStyle(Ink.soft).textSelection(.enabled)
+          }
+          .accessibilityElement(children: .combine)
         } footer: { Note("À comparer avec celle de votre hébergeur s’il la donne.") }
         .listRowBackground(Ink.card)
       }
@@ -87,9 +94,12 @@ struct SetupAccess: View {
       .listRowBackground(Ink.card)
     } else if !isOpen, methods.contains(.password) {
       Section {
-        SecureField("Mot de passe", text: $password, prompt: .hint("Mot de passe"))
-          .textContentType(.password).frame(minHeight: 44).accessibilityLabel("Mot de passe")
-          .submitLabel(.go).onSubmit(connect)
+        LabeledContent("Mot de passe") {
+          SecureField("Mot de passe", text: $password, prompt: .hint("celui du serveur"))
+            .textContentType(.password).multilineTextAlignment(.trailing).accessibilityLabel("Mot de passe")
+            .submitLabel(.go).onSubmit(connect)
+        }
+        .frame(minHeight: 44)
       } footer: { Note("Merja ne l’enregistre pas.") }
       .listRowBackground(Ink.card)
     }
@@ -114,11 +124,13 @@ struct SetupAccess: View {
 
   private func connect() {
     guard isReady else { return }
-    let typed = password
+    let (typed, usesKey) = (password, self.usesKey)
+    // Vidé tout de suite : iOS propose de garder un mot de passe resté dans un champ que l'on quitte, même refusé.
+    password = ""
     Task {
       await flow.open(password: typed, usesKey: usesKey)
-      // Ouverte, la connexion n'a plus besoin du mot de passe.
-      if flow.link != nil { password = "" }
+      // Une coupure n'est pas un refus : ne pas le faire retaper.
+      if flow.link == nil, flow.accessFailure?.code != "ssh_password_refused" { password = typed }
     }
   }
 }

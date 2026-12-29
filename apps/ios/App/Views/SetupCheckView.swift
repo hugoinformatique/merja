@@ -100,6 +100,7 @@ struct SetupCheck: View {
         Note(facts.agent
           ? "Merja est déjà installé sur ce serveur. Sa version ne change pas."
           : "L’agent de Merja s’installe dans votre dossier personnel, sans droits administrateur, et n’est joignable que par votre réseau Tailscale.")
+          .padding(.horizontal, 16).padding(.top, 10)
       }
       .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
     }

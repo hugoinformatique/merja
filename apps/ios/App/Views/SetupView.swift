@@ -94,7 +94,7 @@ private struct SetupMachines: View {
       HStack {
         VStack(alignment: .leading, spacing: 2) {
           Text(machine.name ?? machine.address).foregroundStyle(.primary)
-          Text("\(machine.systemName), trouvé par \(machine.isOnTailscale ? "Tailscale" : "Wi-Fi")").font(.caption).foregroundStyle(Ink.soft)
+          Text("\(machine.systemName), \(machine.isOnTailscale ? "sur Tailscale" : "sur le Wi-Fi")").font(.caption).foregroundStyle(Ink.soft)
           if machine.name != nil { Text(machine.address).font(.caption.monospaced()).foregroundStyle(Ink.soft) }
         }
         Spacer()

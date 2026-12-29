@@ -18,7 +18,10 @@ extension MerjaUITests {
   private func row(_ words: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch }
 
   private func reach(_ element: XCUIElement, _ why: String) {
-    for _ in 0..<4 where !(element.waitForExistence(timeout: 2) && element.isHittable) { app.swipeUp() }
+    for _ in 0..<4 {
+      if element.waitForExistence(timeout: 2), element.isHittable { break }
+      app.swipeUp()
+    }
     expect(element, why)
   }
 
@@ -26,12 +29,6 @@ extension MerjaUITests {
     reach(field, why)
     field.tap()
     field.typeText(text)
-  }
-
-  /// iOS propose parfois de garder le mot de passe.
-  private func refuseKeeping() {
-    let later = app.buttons["Not Now"]
-    if later.waitForExistence(timeout: 2) { later.tap() }
   }
 
   private func back() { app.navigationBars.buttons.element(boundBy: 0).tap() }
@@ -57,7 +54,6 @@ extension MerjaUITests {
     expect(password, "le mot de passe")
     shoot("42 accès")
     write("secret\n", in: password, "le mot de passe")
-    refuseKeeping()
     expect(find("Disque libre"), "la vérification")
     settle()
     shoot("43 vérification")
@@ -90,17 +86,16 @@ extension MerjaUITests {
     start("192.168.1.31")
     write("root", in: app.textFields["Utilisateur"], "l'utilisateur")
     write("faux\n", in: app.secureTextFields["Mot de passe"], "le mot de passe")
-    refuseKeeping()
     expect(find("Mot de passe refusé"), "le refus")
     settle()
     shoot("47 mot de passe refusé")
+    // iOS ne doit pas proposer de garder un mot de passe refusé : sa fenêtre bloquerait la suite.
     back()
     app.buttons["Fermer"].firstMatch.tap()
 
     start("192.168.1.32")
     write("root", in: app.textFields["Utilisateur"], "l'utilisateur")
     write("faux\n", in: app.secureTextFields["Mot de passe"], "le mot de passe")
-    refuseKeeping()
     expect(find("L’identité du serveur a changé"), "l'identité changée")
     XCTAssertFalse(app.buttons["Se connecter"].exists, "on ne continue pas")
     settle()
@@ -145,7 +140,6 @@ extension MerjaUITests {
     let password = app.secureTextFields["Mot de passe"]
     expect(password, "le serveur répond", within: 30)
     write("faux\n", in: password, "le mot de passe")
-    refuseKeeping()
     expect(find("Mot de passe refusé"), "le serveur refuse", within: 40)
     settle()
     shoot("53 vrai serveur")

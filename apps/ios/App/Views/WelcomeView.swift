@@ -9,7 +9,7 @@ struct WelcomeView: View {
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 28) {
-        DropMark(mood: .working, size: 64).padding(.top, 72)
+        DropMark(mood: .working, size: 64).padding(.top, 48)
         VStack(alignment: .leading, spacing: 10) {
           Text("Vos agents travaillent, vous gardez la main").font(.largeTitle.weight(.bold)).fixedSize(horizontal: false, vertical: true)
           Text("Merja montre ce que font Claude Code et Codex sur votre serveur, et vous laisse répondre d’un geste.").font(.title3).foregroundStyle(Ink.soft)
@@ -17,8 +17,7 @@ struct WelcomeView: View {
         Search()
         VStack(alignment: .leading, spacing: 6) {
           Text("Il ne le trouve pas ?").font(.headline)
-          Text("Merja n’est pas encore sur votre serveur : touchez Configurer un serveur.").foregroundStyle(Ink.soft)
-          Text("Il y est déjà : tapez merja-agent pair dans un terminal du serveur. Ou, dans Merja sur le Mac, ouvrez Réglages, Appareils autorisés, Ajouter un iPhone. Puis scannez le code affiché.").foregroundStyle(Ink.soft)
+          Text("Si Merja n’y est pas encore, configurez-le d’ici. Sinon, affichez un code avec merja-agent pair sur le serveur, ou dans Appareils autorisés sur le Mac, puis scannez-le.").foregroundStyle(Ink.soft)
         }
       }
       .padding(.horizontal, 22).padding(.bottom, 24)
