@@ -102,6 +102,8 @@ You need:
 - a Mac running macOS 13 or later, Apple Silicon or Intel, or a PC running 64-bit Windows 10 or 11
 - a Linux x86_64 or ARM64 server reachable over SSH
 
+Without a computer, the iPhone app [sets up the server by itself](docs/en/iphone.md#setting-up-a-server-without-a-computer), with Tailscale. It is still in internal testing.
+
 The ARM64 agents are built but have never been run.
 
 Get the app from the repository's [Releases](../../releases) tab: the `.dmg` file for a Mac, the `-setup.exe` file for Windows. You can also [build the app](#build-it-yourself).

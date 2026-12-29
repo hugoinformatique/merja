@@ -456,9 +456,8 @@ and a half, `charge-*.log` what kept the Mac busy.
 
 ## Not proven yet
 
-- Setting up a server without a computer: connecting, checking and installing are tried against a real SSH server and the
-  published agent, in a container without systemd. Still to prove: a real VPS, the search on a real Wi-Fi and a real Tailscale
-  network, the list by key and Tailscale SSH.
+- Setting up a server without a computer: tried on a real iPhone and a real VPS, with the search on Wi-Fi and on Tailscale.
+  Still to prove: the full list by key, Tailscale SSH, an ARM server and a server that cannot reach GitHub.
 - Finding the server on a real iPhone: the agent was tried with a fake phone at a real Tailscale address, the app in a
   simulator.
 - Announcing a new version, which opens TestFlight: the window was tried in a simulator, without TestFlight.
