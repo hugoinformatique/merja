@@ -3,7 +3,7 @@ import type { Facts, Network, Server } from "@/lib/api";
 import { t } from "@/lib/text";
 import { call, transport, type Failure } from "@/lib/transport";
 import { Button, Command, Ends, FailureNotice, Notice, Spinner } from "@/ui";
-import { TAILSCALE_LINUX, TAILSCALE_MAC } from "./MachineStep";
+import { TAILSCALE_LINUX, TAILSCALE_HERE } from "./MachineStep";
 import { Step } from "./Setup";
 import css from "./setup.module.css";
 
@@ -94,7 +94,7 @@ export function NetworkStep({
             {!network.local_installed && (
               <Button
                 size="large"
-                onClick={() => void transport().then((app) => app.openUrl(TAILSCALE_MAC))}
+                onClick={() => void transport().then((app) => app.openUrl(TAILSCALE_HERE))}
               >
                 {text.installMac}
               </Button>

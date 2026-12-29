@@ -1,4 +1,6 @@
 import { plural } from "./plural";
+import { on } from "../platform";
+import { away } from "./computer";
 
 /** Textes de la fenêtre principale : navigation, sessions, projets et réglages. */
 export const shell = {
@@ -151,7 +153,7 @@ export const shell = {
     noProjectBody:
       "Clonez un dépôt ou créez un dossier. Merja retrouve aussi les projets déjà présents dans vos dossiers.",
     noSession: "Aucune session ouverte",
-    noSessionBody: "Lancez un agent ou un terminal. Il continuera sur le serveur, même Mac fermé.",
+    noSessionBody: `Lancez un agent ou un terminal. Il continuera sur le serveur, même ${on("Mac", "PC")} ${away}.`,
     chooseRoots: "Choisir mes dossiers",
   },
 
@@ -236,7 +238,7 @@ export const shell = {
   settings: {
     title: "Réglages",
     appearance: "Apparence",
-    appearances: { system: "Comme le Mac", light: "Clair", dark: "Sombre" },
+    appearances: { system: on("Comme le Mac", "Comme Windows"), light: "Clair", dark: "Sombre" },
     server: "Serveur",
     serverName: "Nom affiché",
     address: "Adresse",
@@ -334,17 +336,31 @@ export const shell = {
     hear: (moment: string) => `Écouter : ${moment}`,
   },
 
+  /** Boutons de la fenêtre, dessinés par la page sur Windows. */
+  frame: {
+    minimize: "Réduire",
+    maximize: "Agrandir",
+    restore: "Rétablir",
+    close: "Fermer",
+  },
+
   update: {
     available: "Nouvelle mise à jour disponible",
     version: (version: string) =>
       `Merja ${version} s’installe puis se relance. Vos sessions continuent sur le serveur.`,
     install: "Mettre à jour",
-    ready: "Mise à jour installée",
-    readyBody: (version: string) => `Merja ${version} s’ouvrira au prochain lancement.`,
+    ready: on("Mise à jour installée", "Mise à jour prête"),
+    readyBody: (version: string) =>
+      on(
+        `Merja ${version} s’ouvrira au prochain lancement.`,
+        `Merja ${version} s’installe quand vous relancez l’app.`,
+      ),
     relaunch: "Relancer maintenant",
     auto: "Installer les mises à jour automatiquement",
-    autoBody:
+    autoBody: on(
       "Merja vérifie au démarrage puis toutes les demi-heures. La nouvelle version s’ouvre au lancement suivant.",
+      "Merja vérifie au démarrage puis toutes les demi-heures. La nouvelle version se télécharge, puis s’installe quand vous relancez l’app.",
+    ),
     installing: "Téléchargement",
     safe: "Vos sessions continuent sur le serveur pendant la mise à jour.",
     updatingAgent: "Installation en cours. Vos sessions continuent.",

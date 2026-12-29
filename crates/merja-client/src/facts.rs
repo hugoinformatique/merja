@@ -116,6 +116,8 @@ mod tests {
         assert!(parse("This account is currently not available.").is_none());
     }
 
+    /// Il ne tourne que sur le serveur, jamais sur le PC de l'utilisateur.
+    #[cfg(unix)]
     #[test]
     fn the_script_runs_here() {
         let output = std::process::Command::new("sh").args(["-c", SCRIPT]).output().unwrap();

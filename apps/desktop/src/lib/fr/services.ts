@@ -1,4 +1,5 @@
 import { plural } from "./plural";
+import { here } from "./computer";
 
 const list = new Intl.ListFormat("fr-FR", { type: "conjunction" });
 
@@ -31,7 +32,7 @@ export const services = {
         : `L’état de ${list.format(names)} n’a pas pu être lu`,
     partialBody: "Les autres fournisseurs n’annoncent aucune panne. Merja réessaie de lui-même.",
     unknown: "Les pages de statut ne répondent pas",
-    unknownBody: "Vérifiez la connexion Internet de ce Mac, puis relisez l’état.",
+    unknownBody: `Vérifiez la connexion Internet de ${here}, puis relisez l’état.`,
   },
 
   yours: "Vos outils",

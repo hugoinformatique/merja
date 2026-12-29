@@ -96,6 +96,24 @@ jobs:
       - run: node apps/ios/scripts/types.mjs --check
       - run: apps/ios/scripts/test-kit.sh
 
+  windows:
+    name: Coque Windows
+    if: github.event_name != 'push'
+    runs-on: windows-2025
+    timeout-minutes: 40
+    env:
+      AWS_LC_SYS_PREBUILT_NASM: "1"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: mkdir -p dist/agent apps/desktop/dist && touch dist/agent/x86_64 dist/agent/aarch64
+      - run: rustup show active-toolchain || rustup toolchain install
+      - run: cargo test --locked -p merja-client --lib
+      - run: cargo clippy --locked --all-targets -- -D warnings && cargo test --locked
+        working-directory: apps/desktop/src-tauri
+
   shell:
     name: Coque Mac
     # Une minute de macOS en coûte dix sur un dépôt privé : seulement avant une fusion, ou à la main.

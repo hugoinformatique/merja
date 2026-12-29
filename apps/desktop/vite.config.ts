@@ -18,7 +18,8 @@ export default defineConfig(({ mode }) => ({
   },
   build: {
     outDir: mode === "bridge" ? "dist-bridge" : "dist",
-    target: "safari16",
+    // WebKit sur Mac, WebView2 sur Windows : le premier, plus ancien, décide.
+    target: ["safari16", "chrome120"],
     sourcemap: false,
     chunkSizeWarningLimit: 1500,
   },

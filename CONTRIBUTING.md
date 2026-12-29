@@ -21,6 +21,7 @@ signale en privé, voir [SECURITY.md](SECURITY.md).
 | `agent/linux` | travail en cours sur l'agent du serveur |
 | `mac/app` | travail en cours sur l'app Mac |
 | `ios/app` | travail en cours sur l'app iPhone |
+| `windows/app` | travail en cours sur l'app Windows |
 | `site/landing` | page de présentation, jamais fusionnée dans `main` |
 
 Chaque branche de travail part de `main` et y revient par une pull request. Un changement de l'API touche l'agent et
@@ -53,6 +54,7 @@ vulnerability in private, see [SECURITY.md](SECURITY.md#security).
 | `agent/linux` | work in progress on the server agent |
 | `mac/app` | work in progress on the Mac app |
 | `ios/app` | work in progress on the iPhone app |
+| `windows/app` | work in progress on the Windows app |
 | `site/landing` | presentation page, never merged into `main` |
 
 Each working branch starts from `main` and comes back through a pull request. An API change touches the agent and the

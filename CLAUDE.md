@@ -1,6 +1,6 @@
 # Merja
 
-App Mac (Tauri 2), app iPhone (SwiftUI) et agent Linux (Rust) pour travailler avec des agents IA sur un VPS.
+App Mac et Windows (Tauri 2), app iPhone (SwiftUI) et agent Linux (Rust) pour travailler avec des agents IA sur un VPS.
 Architecture et décisions : `ARCHITECTURE.md`. Avancement : `PLAN.md`. Limites : `ROOT-LIMITS.md`.
 
 ## Commandes
@@ -23,6 +23,7 @@ npm run test:app                      # parcours Playwright face au vrai agent
 cargo run -p merja-client --example glyphs > planche.ppm   # dessins de la barre de menus
 README_SHOTS=dossier npx playwright test readme   # refait les images de docs/images (PNG, à passer en WebP)
 cd src-tauri && cargo-zigbuild clippy --target aarch64-apple-darwin -- -D warnings   # coque Mac
+git push origin HEAD:refs/heads/ci/windows   # compile l'app et s'en sert sur un Windows de GitHub, face à un vrai Ubuntu (windows.yml)
 ```
 
 ```bash
@@ -63,11 +64,12 @@ une machine partagée. Les autres tests lisent un faux système par `MERJA_SYSTE
 - `apps/relay` : signe les notifications des serveurs sans clé (Cloudflare Workers). Il ne garde rien et n'accepte que les messages connus de
   `shape.ts` : après un changement de `push/mod.rs`, `MERJA_WRITE=1 cargo test -p merja-agent --lib push`, et publier le relais avant l'agent.
 - 0.5 : agent `routines`, `prompts`, `points`, `history`, `github/issues` ; Mac `features/panel` et `src-tauri/src/panel.rs`.
-- `apps/desktop/src-tauri` : coque mince (Trousseau, menu, barre de menus, updater). Ne se compile que pour macOS.
+- `apps/desktop/src-tauri` : coque mince (Trousseau, menu, barre de menus, updater). Ne se compile que pour macOS et Windows :
+  `apps/desktop/windows` ses parcours sur un vrai Windows, `frame.rs` boutons et ouverture de la fenêtre Windows, `tauri.windows.conf.json` sa configuration. Écarts : `ARCHITECTURE.md`, section 13.
 
 ## Branches
 
-`main` publiée, `agent/linux`, `mac/app`, `ios/app`, `site/landing` : voir `CONTRIBUTING.md`. Tout envoi sur `ios/app` lance Xcode Cloud,
+`main` publiée, `agent/linux`, `mac/app`, `ios/app`, `windows/app`, `site/landing` : voir `CONTRIBUTING.md`. Tout envoi sur `ios/app` lance Xcode Cloud,
 compté sur 25 heures par mois. Une étiquette `v…` publie une version.
 
 ## Règles
@@ -98,5 +100,6 @@ compté sur 25 heures par mois. Une étiquette `v…` publie une version.
   partielle ne s'autorise jamais hors de l'app. `AgentsAttributes` fait partie du contrat : l'agent le nomme.
 - Un nom écrit chez l'utilisateur ou échangé entre versions (dossier, unité, fichier, référence Git, étiquette de protocole) ne change
   pas sans que l'ancien soit repris : `legacy.rs` de l'agent et du client.
+- Un texte qui nomme le Mac, le Trousseau ou un réglage du système passe par `on(…)` de `lib/platform.ts` ; un test refuse « Mac » sur Windows.
 - Docs en français et en anglais dans le même changement.
 - Dépôt destiné au public : ni prénom, ni nom de machine, ni chemin personnel, y compris dans les commits.

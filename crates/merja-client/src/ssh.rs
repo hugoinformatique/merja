@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use russh::client::{self, AuthResult, Handle, KeyboardInteractiveAuthResponse, Msg};
 use russh::keys::agent::AgentIdentity;
-use russh::keys::agent::client::AgentClient;
+use russh::keys::agent::client::{AgentClient, AgentStream};
 use russh::keys::known_hosts::known_host_keys;
 use russh::keys::{
     Algorithm, HashAlg, PrivateKey, PrivateKeyWithHashAlg, PublicKey, PublicKeyOrCertificate,
@@ -36,7 +36,7 @@ pub struct Target {
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Credential {
-    /// Sans mot de passe ni clé (Tailscale SSH), puis les clés déjà présentes sur le Mac.
+    /// Sans mot de passe ni clé (Tailscale SSH), puis les clés déjà présentes sur l'ordinateur.
     Automatic,
     Password {
         password: Zeroizing<String>,
@@ -420,13 +420,36 @@ async fn password_login(
     Err(Failure::new("password_refused"))
 }
 
+type Agent = AgentClient<Box<dyn AgentStream + Send + Unpin>>;
+
+/// Agent SSH de la session.
+#[cfg(unix)]
+async fn agents() -> Vec<Agent> {
+    AgentClient::connect_env().await.map(AgentClient::dynamic).into_iter().collect()
+}
+
+/// Le service OpenSSH de Windows, que 1Password remplace au même endroit, puis Pageant (`PuTTY`).
+#[cfg(windows)]
+async fn agents() -> Vec<Agent> {
+    const PIPE: &str = r"\\.\pipe\openssh-ssh-agent";
+    const LIMIT: Duration = Duration::from_secs(2);
+    // Un tube occupé serait attendu sans fin.
+    let service = tokio::time::timeout(LIMIT, AgentClient::connect_named_pipe(PIPE)).await;
+    let pageant = tokio::time::timeout(LIMIT, AgentClient::connect_pageant()).await;
+    let service = service.ok().and_then(Result::ok).map(AgentClient::dynamic);
+    let pageant = pageant.ok().and_then(Result::ok).map(AgentClient::dynamic);
+    service.into_iter().chain(pageant).collect()
+}
+
 /// Essaie l'agent SSH puis les clés habituelles, sans jamais demander de phrase secrète.
 async fn automatic_login(handle: &mut Handle<Handler>, user: &str) -> Outcome<Accepted> {
     let refused = || Failure::new("key_refused");
-    if let Ok(mut agent) = AgentClient::connect_env().await {
+    // Les serveurs coupent après quelques essais.
+    let mut left = 4;
+    for mut agent in agents().await {
         let identities = agent.request_identities().await.unwrap_or_default();
-        // Les serveurs coupent après quelques essais.
-        for identity in identities.into_iter().take(4) {
+        for identity in identities.into_iter().take(left) {
+            left -= 1;
             let AgentIdentity::PublicKey { key, .. } = identity else { continue };
             let hash = if key.algorithm().is_rsa() { Some(HashAlg::Sha512) } else { None };
             let result = handle.authenticate_publickey_with(user, key, hash, &mut agent).await;

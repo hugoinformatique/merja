@@ -1,9 +1,10 @@
 import { plural } from "./plural";
+import { on } from "../platform";
 
 /** Le panneau de la barre de menus. */
 export const panel = {
   title: "Merja",
-  label: "Merja, barre de menus",
+  label: on("Merja, barre de menus", "Merja, zone de notification"),
   open: "Ouvrir Merja",
   openIn: "Ouvrir dans Merja",
   add: "Nouvelle demande",

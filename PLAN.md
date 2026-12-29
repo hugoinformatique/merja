@@ -66,6 +66,15 @@ hook propre à un outil n'est qu'un complément. Un outil qui ne sait pas faire 
 - Aucun outil MCP ne lance de commande : elle passerait à côté des autorisations de l'IA.
 - Les descriptions des outils ajoutés tiennent ensemble dans environ 600 tokens.
 
+## App Windows
+
+| Étape | État | Terminée quand |
+|---|---|---|
+| 44. L'app Windows sert vraiment | essayée par un script sur des Windows de GitHub, face à un vrai Ubuntu | sur un vrai PC, on configure un serveur et on travaille dans une session |
+| 45. Publication | dans la 1.2.0 ; le passage à la version suivante est essayé avec une clé jetable | l'installateur est dans les Releases et passe seul d'une version à la suivante |
+
+Ce qui change et ce qui reste à vérifier : [docs/fr/windows.md](docs/fr/windows.md).
+
 ## Comment c'est testé
 
 - **Agent** : vrais tmux, Git, Claude Code et Codex, dans des dossiers personnels jetables. Coupures en

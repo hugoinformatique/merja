@@ -2,7 +2,7 @@
 
 [English](../en/publishing.md) · [Index](README.md) · [L'app](app.md)
 
-Le workflow `release.yml` produit un `.dmg` pour Apple Silicon et Intel. Une étiquette `v…` le dépose dans l'onglet Releases avec un fichier `SHA256SUMS`, et avec la mise à jour que lisent les apps installées si la clé existe. Lancé à la main, il garde seulement un artefact.
+Le workflow `release.yml` produit un `.dmg` pour Apple Silicon et Intel, et un installateur pour Windows. Une étiquette `v…` les dépose dans l'onglet Releases avec un fichier `SHA256SUMS`, et avec la mise à jour que lisent les apps installées si la clé existe. Lancé à la main, il garde seulement un artefact.
 
 ```bash
 scripts/version.sh 1.2.3        # change la version partout
@@ -30,6 +30,12 @@ le dépôt.
 
 Le workflow écrira la clé .p8 dans un fichier temporaire du runner et passera son chemin à Tauri
 (`APPLE_API_KEY_PATH`).
+
+## Windows
+
+L'installateur n'est pas signé auprès de Microsoft : Windows prévient à la première ouverture. Les mises à jour, elles, sont
+signées par la clé ci-dessous, la même que pour le Mac, et le même `latest.json` sert aux deux systèmes. Le passage à la version
+suivante est essayé à chaque envoi sur `ci/windows`, avec une clé jetable.
 
 ## Mises à jour de l'app
 

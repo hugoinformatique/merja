@@ -2,7 +2,7 @@
 
 # Merja
 
-Merja est une app Mac qui fait travailler Claude Code, Codex et d'autres outils IA sur votre propre serveur : vous fermez le Mac, le travail continue
+Merja est une app Mac et Windows qui fait travailler Claude Code, Codex et d'autres outils IA sur votre propre serveur : vous fermez l'ordinateur, le travail continue
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/chat-dark.webp">
@@ -99,14 +99,14 @@ Des outils d'autres éditeurs s'installent depuis les réglages et s'ouvrent dan
 
 Il vous faut :
 
-- un Mac sous macOS 13 ou plus récent, Apple Silicon ou Intel
+- un Mac sous macOS 13 ou plus récent, Apple Silicon ou Intel, ou un PC sous Windows 10 ou 11 en 64 bits
 - un serveur Linux x86_64 ou ARM64 accessible en SSH
 
 Les agents ARM64 sont compilés mais n'ont encore jamais été exécutés.
 
-Le fichier `.dmg` se prend dans l'onglet [Releases](../../releases) du dépôt. Vous pouvez aussi [compiler l'app](#compiler-soi-même).
+L'app se prend dans l'onglet [Releases](../../releases) du dépôt : le fichier `.dmg` pour un Mac, le fichier `-setup.exe` pour Windows. Vous pouvez aussi [compiler l'app](#compiler-soi-même).
 
-### Première ouverture
+### Première ouverture sur Mac
 
 L'app n'a pas de certificat Apple, donc macOS bloque sa première ouverture.
 
@@ -116,6 +116,12 @@ L'app n'a pas de certificat Apple, donc macOS bloque sa première ouverture.
 4. En bas de la page, cliquez sur « Ouvrir quand même » et confirmez
 
 Cette marche à suivre est celle de macOS. Nous ne l'avons pas encore vérifiée avec un `.dmg` de Merja. macOS peut aussi redemander l'accès au Trousseau après une mise à jour.
+
+### Première ouverture sur Windows
+
+L'app n'a pas de certificat Microsoft non plus. Si Windows affiche « Windows a protégé votre ordinateur », cliquez sur « Informations complémentaires », puis « Exécuter quand même ». L'installateur ne demande pas de droits d'administrateur. [Ce qui change sur Windows](docs/fr/windows.md).
+
+### Ensuite
 
 Au premier lancement, l'app vous guide : [configurer un serveur](docs/fr/app.md#configurer-un-serveur).
 
@@ -153,7 +159,7 @@ Détails : [architecture](ARCHITECTURE.md) et [limites sans root](ROOT-LIMITS.md
 
 Version à essayer.
 
-Nos vérifications se font sous Linux : agent avec de vrais tmux et Git, interface dans Chromium, mise en page dans WebKit. Sur un Mac, l'app a été compilée et lancée sur un MacBook Air M1, jusqu'au bout de la configuration d'un serveur Debian 13 neuf.
+Nos vérifications se font sous Linux : agent avec de vrais tmux et Git, interface dans Chromium, mise en page dans WebKit. Sur un Mac, l'app a été compilée et lancée sur un MacBook Air M1, jusqu'au bout de la configuration d'un serveur Debian 13 neuf. Sur Windows, un script installe l'app sur les machines de GitHub et s'en sert face à un vrai Ubuntu : configuration, chat, terminal, coupure, dictée et mise à jour.
 
 Pas encore vérifié :
 
@@ -161,6 +167,7 @@ Pas encore vérifié :
 - la connexion à un vrai compte pour les autres outils IA, et la reconnexion d'un serveur MCP menée au bout
 - le chat de l'app face à un vrai Claude Code ou Codex, de bout en bout
 - le passage d'une conversation entre deux vrais abonnements
+- l'app utilisée à la main sur un PC Windows ([le détail](docs/fr/windows.md#pas-encore-vérifié))
 - l'ouverture d'un `.dmg` téléchargé
 - l'icône de la barre de menus sur un vrai Mac, et son panneau utilisé à la main (son ouverture est constatée sur un Mac de GitHub)
 - les tâches programmées, le retour en arrière et les tickets avec de vrais agents et un vrai dépôt GitHub

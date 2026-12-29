@@ -1,4 +1,5 @@
 import type { Schemas } from "@/lib/api";
+import { on } from "../platform";
 
 type Service = Schemas["VoiceService"];
 
@@ -39,8 +40,7 @@ export const voice = {
   keyOptional: "Clé (facultative)",
   getKey: (service: string) => `Créer une clé chez ${service}`,
   url: "Adresse",
-  urlHint:
-    "Vue depuis votre serveur. S’il fait lui-même la transcription : http://127.0.0.1:8080. Si c’est votre Mac : son adresse Tailscale.",
+  urlHint: `Vue depuis votre serveur. S’il fait lui-même la transcription : http://127.0.0.1:8080. Si c’est ${on("votre Mac", "votre PC")} : son adresse Tailscale.`,
   model: "Modèle (facultatif)",
   modelHint: "À remplir si votre serveur en propose plusieurs.",
   language: "Langue parlée",

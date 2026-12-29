@@ -1,0 +1,48 @@
+/* Trois touches de 46 points, comme partout sur Windows : la main les trouve sans regarder. */
+.caption {
+  position: fixed;
+  z-index: 10;
+  top: 0;
+  right: 0;
+  display: flex;
+  width: var(--caption);
+  height: 34px;
+}
+
+.caption button {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink-2);
+  transition: background 90ms var(--out);
+}
+
+.caption button:hover {
+  background: var(--fill);
+  color: var(--ink);
+}
+
+.caption button:active {
+  background: var(--pressed);
+}
+
+/* Le rouge de Windows, le même pour toutes les apps. */
+.caption button[data-gesture="close"]:hover {
+  background: #c42b1c;
+  color: #fff;
+}
+
+.caption button[data-gesture="close"]:active {
+  background: #b3271a;
+}
+
+@media (forced-colors: active) {
+  .caption button:hover {
+    background: Highlight;
+    color: HighlightText;
+  }
+}

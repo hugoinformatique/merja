@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { on } from "@/lib/platform";
 import { t } from "@/lib/text";
 import { transport } from "@/lib/transport";
 import { Button, Command, Notice, Segments } from "@/ui";
@@ -6,7 +7,7 @@ import { Step } from "./Setup";
 import css from "./setup.module.css";
 
 const text = t.setup.machine;
-export const TAILSCALE_MAC = "https://tailscale.com/download/mac";
+export const TAILSCALE_HERE = `https://tailscale.com/download/${on("mac", "windows")}`;
 export const TAILSCALE_LINUX =
   "curl -fsSL https://tailscale.com/install.sh | sh\nsudo tailscale up";
 const SSH = "sudo apt install -y openssh-server";
@@ -76,7 +77,7 @@ export function MachineStep({
           {!ready && where === "away" && (
             <li>
               <p>{text.onThisMac}</p>
-              <Button onClick={() => void transport().then((app) => app.openUrl(TAILSCALE_MAC))}>
+              <Button onClick={() => void transport().then((app) => app.openUrl(TAILSCALE_HERE))}>
                 {text.download}
               </Button>
             </li>

@@ -2,7 +2,7 @@
 
 # Merja
 
-Merja is a Mac app that runs Claude Code, Codex and other AI tools on your own server: close the Mac and the work goes on
+Merja is a Mac and Windows app that runs Claude Code, Codex and other AI tools on your own server: close the computer and the work goes on
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/chat-dark.webp">
@@ -99,14 +99,14 @@ Tools from other vendors are installed from the settings and open in a terminal.
 
 You need:
 
-- a Mac running macOS 13 or later, Apple Silicon or Intel
+- a Mac running macOS 13 or later, Apple Silicon or Intel, or a PC running 64-bit Windows 10 or 11
 - a Linux x86_64 or ARM64 server reachable over SSH
 
 The ARM64 agents are built but have never been run.
 
-Get the `.dmg` file from the repository's [Releases](../../releases) tab. You can also [build the app](#build-it-yourself).
+Get the app from the repository's [Releases](../../releases) tab: the `.dmg` file for a Mac, the `-setup.exe` file for Windows. You can also [build the app](#build-it-yourself).
 
-### First launch
+### First launch on a Mac
 
 The app has no Apple certificate, so macOS blocks its first launch.
 
@@ -116,6 +116,12 @@ The app has no Apple certificate, so macOS blocks its first launch.
 4. At the bottom of the page, click "Open Anyway" and confirm
 
 These are the standard macOS steps. We have not checked them with a Merja `.dmg` yet. macOS may also ask for Keychain access again after an update.
+
+### First launch on Windows
+
+The app has no Microsoft certificate either. If Windows shows "Windows protected your PC", click "More info", then "Run anyway". The installer does not ask for administrator rights. [What changes on Windows](docs/en/windows.md).
+
+### Then
 
 At first launch the app guides you: [set up a server](docs/en/app.md#set-up-a-server).
 
@@ -153,13 +159,14 @@ Details: [architecture (French)](ARCHITECTURE.md) and [limits without root](ROOT
 
 Ready to try.
 
-Our checks run on Linux: the agent with real tmux and Git, the interface in Chromium, the layout in WebKit. On a Mac, the app was built and launched on a MacBook Air M1, through the whole setup of a new Debian 13 server.
+Our checks run on Linux: the agent with real tmux and Git, the interface in Chromium, the layout in WebKit. On a Mac, the app was built and launched on a MacBook Air M1, through the whole setup of a new Debian 13 server. On Windows, a script installs the app on GitHub machines and uses it against a real Ubuntu: setup, chat, terminal, lost connection, dictation and update.
 
 Not checked yet:
 
 - the rest of the app on a Mac, including the other AI tools, account alerts and MCP server status
 - signing in to a real account with the other AI tools, and a full MCP server sign-in
 - the app's chat against a real Claude Code or Codex, end to end
+- the app used by hand on a Windows PC ([details](docs/en/windows.md#not-verified-yet))
 - opening a downloaded `.dmg`
 - the menu bar icon on a real Mac, and its panel used by hand (its opening was observed on a GitHub Mac)
 - scheduled tasks, rewind and issues with real agents and a real GitHub repository

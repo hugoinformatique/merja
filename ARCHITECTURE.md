@@ -1066,7 +1066,37 @@ Prouvé au jalon 1, le 22/12/2026 :
 ## 12. Après la V1 : ce qui est déjà prêt
 
 - **iPad** : même code, mise en page à concevoir.
-- **Windows** : `merja-client` ne dépend pas de macOS ; seul le stockage des secrets change.
 - **Modification des MCP** : nouvelles routes et `capabilities`, sans rupture.
 
-Rien de cette liste n'est codé.
+Rien de cette liste n'est codé. L'app Windows, qui en faisait partie, est la section 13.
+
+## 13. L'app Windows
+
+La même coque Tauri, la même page et le même `merja-client` que sur le Mac. Ce qui diffère tient dans des blocs `cfg(windows)` de
+`apps/desktop/src-tauri`, dans `tauri.windows.conf.json`, que Tauri ajoute à la configuration commune, et dans `lib/platform.ts`.
+
+| Sujet | Mac | Windows | Raison |
+|---|---|---|---|
+| Secrets | Trousseau | Gestionnaire d'identification, persistance `Local` | par défaut, Windows recopierait le secret sur les autres machines d'un domaine |
+| Données | `Application Support` | `%LOCALAPPDATA%` | le dossier itinérant suivrait l'utilisateur sans les secrets |
+| Fenêtre | verre du système, feux tricolores | fond peint, boutons dessinés par la page (`Caption.tsx`) | aucun matériau commun à Windows 10 et 11 |
+| Première ouverture | immédiate | quand la page est prête, ou dix secondes après le démarrage de la coque (`frame.rs`) | la fenêtre resterait blanche pendant que WebView2 se prépare |
+| Menu | barre de menus | aucun : raccourcis lus par la page, le reste au clic droit sur l'icône | un menu dans la fenêtre n'est plus l'usage |
+| Icône | teintée par macOS | peinte en clair ou en sombre d'après la barre des tâches, relue toutes les 5 secondes | Windows affiche l'image telle quelle |
+| Panneau | `NSPanel`, ouvert à l'appui | fenêtre sans bord, ouverte au relâchement | la barre des tâches prend le clavier pendant l'appui |
+| Seconde ouverture | macOS ramène l'app | `tauri-plugin-single-instance` | Windows lancerait une deuxième Merja |
+| Mise à jour | remplacée sur place | téléchargée, installée au redémarrage demandé | l'installateur ferme l'app |
+| Quitter avec une mise à jour prête | déjà en place | l'installateur passe sans rouvrir l'app (`update::leave`) | « au prochain lancement » doit rester vrai |
+| Micro | demandé par macOS | accordé à la page sur « Dicter » (`main.rs`) | WebView2 poserait sa question en anglais, au nom de « tauri.localhost » |
+| Agent SSH | `SSH_AUTH_SOCK` | service OpenSSH, puis Pageant | |
+
+L'agent du serveur ne change pas et reste pour Linux.
+
+Le type et le lint de la coque se vérifient sous Linux pour les deux systèmes. Le reste se prouve sur un Windows de GitHub, où
+`scripts/prove-windows.ps1` installe l'app, la lance deux fois, clique sur son icône et la ferme, et où les parcours
+`apps/desktop/windows` s'en servent face à un vrai Ubuntu dans WSL. Ils la pilotent par WebView2, qu'un réglage de la machine
+d'essai ouvre : l'app livrée n'a rien pour cela.
+
+Mesuré là-bas le 29/12/2026 : fenêtre montrée après 7,2 s au tout premier lancement et 1 s au second ; en compilation de débogage,
+10,3 s et 7,9 s, et plus de 20 s lors d'un autre premier lancement. La page est prête 0,2 s après la coque : tout le reste passe avant `setup`, quand Tauri crée
+les fenêtres. À mesurer sur un vrai PC.

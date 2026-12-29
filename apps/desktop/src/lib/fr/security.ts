@@ -1,4 +1,5 @@
 import type { Measure, Schemas } from "../api";
+import { here } from "./computer";
 
 type Phase = Schemas["SecurityPhase"];
 interface MeasureText {
@@ -60,8 +61,7 @@ export const security = {
   dockerBody:
     "Un port publié par un conteneur reste visible de tous. Publiez-le sur 127.0.0.1 pour le garder privé.",
   key: "Gardez un second accès",
-  keyBody:
-    "On n’entre plus qu’avec une clé, comme celle de ce Mac. Vérifiez d’abord que la console de secours de votre hébergeur s’ouvre.",
+  keyBody: `On n’entre plus qu’avec une clé, comme celle de ${here}. Vérifiez d’abord que la console de secours de votre hébergeur s’ouvre.`,
   obstacles: {
     system: {
       title: "À régler vous-même sur ce serveur",

@@ -127,6 +127,18 @@ fn done(part: f32) -> Vec<u8> {
     draw(|at| outline(at).max(cover(stroke(at, &check, 1.6))))
 }
 
+/// Le dessin pour la zone de notification de Windows : carré, et déjà dans sa couleur, que Windows ne
+/// choisit pas à la place de l'app. `light` : la barre des tâches est claire.
+#[must_use]
+pub fn square(frame: &[u8], light: bool) -> Vec<u8> {
+    let ink = if light { 0x1a } else { 0xff };
+    let blank = [ink, ink, ink, 0].repeat((WIDTH * (WIDTH - HEIGHT) / 2) as usize);
+    let mut pixels = blank.clone();
+    pixels.extend(frame.as_chunks::<4>().0.iter().flat_map(|pixel| [ink, ink, ink, pixel[3]]));
+    pixels.extend(blank);
+    pixels
+}
+
 /// Images d'un état, et celle où l'animation reprend. Une seule image : rien ne bouge.
 #[must_use]
 pub fn frames(mood: Mood, still: bool) -> (Vec<Vec<u8>>, usize) {
@@ -179,6 +191,23 @@ mod tests {
         }
         first.dedup();
         assert_eq!(first.len(), MOODS.len());
+    }
+
+    #[test]
+    fn the_windows_icon_is_square_and_keeps_the_drawing() {
+        let frame = logo();
+        for (light, ink) in [(true, 0x1a), (false, 0xff)] {
+            let icon = square(&frame, light);
+            assert_eq!(icon.len(), (WIDTH * WIDTH * 4) as usize);
+            assert!(icon.chunks(4).all(|pixel| pixel[..3] == [ink; 3]));
+            let alpha = |pixels: &[u8]| pixels.chunks(4).map(|p| u32::from(p[3])).sum::<u32>();
+            assert_eq!(alpha(&icon), alpha(&frame));
+            // Autant de vide au-dessus qu'au-dessous.
+            let row = |y: u32| &icon[(y * WIDTH * 4) as usize..((y + 1) * WIDTH * 4) as usize];
+            let drawn = |y: &u32| row(*y).chunks(4).any(|pixel| pixel[3] > 0);
+            let (first, last) = ((0..WIDTH).find(drawn), (0..WIDTH).rev().find(drawn));
+            assert!(first.unwrap().abs_diff(WIDTH - 1 - last.unwrap()) <= 2);
+        }
     }
 
     /// Fondues l'une dans l'autre, elles se lisaient comme une pilule.

@@ -3,7 +3,7 @@
 //   node scripts/licenses.mjs           réécrit le fichier
 //   node scripts/licenses.mjs --check   échoue s'il n'est plus à jour
 //
-// Couvre l'agent Linux, la coque Mac, l'interface et le tmux embarqué, sans les outils de développement.
+// Couvre l'agent Linux, la coque Mac et Windows, l'interface et le tmux embarqué, sans les outils de développement.
 // Demande cargo dans le PATH (scripts/env.sh) et `npm ci` dans apps/desktop.
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -124,7 +124,7 @@ function others() {
 
 const parts = [
   ...crates("Cargo.toml", "merja-agent", ["x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl"]),
-  ...crates("apps/desktop/src-tauri/Cargo.toml", "merja-desktop", ["aarch64-apple-darwin", "x86_64-apple-darwin"]),
+  ...crates("apps/desktop/src-tauri/Cargo.toml", "merja-desktop", ["aarch64-apple-darwin", "x86_64-apple-darwin", "x86_64-pc-windows-msvc"]),
   ...modules(),
   ...others(),
 ];

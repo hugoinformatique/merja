@@ -1,5 +1,5 @@
 //! Ce que le panneau de la barre de menus a de calculable : sa place, et à qui vont les événements.
-//! La coque, qui ne se compile que pour macOS, s'en sert ; les essais tournent ici.
+//! La coque, qui ne se compile que pour macOS et Windows, s'en sert ; les essais tournent ici.
 
 use std::collections::BTreeMap;
 
@@ -34,6 +34,35 @@ pub fn place(icon: Frame, visible: Frame, width: f64, height: f64) -> Frame {
     Frame { x, y: top - height, width, height }
 }
 
+/// Place le panneau près de la zone de notification de Windows, du côté où se trouve la barre des
+/// tâches : en bas le plus souvent, parfois en haut ou sur un côté. `work` est l'écran sans elle. Ici
+/// l'origine est en haut à gauche et `y` descend ; tout est en pixels, `scale` compris.
+#[must_use]
+pub fn place_by_taskbar(icon: Frame, work: Frame, width: f64, height: f64, scale: f64) -> Frame {
+    let (gap, margin) = (GAP * scale, MARGIN * scale);
+    let width = (width * scale).min(work.width - 2.0 * margin);
+    let height = (height * scale).min(work.height - 2.0 * margin);
+    let within = |at: f64, start: f64, room: f64, size: f64| {
+        at.min(start + room - margin - size).max(start + margin)
+    };
+    let centre = (icon.x + icon.width / 2.0, icon.y + icon.height / 2.0);
+    let beside = centre.0 < work.x || centre.0 > work.x + work.width;
+    let (x, y) = if beside {
+        (centre.0, centre.1 - height / 2.0)
+    } else if centre.1 < work.y {
+        (centre.0 - width / 2.0, icon.y + icon.height + gap)
+    } else {
+        // Icône rangée derrière la flèche : elle est dans l'écran, le panneau reste au-dessus.
+        (centre.0 - width / 2.0, icon.y - gap - height)
+    };
+    Frame {
+        x: within(x, work.x, work.width, width),
+        y: within(y, work.y, work.height, height),
+        width,
+        height,
+    }
+}
+
 /// Fenêtres à l'écoute, une par nom. Une page rechargée remplace la précédente.
 #[derive(Debug)]
 pub struct Listeners<T>(BTreeMap<String, T>);
@@ -53,7 +82,7 @@ impl<T> Listeners<T> {
     /// menu à la grande seule ; l'état du panneau au panneau seul.
     pub fn audience<'a>(&'a self, event: &Value) -> impl Iterator<Item = &'a T> {
         let only = match event["type"].as_str() {
-            Some("open" | "menu") => Some(MAIN),
+            Some("open" | "menu" | "window") => Some(MAIN),
             Some("panel") => Some(PANEL),
             _ => None,
         };
@@ -96,6 +125,31 @@ mod tests {
         // Barre masquée : l'icône est au-dessus de la partie visible, le panneau n'y monte pas.
         let tall = place(icon(700.0, 900.0), SCREEN, 400.0, 580.0);
         assert!(tall.y + tall.height <= SCREEN.height);
+    }
+
+    #[test]
+    fn on_windows_the_panel_follows_the_taskbar_and_the_scale() {
+        let icon = |x: f64, y: f64| Frame { x, y, width: 24.0, height: 24.0 };
+        // Barre en bas, icône près du coin droit.
+        let below = Frame { x: 0.0, y: 0.0, width: 1920.0, height: 1032.0 };
+        let placed = place_by_taskbar(icon(1700.0, 1044.0), below, 400.0, 580.0, 1.0);
+        assert_eq!(placed, Frame { x: 1512.0, y: 444.0, width: 400.0, height: 580.0 });
+        // Barre en haut, puis à gauche, puis à droite.
+        let above = Frame { y: 48.0, ..below };
+        assert_eq!(place_by_taskbar(icon(900.0, 12.0), above, 400.0, 580.0, 1.0).y, 56.0);
+        let left = Frame { x: 60.0, y: 0.0, width: 1860.0, height: 1080.0 };
+        let placed = place_by_taskbar(icon(18.0, 1000.0), left, 400.0, 580.0, 1.0);
+        assert_eq!((placed.x, placed.y), (68.0, 492.0));
+        let right = Frame { x: 0.0, y: 0.0, width: 1860.0, height: 1080.0 };
+        assert_eq!(place_by_taskbar(icon(1880.0, 1000.0), right, 400.0, 580.0, 1.0).x, 1452.0);
+        // Écran à 150 % : la place est en pixels, la taille suit.
+        let dense = Frame { x: 0.0, y: 0.0, width: 2880.0, height: 1548.0 };
+        let placed = place_by_taskbar(icon(2700.0, 1560.0), dense, 400.0, 580.0, 1.5);
+        assert_eq!(placed, Frame { x: 2268.0, y: 666.0, width: 600.0, height: 870.0 });
+        // Petit écran : le panneau raccourcit et ne sort pas.
+        let small = Frame { x: 0.0, y: 0.0, width: 380.0, height: 500.0 };
+        let placed = place_by_taskbar(icon(300.0, 510.0), small, 400.0, 580.0, 1.0);
+        assert_eq!(placed, Frame { x: 8.0, y: 8.0, width: 364.0, height: 484.0 });
     }
 
     #[test]

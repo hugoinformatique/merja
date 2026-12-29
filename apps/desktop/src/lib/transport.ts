@@ -37,6 +37,8 @@ export type CoreEvent =
   | { type: "agent"; server: string; event: Schemas["Event"] }
   /** Émis par le menu de l'app. */
   | { type: "menu"; id: string }
+  /** Windows : la fenêtre a été agrandie ou rétablie. */
+  | { type: "window"; maximized: boolean }
   /** Session choisie dans le panneau de la barre de menus, avec ce qui y était en cours. */
   | {
       type: "open";
@@ -90,8 +92,11 @@ export interface Transport {
   /** Remplace l'app. Sans `relaunch`, la nouvelle version attend le prochain lancement. */
   installUpdate: (progress: (fraction: number | null) => void, relaunch: boolean) => Promise<void>;
   relaunch: () => Promise<void>;
-  /** Commande propre à la coque, pour le panneau de la barre de menus. */
-  shell?: (command: "panel_hide" | "panel_open", args?: object) => Promise<void>;
+  /** Commande propre à la coque : le panneau, et les boutons de la fenêtre sur Windows. */
+  shell?: (
+    command: "panel_hide" | "panel_open" | "window_gesture" | "window_ready",
+    args?: object,
+  ) => Promise<void>;
 }
 
 const OUTPUT = 1;

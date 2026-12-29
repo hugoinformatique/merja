@@ -2,11 +2,14 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./app/App";
+import { Caption } from "./app/Caption";
 import { Panel } from "./features/panel/Panel";
 import { watchPanel } from "./features/panel/shown";
+import { WINDOWS } from "./lib/platform";
 import { listen } from "./lib/server";
 import "./styles/tokens.css";
 import "./styles/base.css";
+import "./styles/windows.css";
 
 // La même page sert les deux fenêtres : le nom de la fenêtre dit laquelle montrer.
 const panel = __BRIDGE__
@@ -20,5 +23,11 @@ if (root) {
     document.documentElement.dataset.window = "panel";
     watchPanel();
   }
-  createRoot(root).render(<StrictMode>{panel ? <Panel /> : <App />}</StrictMode>);
+  if (WINDOWS) document.documentElement.dataset.system = "windows";
+  createRoot(root).render(
+    <StrictMode>
+      {panel ? <Panel /> : <App />}
+      {WINDOWS && !panel && <Caption />}
+    </StrictMode>,
+  );
 }

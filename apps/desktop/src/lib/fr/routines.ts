@@ -1,10 +1,12 @@
+import { on } from "../platform";
+import { away } from "./computer";
+
 /** Tâches programmées : textes de l'écran, raisons d'un passage et erreurs de l'agent. */
 export const routines = {
   add: "Programmer une tâche",
   program: "Programmer",
   empty: "Aucune tâche programmée",
-  emptyBody:
-    "Confiez à un agent une demande qui revient : le serveur la lance à l’heure dite, même Mac fermé.",
+  emptyBody: `Confiez à un agent une demande qui revient : le serveur la lance à l’heure dite, même ${on("Mac", "PC")} ${away}.`,
   loading: "Chargement des tâches",
   offline: "Les tâches s’afficheront dès que le serveur répondra de nouveau.",
   outdated: "Mettez l’agent à jour pour programmer des tâches",

@@ -31,13 +31,17 @@ pub(crate) fn is_tailscale(ip: IpAddr) -> bool {
     }
 }
 
+/// `utun…` sur Mac, `tailscale0` sur Linux, `Tailscale` sur Windows. D'autres réseaux utilisent la
+/// même plage d'adresses.
+fn is_tailscale_interface(name: &str) -> bool {
+    name.starts_with("utun") || name.to_ascii_lowercase().starts_with("tailscale")
+}
+
 fn local_running() -> bool {
     let interfaces = if_addrs::get_if_addrs().unwrap_or_default();
-    interfaces.iter().any(|interface| {
-        // `utun` sur Mac, `tailscale0` sur Linux. D'autres réseaux utilisent la même plage.
-        let name = interface.name.as_str();
-        is_tailscale(interface.ip()) && (name.starts_with("utun") || name.starts_with("tailscale"))
-    })
+    interfaces
+        .iter()
+        .any(|interface| is_tailscale(interface.ip()) && is_tailscale_interface(&interface.name))
 }
 
 fn local_installed() -> bool {
@@ -46,6 +50,7 @@ fn local_installed() -> bool {
         "/usr/local/bin/tailscale",
         "/opt/homebrew/bin/tailscale",
         "/usr/bin/tailscale",
+        r"C:\Program Files\Tailscale\tailscale.exe",
     ];
     places.iter().any(|place| Path::new(place).exists())
 }
@@ -78,6 +83,19 @@ pub async fn check(remote_installed: bool, remote_ips: &[IpAddr], ssh_port: u16)
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_interface_is_recognized_on_every_system() {
+        for (name, expected) in [
+            ("utun4", true),
+            ("tailscale0", true),
+            ("Tailscale", true),
+            ("Ethernet", false),
+            ("vEthernet (WSL)", false),
+        ] {
+            assert_eq!(is_tailscale_interface(name), expected, "{name}");
+        }
+    }
 
     #[test]
     fn only_tailscale_addresses_are_recognized() {

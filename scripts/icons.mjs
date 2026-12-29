@@ -132,6 +132,14 @@ const tile = (shape, shine = SHINE) => `<svg xmlns="http://www.w3.org/2000/svg" 
 </svg>
 `;
 
+/** Windows n'ajoute ni marge ni ombre, et ses icônes touchent presque le bord : les nôtres aussi. */
+const plate = (shape, shine = SHINE) => `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>${inks(BLUE, shine)}</defs>
+  <rect x="24" y="24" width="976" height="976" rx="212" fill="#fff" />
+  ${shape}
+</svg>
+`;
+
 /** L'iPhone et la montre découpent eux-mêmes l'icône : elle remplit le carré, sans transparence. */
 const full = (paper, ink = BLUE, shine = SHINE) => `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <defs>
@@ -153,6 +161,30 @@ function images(file) {
   for (let at = 8; at < data.length; at += data.readUInt32BE(at + 4))
     found.set(data.toString("latin1", at, at + 4), data.subarray(at, at + data.readUInt32BE(at + 4)));
   return found;
+}
+
+/** Images d'un `.ico`, par largeur : une fiche de 16 octets chacune, qui dit où sont ses données. */
+function layers(file) {
+  const data = readFileSync(file);
+  const found = new Map();
+  for (let index = 0; index < data.readUInt16LE(4); index += 1) {
+    const card = data.subarray(6 + 16 * index, 22 + 16 * index);
+    const start = card.readUInt32LE(12);
+    found.set(card[0] || 256, { card: Buffer.from(card), body: data.subarray(start, start + card.readUInt32LE(8)) });
+  }
+  return found;
+}
+
+/** Un `.ico` : la petite forme du logo jusqu'à 32 pixels, la grande au-delà. */
+function ico(big, little) {
+  const kept = [...layers(big)].map(([size, layer]) => (size <= 32 ? layers(little).get(size) : layer));
+  let at = 6 + 16 * kept.length;
+  for (const { card, body } of kept) {
+    card.writeUInt32LE(at, 12);
+    at += body.length;
+  }
+  const head = Buffer.from([0, 0, 1, 0, kept.length, 0]);
+  return Buffer.concat([head, ...kept.map(({ card }) => card), ...kept.map(({ body }) => body)]);
 }
 
 /** 16 points à un et deux pixels par point, puis 32 points, avec les masques des anciens formats. */
@@ -179,6 +211,12 @@ try {
   const head = Buffer.from("icns\0\0\0\0", "latin1");
   head.writeUInt32BE(body.length + head.length, 4);
   writeFileSync(join(mac, "icon.icns"), Buffer.concat([head, body]));
+
+  const windows = [join(folder, "windows-grande"), join(folder, "windows-petite")];
+  writeFileSync(`${windows[0]}.svg`, plate(centered(4.8)));
+  writeFileSync(`${windows[1]}.svg`, plate(centered(5.6, SMALL_MIDDLE, paint(apart())), 0.2));
+  for (const base of windows) make(`${base}.svg`, base);
+  writeFileSync(join(mac, "icon.ico"), ico(...windows.map((base) => join(base, "icon.ico"))));
 } finally {
   rmSync(folder, { recursive: true });
 }

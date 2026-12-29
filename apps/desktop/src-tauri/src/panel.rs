@@ -2,7 +2,7 @@
 //!
 //! Sur macOS, une fenêtre ordinaire ramènerait Merja au premier plan dès qu'elle prend le clavier. La
 //! page est donc déplacée dans un `NSPanel` « non activating » ; la fenêtre créée par Tauri reste vide
-//! et jamais montrée. Ailleurs, pour les compilations de vérification, la fenêtre reste ordinaire.
+//! et jamais montrée. Sur Windows, c'est une fenêtre sans bord, près de la zone de notification.
 
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Instant;
@@ -29,6 +29,9 @@ struct State {
     opening: u64,
     /// Fermé parce qu'il perdait le clavier. Le même clic sur l'icône ne doit pas le rouvrir.
     lost: Option<Instant>,
+    /// Windows : l'appui sur l'icône a trouvé le panneau ouvert. Le relâchement ne doit pas le rouvrir.
+    #[cfg(windows)]
+    closing: bool,
 }
 
 impl Panel {
@@ -52,6 +55,8 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
         .accept_first_mouse(true)
         // Comme la grande fenêtre : les images déposées arrivent à la page.
         .disable_drag_drop_handler();
+    #[cfg(windows)]
+    let builder = builder.decorations(false).always_on_top(true).browser_accelerator_keys(false);
     #[cfg(target_os = "macos")]
     let builder = builder.transparent(true).effects(
         tauri::window::EffectsBuilder::new()
@@ -89,6 +94,21 @@ pub fn toggle(app: &AppHandle) {
     drop(state);
     native::show(app, opening);
     tell(app, true);
+}
+
+/// Appui sur l'icône de Windows. Il a déjà pu prendre le clavier au panneau, et le fermer.
+#[cfg(windows)]
+pub fn pressed(app: &AppHandle) {
+    let panel = app.state::<Panel>();
+    let mut state = panel.lock();
+    let just = state.lost.is_some_and(|at| at.elapsed().as_millis() < 300);
+    state.closing = state.shown || just;
+}
+
+#[cfg(windows)]
+pub fn released(app: &AppHandle) {
+    let closing = std::mem::take(&mut app.state::<Panel>().lock().closing);
+    if closing { hide(app) } else { toggle(app) }
 }
 
 pub fn hide(app: &AppHandle) {
@@ -144,6 +164,7 @@ mod native {
     use std::cell::RefCell;
     use std::time::{Duration, Instant};
 
+    use merja_client::panel::{Frame, place};
     use objc2::rc::Retained;
     use objc2::runtime::AnyObject;
     use objc2::{MainThreadMarker, MainThreadOnly};
@@ -153,7 +174,6 @@ mod native {
         NSWindowTitleVisibility,
     };
     use objc2_foundation::{NSPoint, NSRect, NSSize};
-    use merja_client::panel::{Frame, place};
     use tauri::{AppHandle, Manager};
 
     use super::{HEIGHT, Panel, TITLE, WIDTH};
@@ -328,16 +348,70 @@ mod native {
 
 #[cfg(not(target_os = "macos"))]
 mod native {
-    use merja_client::panel::PANEL;
-    use tauri::{AppHandle, Manager};
+    use std::time::{Duration, Instant};
+
+    use merja_client::panel::{Frame, PANEL, place_by_taskbar};
+    use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, WebviewWindow};
+
+    use super::{HEIGHT, Panel, WIDTH};
 
     pub fn adopt(_: &AppHandle) {}
 
-    pub fn show(app: &AppHandle, _: u64) {
-        if let Some(window) = app.get_webview_window(PANEL) {
-            let _ = window.show();
-            let _ = window.set_focus();
+    /// Place le panneau près de l'icône. Sans elle, il reste où il était.
+    fn place(app: &AppHandle, window: &WebviewWindow) -> Option<()> {
+        let rect = app.tray_by_id(crate::tray::ID)?.rect().ok()??;
+        let (position, size) = (rect.position.to_physical(1.0), rect.size.to_physical(1.0));
+        let icon = Frame { x: position.x, y: position.y, width: size.width, height: size.height };
+        let centre = (icon.x + icon.width / 2.0, icon.y + icon.height / 2.0);
+        let screen = app.monitor_from_point(centre.0, centre.1).ok()??;
+        let work = screen.work_area();
+        let work = Frame {
+            x: work.position.x.into(),
+            y: work.position.y.into(),
+            width: work.size.width.into(),
+            height: work.size.height.into(),
+        };
+        let at = place_by_taskbar(icon, work, WIDTH, HEIGHT, screen.scale_factor());
+        // La place d'abord : la taille se compte à l'échelle de l'écran d'arrivée.
+        window.set_position(PhysicalPosition::new(at.x, at.y)).ok()?;
+        window.set_size(PhysicalSize::new(at.width, at.height)).ok()
+    }
+
+    pub fn show(app: &AppHandle, opening: u64) {
+        let Some(window) = app.get_webview_window(PANEL) else { return };
+        if place(app, &window).is_none() {
+            tracing::warn!("the notification area icon could not be located");
         }
+        let _ = window.show();
+        let _ = window.set_focus();
+        watch(app.clone(), window, opening);
+    }
+
+    /// Un clic ailleurs retire le clavier au panneau, qui se ferme. Un relevé plutôt que l'événement :
+    /// Windows en envoie aussi quand le clavier passe de la fenêtre à sa propre page.
+    fn watch(app: AppHandle, window: WebviewWindow, opening: u64) {
+        tauri::async_runtime::spawn(async move {
+            let mut held = false;
+            loop {
+                tokio::time::sleep(Duration::from_millis(100)).await;
+                let panel = app.state::<Panel>();
+                {
+                    let state = panel.lock();
+                    if !state.shown || state.opening != opening {
+                        return;
+                    }
+                }
+                let focused = window.is_focused().unwrap_or(false);
+                // Le choix d'une image passe par une fenêtre du système, qui bloque celle-ci.
+                let busy = !window.is_enabled().unwrap_or(true);
+                held |= focused;
+                if held && !focused && !busy {
+                    panel.lock().lost = Some(Instant::now());
+                    super::hide(&app);
+                    return;
+                }
+            }
+        });
     }
 
     pub fn hide(app: &AppHandle) {

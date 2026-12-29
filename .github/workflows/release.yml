@@ -1,7 +1,7 @@
-name: App Mac
+name: Apps Mac et Windows
 
-# Produit un .dmg. Une étiquette `v…` le dépose aussi dans Releases, avec la mise à jour que lisent les
-# apps installées ; lancé à la main, il reste un artefact du workflow.
+# Produit un .dmg et un installateur Windows. Une étiquette `v…` les dépose aussi dans Releases, avec la mise
+# à jour que lisent les apps installées ; lancés à la main, ils restent des artefacts du workflow.
 on:
   push:
     tags: ["v*"]
@@ -118,10 +118,61 @@ jobs:
         if: always()
         run: rm -f "$RUNNER_TEMP/AuthKey.p8"
 
+  windows:
+    name: Merja-setup.exe
+    needs: agents
+    runs-on: windows-2025
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      TAURI_SIGNING_PRIVATE_KEY: ${{ github.ref_type == 'tag' && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+      MERJA_UPDATE_PUBKEY: ${{ vars.MERJA_UPDATE_PUBKEY }}
+      MERJA_UPDATE_URL: ${{ vars.MERJA_UPDATE_PUBKEY && format('https://github.com/{0}/releases/latest/download/latest.json', github.repository) || '' }}
+      # Assembleur déjà compilé pour la cryptographie : NASM n'est pas sur ces machines.
+      AWS_LC_SYS_PREBUILT_NASM: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: agents
+          path: dist/agent
+      - run: rustup show active-toolchain || rustup toolchain install
+      - name: Compiler
+        run: |
+          options=()
+          if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            config="$(scripts/updater-config.sh)"
+            options=(--config "$config")
+          else
+            unset TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+          fi
+          cd apps/desktop
+          npm ci --no-audit --no-fund
+          npx tauri build --bundles nsis "${options[@]}"
+      # Sans certificat Microsoft, Windows prévient à la première ouverture : voir docs/fr/publier.md.
+      - name: Installer et ouvrir l'app
+        shell: pwsh
+        run: scripts/prove-windows.ps1 -Bundle apps/desktop/src-tauri/target/release/bundle/nsis -Out preuve
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Merja-windows
+          path: |
+            apps/desktop/src-tauri/target/release/bundle/nsis/*-setup.exe
+            apps/desktop/src-tauri/target/release/bundle/nsis/*-setup.exe.sig
+          if-no-files-found: error
+
   release:
     name: Releases
     if: github.ref_type == 'tag'
-    needs: app
+    needs: [app, windows]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -136,9 +187,18 @@ jobs:
       - name: Déposer l'app
         env:
           GH_TOKEN: ${{ github.token }}
+          MERJA_UPDATE_PUBKEY: ${{ vars.MERJA_UPDATE_PUBKEY }}
         run: |
           mkdir depot
-          find livraison -type f \( -name '*.dmg' -o -name '*.app.tar.gz' -o -name latest.json -o -name agent.json -o -name 'merja-agent-*' \) -exec mv {} depot \;
+          # Un seul latest.json pour les deux systèmes. Sans clé, aucune app ne cherche de mise à jour.
+          mac="$(find livraison -name latest.json)"
+          if [ -n "$mac" ]; then
+            setup="$(find livraison -name '*-setup.exe')"
+            node scripts/update-manifest.mjs --arch windows --archive "$setup" --version "${GITHUB_REF_NAME#v}" \
+              --url "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/$(basename "$setup")" \
+              --add "$mac" --out "$mac"
+          fi
+          find livraison -type f \( -name '*.dmg' -o -name '*.app.tar.gz' -o -name '*-setup.exe' -o -name latest.json -o -name agent.json -o -name 'merja-agent-*' \) -exec mv {} depot \;
           node scripts/notes.mjs release "${GITHUB_REF_NAME#v}" > notes.md
           cd depot
           sha256sum -- * > ../SHA256SUMS

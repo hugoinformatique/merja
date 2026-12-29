@@ -1,5 +1,24 @@
 [
   {
+    "version": "1.2.0",
+    "date": "2026-12-29",
+    "title": "Merja arrive sur Windows",
+    "items": [
+      {
+        "kind": "new",
+        "on": ["mac"],
+        "title": "Merja sur votre PC",
+        "body": "La même app s’installe sur Windows 10 et 11, sans droits d’administrateur. Vos secrets restent dans le Gestionnaire d’identification."
+      },
+      {
+        "kind": "new",
+        "on": ["mac"],
+        "title": "Près de l’horloge, sur Windows",
+        "body": "L’icône suit vos agents et ouvre le panneau d’un clic. Fermer la fenêtre laisse Merja veiller."
+      }
+    ]
+  },
+  {
     "version": "1.1.1",
     "date": "2026-12-29",
     "title": "Les sous-agents arrêtés le sont vraiment",

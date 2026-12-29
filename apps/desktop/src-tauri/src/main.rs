@@ -1,6 +1,12 @@
-//! Coque Mac de Merja : fenêtre, Trousseau, menu et mises à jour. Tout le reste est dans `merja-client`.
+//! Coque de Merja pour Mac et Windows : fenêtre, secrets, menu et mises à jour. Tout le reste est dans
+//! `merja-client`.
 
+// Sans cela, Windows ouvre une console à côté de l'app.
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
+mod frame;
 mod keychain;
+#[cfg(target_os = "macos")]
 mod menu;
 mod panel;
 mod sound;
@@ -51,6 +57,8 @@ fn subscribe(
     // Une page qui arrive après le premier clic doit savoir qu'elle est montrée.
     if window.label() == PANEL {
         let _ = events.send(json!({ "type": "panel", "shown": panel.shown() }));
+    } else {
+        frame::greet(&window, &events);
     }
     listener.0.lock().unwrap_or_else(PoisonError::into_inner).set(window.label(), events);
 }
@@ -121,7 +129,21 @@ async fn pick_file(app: AppHandle, title: String) -> Outcome<Option<PathBuf>> {
     Ok(file.and_then(|file| file.into_path().ok()))
 }
 
+/// Nom du PC tel qu'affiché dans les paramètres. `COMPUTERNAME` est coupé à 15 lettres majuscules.
+#[cfg(windows)]
+fn device_name() -> String {
+    let key =
+        windows_registry::LOCAL_MACHINE.open(r"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters");
+    key.and_then(|key| key.get_string("Hostname"))
+        .ok()
+        .or_else(|| std::env::var("COMPUTERNAME").ok())
+        .map(|name| name.trim().chars().take(60).collect::<String>())
+        .filter(|name| !name.is_empty())
+        .unwrap_or_else(|| "PC".to_owned())
+}
+
 /// Nom du Mac tel qu'affiché dans les réglages système.
+#[cfg(target_os = "macos")]
 fn device_name() -> String {
     std::process::Command::new("/usr/sbin/scutil")
         .args(["--get", "ComputerName"])
@@ -140,6 +162,10 @@ fn core(
 ) -> Result<Arc<Core>, Box<dyn std::error::Error>> {
     let window = app.clone();
     let speaker = app.clone();
+    // Sur Windows, le dossier « Roaming » suivrait l'utilisateur sur d'autres PC, où les secrets ne sont pas.
+    #[cfg(windows)]
+    let data = app.path().app_local_data_dir()?;
+    #[cfg(not(windows))]
     let data = app.path().app_data_dir()?;
     let mut secrets: Arc<dyn Secrets> =
         Arc::new(keychain::Keychain(app.config().identifier.clone()));
@@ -179,26 +205,55 @@ fn main() -> tauri::Result<()> {
 
     let listener = Arc::new(Listener::default());
     let from_menu = Arc::clone(&listener);
-    let app = tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    // Relancer Merja montre celle qui tourne déjà. macOS s'en charge seul. À déclarer en premier.
+    #[cfg(windows)]
+    let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _, _| tray::show(app)));
+    #[cfg(target_os = "macos")]
+    let builder = builder.menu(menu::build);
+    #[cfg(windows)]
+    let builder = builder.manage(frame::opening::Opened::default()).on_permission_request(
+        // Sinon WebView2 demande en anglais si « tauri.localhost » peut utiliser le micro. La page est celle de
+        // l'app, elle ne l'ouvre que sur « Dicter », et le réglage de confidentialité de Windows reste le maître.
+        |_, kind| match kind {
+            tauri::webview::PermissionKind::Microphone => tauri::webview::PermissionResponse::Allow,
+            _ => tauri::webview::PermissionResponse::Default,
+        },
+    );
+    let places = tauri_plugin_window_state::Builder::default();
+    // `frame::opening` décide quand montrer la fenêtre.
+    #[cfg(windows)]
+    let places = places.with_state_flags(
+        tauri_plugin_window_state::StateFlags::all()
+            - tauri_plugin_window_state::StateFlags::VISIBLE,
+    );
+    let app = builder
         .plugin(tauri_plugin_dialog::init())
         // La place du panneau se calcule à chaque ouverture : la mémoriser n'aurait pas de sens.
-        .plugin(tauri_plugin_window_state::Builder::default().with_denylist(&[PANEL]).build())
+        .plugin(places.with_denylist(&[PANEL]).build())
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .menu(menu::build)
         .on_menu_event(move |app, event| match event.id().as_ref() {
             tray::SHOW => tray::show(app),
-            tray::QUIT => app.exit(0),
-            id => from_menu.send(&json!({ "type": "menu", "id": id })),
+            tray::QUIT => update::leave(app),
+            id => {
+                // Choisi dans l'icône, fenêtre peut-être fermée.
+                #[cfg(windows)]
+                tray::show(app);
+                from_menu.send(&json!({ "type": "menu", "id": id }));
+            }
         })
         .manage(Arc::clone(&listener))
         .manage(update::Pending::default())
         .manage(panel::Panel::default())
+        .manage(frame::Maximized::default())
         .setup(move |app| {
             let (sender, pulses) = watch::channel(Pulse::default());
             let core = core(app.handle(), listener, sender)?;
             app.manage(core);
             tray::start(app.handle(), pulses)?;
             panel::create(app.handle())?;
+            #[cfg(windows)]
+            frame::opening::limit(app.handle().clone());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -213,6 +268,9 @@ fn main() -> tauri::Result<()> {
             update::relaunch,
             panel::panel_hide,
             panel::panel_open,
+            frame::window_gesture,
+            #[cfg(windows)]
+            frame::opening::window_ready,
         ])
         .build(tauri::generate_context!())?;
 
@@ -228,7 +286,17 @@ fn main() -> tauri::Result<()> {
                 tauri::async_runtime::spawn(async move { core.dispatch("poke", json!({})).await });
             }
         }
-        // Fermer la fenêtre laisse l'icône suivre les agents. ⌘Q quitte.
+        RunEvent::WindowEvent { label, event: WindowEvent::Resized(_), .. } if label == MAIN => {
+            frame::resized(app);
+        }
+        // Alt+F4 dans le panneau.
+        RunEvent::WindowEvent { label, event: WindowEvent::CloseRequested { api, .. }, .. }
+            if label == PANEL =>
+        {
+            api.prevent_close();
+            panel::hide(app);
+        }
+        // Fermer la fenêtre laisse l'icône suivre les agents. ⌘Q quitte, ou le menu de l'icône.
         RunEvent::WindowEvent { label, event: WindowEvent::CloseRequested { api, .. }, .. } => {
             api.prevent_close();
             if let Some(window) = app.get_webview_window(&label) {

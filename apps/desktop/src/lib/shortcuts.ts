@@ -1,4 +1,4 @@
-const MAC = navigator.userAgent.includes("Mac");
+import { MAC } from "./platform";
 
 /** Raccourcis de l'app, valables même quand le terminal a le focus. */
 const COMBOS = {

@@ -86,7 +86,8 @@ function Root() {
   const home = useCallback(() => setRoute({ page: "home" }), []);
   useEffect(() => {
     const press = (event: KeyboardEvent) => {
-      const command = event.metaKey || event.ctrlKey;
+      // AltGr se présente comme Ctrl et Alt ensemble : « [ » s'écrit ainsi sur un clavier AZERTY.
+      const command = event.metaKey || (event.ctrlKey && !event.altKey);
       if (event.key === "Escape" && !keeps(event.target)) {
         event.preventDefault();
         event.stopPropagation();

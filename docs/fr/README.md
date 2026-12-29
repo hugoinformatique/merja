@@ -3,6 +3,7 @@
 [English](../en/README.md) · [Présentation de Merja](../../README.md)
 
 - [L'app : compiler, configurer, utiliser, dépanner](app.md)
+- [L'app Windows : installer, ce qui change](windows.md)
 - [L'app iPhone : relier, gérer, compiler, dépanner](iphone.md)
 - [L'agent : compiler, installer, dépanner](agent.md)
 - [Ce que Merja fait avec chaque outil](outils.md)

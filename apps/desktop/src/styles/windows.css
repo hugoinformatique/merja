@@ -1,0 +1,23 @@
+/*
+ * Ce que Windows ne fournit pas : aucun matériau sous la page. Le fond est donc peint, dans la teinte que
+ * le verre du Mac prend sur un bureau neutre. Le reste de l'interface ne change pas.
+ */
+:root[data-system="windows"] {
+  /* Trois boutons de 46 points, en haut à droite. */
+  --caption: 138px;
+  /* Rien à gauche : les commandes y commencent. */
+  --lights: 10px;
+  --backdrop: #d3dee7;
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --mono: "Cascadia Mono", "Cascadia Code", consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-system="windows"] {
+    --backdrop: #11161b;
+  }
+}
+
+:root[data-system="windows"] body {
+  background: var(--backdrop);
+}

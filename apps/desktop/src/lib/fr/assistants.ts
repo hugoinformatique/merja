@@ -1,4 +1,5 @@
 import { plural } from "./plural";
+import { away, here } from "./computer";
 
 /** Ce que chaque outil demande à son premier lancement. */
 const access: Record<string, string | undefined> = {
@@ -25,8 +26,7 @@ const access: Record<string, string | undefined> = {
 
 export const assistants = {
   more: (count: number) => `Choisir parmi ${plural(count, "autre outil", "autres outils")}`,
-  about:
-    "Chacun s’ouvre dans son terminal et continue quand ce Mac est fermé. Le chat et la consommation restent propres à Claude Code et Codex.",
+  about: `Chacun s’ouvre dans son terminal et continue quand ${here} est ${away}. Le chat et la consommation restent propres à Claude Code et Codex.`,
   ownModel: "Avec le compte de leur éditeur",
   anyModel: "Avec le modèle de votre choix",
   install: "Installer",

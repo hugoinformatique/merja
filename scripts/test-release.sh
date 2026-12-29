@@ -62,6 +62,15 @@ check "archive signée" "$work/latest.json : version 0.2.0, signature vérifiée
 check "manifeste pour les deux architectures" "darwin-aarch64,darwin-x86_64" \
     "$(node -p "Object.keys(JSON.parse(fs.readFileSync('$work/latest.json')).platforms).join()")"
 
+cp "$work/latest.json" "$work/mac.json"
+check "installateur de Windows ajouté" "$work/latest.json : version 0.2.0, signature vérifiée" \
+    "$(manifest mine --arch windows --add "$work/mac.json" --url https://example.com/w.exe)"
+check "manifeste pour les deux systèmes" "https://example.com/r.tar.gz,https://example.com/r.tar.gz,https://example.com/w.exe" \
+    "$(node -p "Object.values(JSON.parse(fs.readFileSync('$work/latest.json')).platforms).map((one) => one.url).join()")"
+sed -i.bak 's/"version": "0.2.0"/"version": "0.1.0"/' "$work/mac.json"
+check "manifeste d'une autre version" "$work/mac.json décrit la version 0.1.0, pas 0.2.0." \
+    "$(manifest mine --arch windows --add "$work/mac.json")"
+
 mkdir "$work/agents"
 for arch in x86_64 aarch64; do head -c 40000 /dev/urandom >"$work/agents/$arch"; done
 agents() { # clé publique, adresse

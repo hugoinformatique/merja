@@ -1,9 +1,9 @@
-# Espace de travail à part : la coque ne se compile que pour macOS, le reste se vérifie partout.
+# Espace de travail à part : la coque ne se compile que pour macOS et Windows, le reste se vérifie partout.
 [workspace]
 
 [package]
 name = "merja-desktop"
-version = "1.1.1"
+version = "1.2.0"
 edition = "2024"
 rust-version = "1.95"
 license = "Apache-2.0"
@@ -41,6 +41,16 @@ objc2 = "0.6"
 objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSButton", "NSColor", "NSControl", "NSEvent", "NSGraphics", "NSPanel", "NSResponder", "NSRunningApplication", "NSScreen", "NSSound", "NSStatusBarButton", "NSStatusItem", "NSView", "NSWindow"] }
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSData", "NSGeometry", "NSString"] }
 security-framework = "3.7"
+
+[target.'cfg(windows)'.dependencies]
+keyring-core = "1"
+# Seul le WAV est lu : les sons de l'app sont livrés dans ce format.
+rodio = { version = "0.23", default-features = false, features = ["playback", "wav"] }
+tauri-plugin-single-instance = "2.5"
+# Même version que Tauri, pour savoir si les animations sont réduites.
+windows = { version = "0.62", features = ["UI_ViewManagement"] }
+windows-native-keyring-store = "1.1"
+windows-registry = "0.101"
 
 [profile.release]
 codegen-units = 1

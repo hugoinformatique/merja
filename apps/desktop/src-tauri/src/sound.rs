@@ -1,4 +1,5 @@
-//! Lecture des sons. `NSSound` joue le fichier et se tait avec le Mac ; choisir quoi jouer revient à `merja-client`.
+//! Lecture des sons, par `NSSound` sur Mac et par la sortie par défaut sur Windows ; choisir quoi jouer
+//! revient à `merja-client`.
 
 use merja_client::sound::Cue;
 use tauri::AppHandle;
@@ -37,5 +38,27 @@ fn start(cue: Cue) {
     });
 }
 
-#[cfg(not(target_os = "macos"))]
-fn start(_: Cue) {}
+/// La sortie n'est ouverte que le temps du son : gardée ouverte, elle empêcherait Windows de se mettre en
+/// veille, et ne suivrait pas un casque branché plus tard.
+#[cfg(windows)]
+fn start(cue: Cue) {
+    use std::io::Cursor;
+
+    use rodio::{Decoder, DeviceSinkBuilder, Player};
+
+    let work = move || -> Result<(), Box<dyn std::error::Error>> {
+        let sound = Decoder::new(Cursor::new(cue.data))?;
+        let mut output = DeviceSinkBuilder::open_default_sink()?;
+        output.log_on_drop(false);
+        let player = Player::connect_new(output.mixer());
+        player.set_volume(cue.gain);
+        player.append(sound);
+        player.sleep_until_end();
+        Ok(())
+    };
+    std::thread::spawn(move || {
+        if let Err(error) = work() {
+            tracing::warn!(name = cue.name, %error, "a sound could not be played");
+        }
+    });
+}

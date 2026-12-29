@@ -10,6 +10,17 @@
   / iPhone: set up a Linux server without a computer. The app offers the machines found on Wi-Fi and Tailscale, or takes an IP address,
   connects over SSH, installs the agent after checking its signature, then links by itself. The password is not saved.
 
+## 1.2.0, 29/12/2026
+
+### Ajouté / Added
+
+- App Windows : installateur sans droits d'administrateur, secrets dans le Gestionnaire d'identification, icône et panneau
+  dans la zone de notification, copier et coller dans le terminal, mise à jour posée au redémarrage ou en quittant. Essayée sur des
+  Windows de GitHub face à un vrai Ubuntu, pas encore utilisée à la main sur un PC.
+  / Windows app: installer without administrator rights, secrets in the Credential Manager, icon and panel in the
+  notification area, copy and paste in the terminal, update applied on restart or when quitting. Tried on GitHub Windows machines
+  against a real Ubuntu, not yet used by hand on a PC.
+
 ## 1.1.1, 29/12/2026
 
 ### Corrigé / Fixed

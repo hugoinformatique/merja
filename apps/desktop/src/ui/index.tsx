@@ -25,6 +25,7 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
+import { MAC } from "@/lib/platform";
 import { t } from "@/lib/text";
 import type { Failure } from "@/lib/transport";
 import { lastPress } from "@/lib/press";
@@ -97,17 +98,17 @@ export function Button({
   );
 }
 
-const MAC = /Mac|iPhone|iPad/.test(navigator.userAgent);
-
 /** Affiche `mod+shift+k` avec les symboles de la plateforme. */
 export function keys(combo: string): string {
   const symbols: Record<string, string> = MAC
     ? { mod: "⌘", shift: "⇧", alt: "⌥", enter: "↵", esc: "Esc" }
     : { mod: "Ctrl+", shift: "Maj+", alt: "Alt+", enter: "Entrée", esc: "Échap" };
-  return combo
-    .split("+")
-    .map((part) => symbols[part] ?? part.toUpperCase())
-    .join("");
+  const parts = combo.split("+");
+  // Ailleurs que sur Mac, les raccourcis de l'app demandent aussi Maj : le terminal garde Ctrl seul.
+  if (!MAC && parts[0] === "mod" && parts[1] !== "enter" && !parts.includes("shift")) {
+    parts.splice(1, 0, "shift");
+  }
+  return parts.map((part) => symbols[part] ?? part.toUpperCase()).join("");
 }
 
 export function Kbd({ combo }: { combo: string }) {

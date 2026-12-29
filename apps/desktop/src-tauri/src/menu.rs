@@ -1,4 +1,5 @@
-//! Barre de menus. Les entrées propres à Merja sont transmises à l'interface par leur identifiant.
+//! Barre de menus du Mac. Windows n'en a pas : les raccourcis y passent par la page, le reste par l'icône de
+//! la zone de notification. Les entrées propres à Merja sont transmises à l'interface par leur identifiant.
 
 use tauri::menu::{AboutMetadata, Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::{AppHandle, Wry};

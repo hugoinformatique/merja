@@ -7,6 +7,7 @@ import { WebglAddon } from "@xterm/addon-webgl";
 import { Terminal } from "@xterm/xterm";
 import "@xterm/xterm/css/xterm.css";
 import { useEffect, useRef, useState } from "react";
+import { MAC } from "@/lib/platform";
 import { isAppShortcut } from "@/lib/shortcuts";
 import { t } from "@/lib/text";
 import { Failure, transport, type TerminalHandle } from "@/lib/transport";
@@ -14,7 +15,7 @@ import { Button, IconButton, Spinner } from "@/ui";
 import { claimFocus } from "@/ui/focus";
 import { dark, palette, strong } from "./palette";
 import { pictures, sendImage } from "../chat/images";
-import { pasted } from "./paste";
+import { clipboardGesture, pasted } from "./paste";
 import css from "./terminal.module.css";
 
 type Phase =
@@ -132,6 +133,16 @@ export function TerminalView({
 
     terminal.attachCustomKeyEventHandler((event) => {
       if (isAppShortcut(event)) return false;
+      const gesture = MAC ? null : clipboardGesture(event, terminal.hasSelection());
+      if (gesture === "copy" && event.type === "keydown") {
+        const selected = terminal.getSelection();
+        if (selected) void navigator.clipboard.writeText(selected);
+        // Sans sélection, le prochain Ctrl+C interrompt de nouveau le programme.
+        terminal.clearSelection();
+        event.preventDefault();
+      }
+      // Coller : le navigateur s'en charge, et l'écouteur `paste` filtre le texte.
+      if (gesture) return false;
       if (multiline && event.key === "Enter" && event.shiftKey) {
         if (event.type === "keydown") type(encoder.encode("\n"));
         event.preventDefault();

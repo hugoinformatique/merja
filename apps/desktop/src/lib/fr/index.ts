@@ -1,3 +1,6 @@
+import { on } from "../platform";
+import { away, Here, here, vault } from "./computer";
+
 /** Textes français. Règles : vouvoiement, verbe et objet sur les boutons, pas de point dans les titres. */
 
 import { assistants } from "./assistants";
@@ -121,15 +124,15 @@ const failures: Record<string, { what: string; fix: string }> = {
     fix: "Relancez-la sur le serveur, puis réessayez.",
   },
   local_port_unavailable: {
-    what: "Aucun port libre sur ce Mac",
-    fix: "Fermez une app de développement ouverte sur ce Mac, puis réessayez.",
+    what: `Aucun port libre sur ${here}`,
+    fix: `Fermez une app de développement ouverte sur ${here}, puis réessayez.`,
   },
   agent_missing: {
     what: "L’agent n’est pas installé sur ce serveur",
     fix: "Reprenez la configuration du serveur.",
   },
   known_host_changed: {
-    what: "Ce Mac connaît un autre serveur à cette adresse",
+    what: `${Here} connaît un autre serveur à cette adresse`,
     fix: "Son identité diffère de celle enregistrée dans ~/.ssh/known_hosts. S’il vient d’être réinstallé, retirez cette adresse du fichier avec « ssh-keygen -R », puis réessayez. Sinon, ne continuez pas.",
   },
   response_too_large: {
@@ -145,7 +148,7 @@ const failures: Record<string, { what: string; fix: string }> = {
     fix: "Reprenez la configuration du serveur pour l’autoriser de nouveau.",
   },
   token_missing: {
-    what: "L’accès au serveur manque dans le Trousseau",
+    what: `L’accès au serveur manque dans ${vault}`,
     fix: "Reprenez la configuration du serveur.",
   },
   phone_needs_tailscale: {
@@ -153,11 +156,17 @@ const failures: Record<string, { what: string; fix: string }> = {
     fix: "Installez et connectez Tailscale sur le serveur et sur l’iPhone, avec le même compte, puis réessayez.",
   },
   secrets_failed: {
-    what: "Le Trousseau de votre Mac refuse l’accès",
-    fix: "Déverrouillez-le, autorisez Merja, puis réessayez.",
+    what: on(
+      "Le Trousseau de votre Mac refuse l’accès",
+      "Le Gestionnaire d’identification de Windows refuse l’accès",
+    ),
+    fix: on(
+      "Déverrouillez-le, autorisez Merja, puis réessayez.",
+      "Fermez votre session Windows, rouvrez-la, puis réessayez.",
+    ),
   },
   secrets_damaged: {
-    what: "L’accès enregistré dans le Trousseau est illisible",
+    what: `L’accès enregistré dans ${vault} est illisible`,
     fix: "Retirez ce serveur de Merja, puis ajoutez-le de nouveau.",
   },
   offline: {
@@ -398,10 +407,13 @@ const failures: Record<string, { what: string; fix: string }> = {
   },
   mic_denied: {
     what: "Merja n’a pas accès au micro",
-    fix: "Autorisez-le dans Réglages Système, Confidentialité et sécurité, Micro, puis réessayez.",
+    fix: on(
+      "Autorisez-le dans Réglages Système, Confidentialité et sécurité, Micro, puis réessayez.",
+      "Autorisez-le dans Paramètres, Confidentialité et sécurité, Microphone, puis réessayez.",
+    ),
   },
   mic_missing: {
-    what: "Aucun micro sur ce Mac",
+    what: `Aucun micro sur ${here}`,
     fix: "Branchez un micro ou un casque, puis réessayez.",
   },
   mic_failed: {
@@ -410,7 +422,10 @@ const failures: Record<string, { what: string; fix: string }> = {
   },
   nothing_heard: {
     what: "Rien n’a été entendu",
-    fix: "Vérifiez le micro choisi dans Réglages Système, Son, puis parlez plus près.",
+    fix: on(
+      "Vérifiez le micro choisi dans Réglages Système, Son, puis parlez plus près.",
+      "Vérifiez le micro choisi dans Paramètres, Système, Son, puis parlez plus près.",
+    ),
   },
   voice_not_set: {
     what: "Aucun service de dictée n’est choisi",
@@ -654,7 +669,7 @@ const failures: Record<string, { what: string; fix: string }> = {
   },
   agent_newer: {
     what: "L’agent de ce serveur est plus récent que cette app",
-    fix: "Mettez Merja à jour sur ce Mac.",
+    fix: `Mettez Merja à jour sur ${here}.`,
   },
   no_previous_version: {
     what: "Il n’y a pas de version précédente à laquelle revenir",
@@ -721,7 +736,7 @@ export const fr = {
 
   setup: {
     title: "Configuration",
-    thisMac: "Ce Mac",
+    thisMac: Here,
     yourServer: "Votre serveur",
     backTo: (server: string) => `Revenir à ${server}`,
     steps: {
@@ -737,7 +752,7 @@ export const fr = {
 
     place: {
       title: "Où vivront vos projets ?",
-      intro: "Vos agents y travailleront en continu, même quand ce Mac est fermé.",
+      intro: `Vos agents y travailleront en continu, même quand ${here} est ${away}.`,
       vps: { title: "Sur un VPS", body: "Vous louez déjà un serveur chez un hébergeur" },
       own: { title: "Sur une machine à moi", body: "Un ordinateur chez vous ou au bureau" },
       unsure: { title: "Je ne sais pas", body: "On choisit ensemble un serveur adapté" },
@@ -749,7 +764,7 @@ export const fr = {
       linux: "Linux",
       mac: "macOS",
       where: "Où se trouve-t-elle ?",
-      here: "Sur le même réseau que ce Mac",
+      here: `Sur le même réseau que ${here}`,
       away: "Ailleurs",
       tailscale: "Tailscale est-il installé ?",
       tailscaleHint: "Il relie vos appareils par un réseau privé, où que vous soyez.",
@@ -758,7 +773,7 @@ export const fr = {
       macLater: "Un Mac ne peut pas encore accueillir vos agents",
       macLaterBody:
         "Merja sait travailler sur une machine Linux. Un Mac mini demande une version de l’agent qui n’est pas encore prête. En attendant, un VPS ou un PC sous Linux convient.",
-      onThisMac: "Sur ce Mac, installez Tailscale et connectez-vous.",
+      onThisMac: `Sur ${here}, installez Tailscale et connectez-vous.`,
       download: "Télécharger Tailscale",
       onMachine: "Sur la machine, ouvrez un terminal. Pour Ubuntu ou Debian, collez :",
       installs: (tailscale: boolean) =>
@@ -845,7 +860,10 @@ export const fr = {
 
     server: {
       title: "Connectez votre serveur",
-      intro: "Vos projets et vos agents y vivront. Vous pourrez fermer ce Mac sans rien arrêter.",
+      intro: on(
+        "Vos projets et vos agents y vivront. Vous pourrez fermer ce Mac sans rien arrêter.",
+        "Vos projets et vos agents y vivront. Vous pourrez éteindre ce PC sans rien arrêter.",
+      ),
       host: "Adresse du serveur",
       hints: {
         vps: "L’adresse IP ou le nom donné par votre hébergeur",
@@ -864,20 +882,18 @@ export const fr = {
     login: {
       title: (host: string) => `Identifiez-vous sur ${host}`,
       fingerprint: "Empreinte du serveur",
-      knownHost: "Ce Mac connaît déjà ce serveur.",
+      knownHost: `${Here} connaît déjà ce serveur.`,
       newHost:
         "Première connexion à ce serveur. Si votre hébergeur affiche une empreinte, comparez-la avant de continuer.",
       method: "Méthode d’identification",
       password: "Mot de passe",
       passwordMissing: "Saisissez le mot de passe",
-      passwordHint:
-        "Il sert une seule fois et n’est jamais enregistré. Merja crée ensuite sa propre clé SSH, gardée dans le Trousseau.",
+      passwordHint: `Il sert une seule fois et n’est jamais enregistré. Merja crée ensuite sa propre clé SSH, gardée dans ${vault}.`,
       key: "Clé SSH",
-      keyAutomatic:
-        "Merja essaie les clés de ce Mac, celles de l’agent SSH puis du dossier ~/.ssh.",
+      keyAutomatic: `Merja essaie les clés de ${here}, celles de l’agent SSH puis du dossier ${on("~/.ssh", ".ssh")}.`,
       keyFile: "Choisir un fichier de clé",
       keyFileTitle: "Choisir une clé SSH privée",
-      keyAutomaticAgain: "Utiliser les clés de ce Mac",
+      keyAutomaticAgain: `Utiliser les clés de ${here}`,
       passphrase: "Phrase secrète de la clé",
       open: "Tailscale vous a déjà identifié. Aucun mot de passe n’est nécessaire.",
       whatChanges: "Ce que Merja ajoute sur le serveur",
@@ -888,12 +904,11 @@ export const fr = {
     network: {
       checking: "Vérification du réseau",
       direct: "Connexion directe et privée",
-      directBody:
-        "Tailscale relie ce Mac et votre serveur. Aucun port n’est ouvert sur Internet, et la reprise est immédiate quand vous changez de réseau.",
+      directBody: `Tailscale relie ${here} et votre serveur. Aucun port n’est ouvert sur Internet, et la reprise est immédiate quand vous changez de réseau.`,
       tunnel: "Merja passera par votre connexion SSH",
       tunnelBody:
         "Tout fonctionne ainsi. Avec Tailscale, un réseau privé gratuit pour un usage personnel, la reprise est plus rapide et vous pourrez vous passer du port SSH public.",
-      thisMac: "Ce Mac",
+      thisMac: Here,
       server: "Votre serveur",
       connected: "connecté à Tailscale",
       stopped: "Tailscale installé, mais déconnecté",
@@ -901,7 +916,7 @@ export const fr = {
       apart:
         "Les deux sont connectés, mais ne se joignent pas. Vérifiez qu’ils utilisent le même compte Tailscale.",
       installMac: "Télécharger Tailscale",
-      openMac: "Ouvrez Tailscale sur ce Mac et connectez-vous.",
+      openMac: `Ouvrez Tailscale sur ${here} et connectez-vous.`,
       serverCommands: "À exécuter sur le serveur, avec un compte administrateur",
       checkAgain: "Vérifier à nouveau",
       continueTunnel: "Continuer avec SSH",
@@ -924,7 +939,7 @@ export const fr = {
       submit: "Installer l’agent",
       replaceTitle: "Une autre version de l’agent est déjà installée",
       replaceBody: (installed: string | null, proposed: string) =>
-        `${installed ? `En place : version ${installed}.` : "Version en place inconnue."} Proposée par ce Mac : version ${proposed}. Rien n’est remplacé sans votre accord, et vos sessions sont conservées.`,
+        `${installed ? `En place : version ${installed}.` : "Version en place inconnue."} Proposée par ${here} : version ${proposed}. Rien n’est remplacé sans votre accord, et vos sessions sont conservées.`,
       replace: (version: string) => `Remplacer par la version ${version}`,
       again: "Relancer l’installation",
       undone: "Le serveur a été remis dans son état d’origine.",
@@ -989,7 +1004,7 @@ export const fr = {
       },
       submit: "Lancer la vérification",
       done: "Votre serveur est prêt",
-      doneBody: "La session a continué sans ce Mac et a repris à la ligne exacte.",
+      doneBody: `La session a continué sans ${here} et a repris à la ligne exacte.`,
       phone:
         "Vous avez l’app iPhone de Merja ? Ouvrez-la avec Tailscale connecté au même compte : elle propose ce serveur toute seule.",
       finish: "Ouvrir Merja",
@@ -1003,9 +1018,8 @@ export const fr = {
     removeTitle: (name: string) => `Retirer ${name} ?`,
     body: "Merja arrête son agent et les sessions ouvertes, puis efface du serveur l’agent et sa clé SSH. Vos projets, Claude Code et Codex restent en place.",
     confirm: "Tout retirer du serveur",
-    onlyHere: "Oublier sur ce Mac seulement",
-    onlyHereBody:
-      "Le serveur ne répond pas ? Vous pouvez l’oublier sur ce Mac. L’agent et la clé y resteront.",
+    onlyHere: `Oublier sur ${here} seulement`,
+    onlyHereBody: `Le serveur ne répond pas ? Vous pouvez l’oublier sur ${here}. L’agent et la clé y resteront.`,
   },
 
   needs: {
@@ -1043,8 +1057,7 @@ export const fr = {
     closeAndUpdate: (count: number) =>
       count > 1 ? "Fermer les sessions et mettre à jour" : "Fermer la session et mettre à jour",
     auto: "Mettre à jour mes outils automatiquement",
-    autoBody:
-      "Le serveur s’en charge, même quand ce Mac est fermé. Il attend toujours qu’aucune session ne s’en serve.",
+    autoBody: `Le serveur s’en charge, même quand ${here} est ${away}. Il attend toujours qu’aucune session ne s’en serve.`,
     expires: (days: number) =>
       days === 0 ? "expire aujourd’hui" : `expire dans ${days === 1 ? "un jour" : `${days} jours`}`,
     running: "Commande en cours :",
@@ -1067,7 +1080,7 @@ export const fr = {
     addFound: "Ajouter",
     adopt: (label: string) => `Ajouter le compte ${label}`,
     loginTitle: (label: string) => `Connexion du compte ${label}`,
-    loginHelp: "Suivez les instructions du terminal. Les liens s’ouvrent sur ce Mac.",
+    loginHelp: `Suivez les instructions du terminal. Les liens s’ouvrent sur ${here}.`,
     loginDone: "Compte connecté",
   },
 

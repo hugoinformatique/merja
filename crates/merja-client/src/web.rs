@@ -16,12 +16,27 @@ pub enum Web {
     Folder(PathBuf),
 }
 
+/// Le `curl` livré avec le système : macOS, Linux, et Windows depuis 2018.
+fn curl() -> tokio::process::Command {
+    #[cfg(not(windows))]
+    return tokio::process::Command::new("/usr/bin/curl");
+    #[cfg(windows)]
+    {
+        let system = std::env::var_os("SystemRoot").unwrap_or_else(|| r"C:\Windows".into());
+        let path = PathBuf::from(system).join(r"System32\curl.exe");
+        let mut command = tokio::process::Command::new(path);
+        // CREATE_NO_WINDOW : sans lui, une console clignote à chaque lecture.
+        command.creation_flags(0x0800_0000);
+        command
+    }
+}
+
 impl Web {
     pub(crate) async fn get(&self, url: &str, file: &str) -> Option<String> {
         match self {
             Self::Folder(folder) => tokio::fs::read_to_string(folder.join(file)).await.ok(),
             Self::Live => {
-                let output = tokio::process::Command::new("/usr/bin/curl")
+                let output = curl()
                     // `-q` doit rester en tête : il écarte `~/.curlrc`.
                     .args(["-q", "-fsS", "--proto", "=https", "--max-time", "8"])
                     .args(["--max-filesize", "20000000", "--compressed", "-A", "Merja", url])

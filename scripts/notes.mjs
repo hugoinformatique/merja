@@ -15,6 +15,8 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const FILE = process.env.MERJA_NOTES ?? `${root}releases/notes.json`;
 
 const KINDS = { new: "Nouveautés", better: "Amélioré", fixed: "Corrigé", security: "Sécurité" };
+// « mac » veut dire l'app d'ordinateur, Windows compris. Un troisième nom ferait écarter toute l'annonce par les
+// apps déjà installées, qui ne lisent que ces deux-là.
 const PLATFORMS = ["mac", "iphone"];
 
 function stop(message) {
@@ -100,7 +102,7 @@ function markdown(release) {
     const items = release.items.filter((item) => item.kind === kind);
     if (!items.length) continue;
     const lines = items.map((item) => {
-      const only = item.on.length === 1 ? ` (${item.on[0] === "mac" ? "Mac" : "iPhone"})` : "";
+      const only = item.on.length === 1 ? ` (${item.on[0] === "mac" ? "ordinateur" : "iPhone"})` : "";
       return `- **${item.title}**${only} : ${item.body}`;
     });
     parts.push(`## ${heading}\n\n${lines.join("\n")}`);

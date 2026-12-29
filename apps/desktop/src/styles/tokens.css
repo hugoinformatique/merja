@@ -20,6 +20,9 @@
   --inset: 8px;
   --bar: 52px;
   --side: 270px;
+  /* Place des boutons de fenêtre : à gauche sur Mac, à droite sur Windows (`windows.css`). */
+  --lights: 92px;
+  --caption: 0px;
   --radius-s: 8px;
   --radius-m: 13px;
   --radius-field: 14px;

@@ -1,0 +1,215 @@
+name: App Windows
+
+# Ce que Linux ne peut pas prouver : l'app s'installe, s'ouvre, garde un secret, vit dans la zone de
+# notification, configure un vrai Linux et se met à jour. `git push origin HEAD:refs/heads/ci/windows`
+on:
+  push:
+    branches: ["ci/windows**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Assembleur déjà compilé pour la cryptographie : NASM n'est pas sur ces machines.
+  AWS_LC_SYS_PREBUILT_NASM: "1"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  tests:
+    name: Contrôles et tests
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            target
+            apps/desktop/src-tauri/target
+          key: windows-tests-${{ hashFiles('Cargo.lock', 'apps/desktop/src-tauri/Cargo.lock', 'rust-toolchain.toml') }}
+      # La coque embarque les deux agents et la page. Ici, des fichiers vides suffisent.
+      - run: mkdir -p dist/agent apps/desktop/dist && touch dist/agent/x86_64 dist/agent/aarch64
+      - run: rustup show active-toolchain || rustup toolchain install
+      - run: cargo test --locked -p merja-client --lib
+      - run: cargo clippy --locked --all-targets -- -D warnings
+        working-directory: apps/desktop/src-tauri
+      # Dont un secret écrit, relu et effacé dans le vrai Gestionnaire d'identification.
+      - run: cargo test --locked
+        working-directory: apps/desktop/src-tauri
+
+  agent:
+    name: Agent Linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cache
+        with:
+          path: dist/agent
+          key: windows-agent-${{ hashFiles('crates/merja-agent/**', 'crates/merja-protocol/**', 'Cargo.lock', 'scripts/build-*.sh') }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: scripts/toolchain.sh && scripts/build-agent.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: agent-essai
+          path: dist/agent
+          retention-days: 3
+
+  app:
+    name: Installateurs
+    needs: agent
+    runs-on: windows-2025
+    timeout-minutes: 50
+    env:
+      # Compilation d'essai : elle seule accepte une adresse sans https, servie par la machine elle-même.
+      MERJA_UPDATE_URL: http://127.0.0.1:8137/latest.json
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: agent-essai
+          path: dist/agent
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cache
+        with:
+          path: apps/desktop/src-tauri/target
+          key: windows-app-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock', 'rust-toolchain.toml') }}
+      - run: rustup show active-toolchain || rustup toolchain install
+      - run: npm ci --no-audit --no-fund
+        working-directory: apps/desktop
+      # Clé jetable, créée ici et jamais gardée. La seconde version n'a que son numéro de différent.
+      - name: Compiler deux versions qui se suivent
+        run: |
+          rm -rf apps/desktop/src-tauri/target/debug/bundle essai && mkdir -p essai/actuelle essai/suivante
+          cd apps/desktop
+          npx tauri signer generate --ci --password "" --write-keys "$RUNNER_TEMP/cle" >/dev/null
+          export TAURI_SIGNING_PRIVATE_KEY="$(cat "$RUNNER_TEMP/cle")" TAURI_SIGNING_PRIVATE_KEY_PASSWORD=""
+          export MERJA_UPDATE_PUBKEY="$(cat "$RUNNER_TEMP/cle.pub")"
+          config="$(../../scripts/updater-config.sh)"
+          bundles=src-tauri/target/debug/bundle/nsis
+          npx tauri build --debug --bundles nsis --config "$config"
+          mv "$bundles"/*-setup.exe* ../../essai/actuelle/
+          npx tauri build --debug --bundles nsis --config "$config" --config '{"version":"99.0.0","build":{"beforeBuildCommand":""}}'
+          mv "$bundles"/*-setup.exe* ../../essai/suivante/
+          cp "$RUNNER_TEMP/cle.pub" ../../essai/cle.pub
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          path: apps/desktop/src-tauri/target
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Merja-windows-essai
+          path: essai
+          retention-days: 7
+
+  # Windows Server 2022 a l'interface de Windows 10, et Server 2025 celle de Windows 11.
+  installation:
+    name: Installation, ${{ matrix.name }}
+    needs: app
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows 11, os: windows-2025, width: 1024, height: 768, scale: 100 }
+          - { name: Windows 11 à 150 %, os: windows-2025, width: 1920, height: 1080, scale: 150 }
+          - { name: Windows 10, os: windows-2022, width: 1920, height: 1080, scale: 125 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Merja-windows-essai
+          path: essai
+      - name: Preuve
+        shell: pwsh
+        run: |
+          scripts/windows-display.ps1 -Width ${{ matrix.width }} -Height ${{ matrix.height }} -Scale ${{ matrix.scale }}
+          scripts/prove-windows.ps1 -Bundle essai/actuelle -Out preuve
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: preuve-${{ matrix.os }}-${{ matrix.scale }}
+          path: preuve
+          retention-days: 7
+
+  parcours:
+    name: Parcours face à un vrai Linux
+    needs: app
+    runs-on: windows-2025
+    timeout-minutes: 40
+    env:
+      WSL_UTF8: "1"
+      WSLENV: ESSAI_MDP:GITHUB_ACTIONS
+      PREUVE: ${{ github.workspace }}\preuve
+      ESSAI_ACTUELLE: ${{ github.workspace }}/essai/actuelle
+      ESSAI_SUIVANTE: ${{ github.workspace }}/essai/suivante
+    steps:
+      # Les scripts partent dans Linux : leurs fins de ligne ne doivent pas changer.
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Merja-windows-essai
+          path: essai
+      - name: Serveur Linux
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $env:ESSAI_MDP = [guid]::NewGuid().ToString("N")
+          wsl --install -d Ubuntu-24.04 --no-launch --web-download
+          # Sans programme ouvert, WSL arrête Linux au bout de quelques secondes.
+          Start-Process wsl -ArgumentList "-d", "Ubuntu-24.04", "-u", "root", "--", "sleep", "infinity" -WindowStyle Hidden
+          $here = (wsl -d Ubuntu-24.04 -u root -- wslpath -a ($PWD.Path -replace "\\", "/")).Trim()
+          wsl -d Ubuntu-24.04 -u root -- bash "$here/scripts/windows-server.sh"
+          if ($LASTEXITCODE) { exit 1 }
+          $address = (wsl -d Ubuntu-24.04 -u root -- hostname -I).Trim().Split(" ")[0]
+          "ESSAI_MDP=$env:ESSAI_MDP", "ESSAI_HOTE=$address" | Add-Content $env:GITHUB_ENV
+      - run: npm ci --no-audit --no-fund
+        working-directory: apps/desktop
+      - name: Installer Merja et Pageant
+        shell: pwsh
+        run: |
+          choco install putty.portable --yes --no-progress --limit-output
+          scripts/windows-display.ps1
+          Start-Process (Get-ChildItem essai/actuelle -Filter *.exe).FullName -ArgumentList "/S" -Wait
+          # Le moteur de la page se laisse piloter, avec un micro factice qui émet un bip. Une variable ne suffit
+          # pas : devant une app lancée en administrateur, comme ici, il ne croit que le registre de la machine.
+          $key = "HKLM:\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments"
+          New-Item $key -Force | Out-Null
+          Set-ItemProperty $key "merja-desktop.exe" "--remote-debugging-port=9222 --use-fake-device-for-media-stream"
+      - name: Parcours
+        working-directory: apps/desktop
+        run: |
+          export MERJA_UPDATE_PUBKEY="$(cat ../../essai/cle.pub)"
+          npx playwright test --config playwright.windows.config.ts
+      - name: Journal du serveur
+        if: always()
+        shell: pwsh
+        run: wsl -d Ubuntu-24.04 -u root -e journalctl -t sshd -t sshd-session --no-pager | Set-Content preuve/sshd.log
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: preuve-parcours
+          path: preuve
+          retention-days: 7

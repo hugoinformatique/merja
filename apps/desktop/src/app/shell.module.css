@@ -385,12 +385,11 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-  padding: 0 10px;
+  padding: 0 calc(10px + var(--caption)) 0 10px;
 }
 
-/* Place des boutons de fenêtre du Mac. */
 .window[data-wide] .strip {
-  padding-left: 92px;
+  padding-left: var(--lights);
 }
 
 .tools {
