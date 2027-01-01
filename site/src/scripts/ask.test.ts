@@ -22,6 +22,7 @@ test("des questions posées autrement mènent à la bonne réponse", () => {
     "je coupe le wifi": "Que se passe-t-il quand je ferme le Mac ?",
     "ça marche sur iphone ?": "Merja existe sur iPhone et Windows ?",
     "version windows": "Merja existe sur iPhone et Windows ?",
+    "est-ce que ça marche sur windows": "Merja existe sur iPhone et Windows ?",
     "vous avez une app android ?": "Merja existe sur iPhone et Windows ?",
     "combien de ram pour le serveur": "Quel serveur choisir ?",
     "quel vps louer": "Quel serveur choisir ?",

@@ -7,7 +7,7 @@ const order = [0, 6, 8, 11, 5, 3, 7, 9, 4, 12, 10, 13, 2, 14, 15];
 ---
 
 {/* La question part du champ, passe par le col et la réponse arrive au-dessus, comme dans le chat de l'app. */}
-<div class="chat" data-chat>
+<div class="chat" data-chat data-md="skip">
   <canvas aria-hidden="true"></canvas>
   <div class="talk" data-body aria-live="polite">
     <p class="said">{questions[first].question}</p>
@@ -53,14 +53,13 @@ const order = [0, 6, 8, 11, 5, 3, 7, 9, 4, 12, 10, 13, 2, 14, 15];
 {/* Sans JavaScript, le champ disparaît et toutes les réponses se lisent ici. */}
 <dl class="all" data-all>
   {
-    questions.map(({ question, answer }, index) =>
-      index === first ? null : (
-        <div>
-          <dt>{question}</dt>
-          <dd>{answer}</dd>
-        </div>
-      ),
-    )
+    questions.map(({ question, answer }, index) => (
+      // La première se lit déjà au-dessus ; cachée ici, elle reste dans la version Markdown.
+      <div hidden={index === first}>
+        <dt>{question}</dt>
+        <dd>{answer}</dd>
+      </div>
+    ))
   }
 </dl>
 

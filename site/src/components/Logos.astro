@@ -38,7 +38,7 @@ const layouts = [
       </svg>
     ))
   }
-  <ul>
+  <ul data-md="line">
     {
       wall.map(([file, name]) => (
         <li>
@@ -53,8 +53,8 @@ const layouts = [
 <div class="notes">
   <div>
     <p>
-      Merja installe l’outil sur le serveur et l’ouvre. Claude Code et Codex ont en plus le chat et le suivi
-      de consommation.
+      Merja installe l’outil sur le serveur et l’ouvre. Claude Code, Codex, Mistral Vibe et Gemini CLI ont en plus
+      le chat&nbsp;; les deux premiers, le suivi de consommation.
     </p>
     <p>
       OpenCode, Goose, Cline, Kilo Code, Crush et Pi se branchent sur le fournisseur de votre choix, avec
@@ -62,7 +62,7 @@ const layouts = [
     </p>
   </div>
   <div class="home">
-    <ul>
+    <ul data-md="line">
       {
         local.map(([file, name]) => (
           <li>

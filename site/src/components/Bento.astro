@@ -24,7 +24,7 @@ const talk = [
   </div>
 
   <div class="cell flow question" data-flow="question" data-play="1900">
-    <div class="glass ask" role="radiogroup" aria-labelledby="creneau">
+    <div class="glass ask" data-md="skip" role="radiogroup" aria-labelledby="creneau">
       <p id="creneau">Quels créneaux proposer le samedi&nbsp;?</p>
       <div class="choices">
         <i class="pick" aria-hidden="true"></i>
@@ -46,7 +46,7 @@ const talk = [
 
   <div class="cell petal limits" data-play="2200">
     <h3>Vous savez ce qu’il vous reste</h3>
-    <dl>
+    <dl data-md="skip">
       <div style="--used: 42%"><dt>5 heures</dt><dd>42 % utilisés</dd><i><s></s></i></div>
       <div style="--used: 83%" class="near"><dt>7 jours</dt><dd>83 % utilisés</dd><i><s></s></i></div>
     </dl>
@@ -54,7 +54,7 @@ const talk = [
 
   <div class="cell petal agents" data-play="2400">
     <h3>Les sous-agents restent visibles</h3>
-    <div class="crew">
+    <div class="crew" data-md="skip">
       <p><b>Créneaux<span class="more"> du samedi</span></b><em>actif</em></p>
       <svg viewBox="-8 0 32 94" aria-hidden="true">
         <path d="M-6.4 6.4C1.6 14.4 12.4 14.4 20.4 6.4V37.6C12 29.2 0 31 0 42H-6.4Z"></path>
@@ -85,7 +85,7 @@ const talk = [
       <h3>Chat ou terminal, au choix</h3>
       <p>C’est la même session, rien n’est relancé.</p>
     </div>
-    <div class="glass talk">
+    <div class="glass talk" data-md="skip">
       <fieldset>
         <legend class="hidden">Affichage de la session</legend>
         <label><input type="radio" name="mode" value="chat" checked /><span>Chat</span></label>
@@ -121,7 +121,7 @@ const talk = [
       <h3>Vos branches Git sont dessinées</h3>
       <p>Commits et fusions se lisent à côté du chat.</p>
     </div>
-    <ol class="graph">
+    <ol class="graph" data-md="skip">
       <li><i></i><b>Tarifs</b><em>main</em></li>
       <li class="side"><i></i><b>Rappel d’hiver</b><em>entretien-hiver</em></li>
       <li class="hollow"><i></i><b><span class="more">Choix du </span>vélo</b><em>réservation</em></li>

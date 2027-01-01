@@ -1,0 +1,38 @@
+# Réglages du serveur web pour merja.app (LiteSpeed chez Hostinger, même syntaxe qu'Apache).
+# Web server settings for merja.app (LiteSpeed at Hostinger, same syntax as Apache).
+
+AddType "text/markdown; charset=utf-8" .md
+
+# Un agent qui demande du Markdown reçoit la version Markdown de la même adresse.
+# An agent asking for Markdown gets the Markdown version of the same address.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
+  RewriteCond %{REQUEST_FILENAME}/index.md -f
+  RewriteRule ^(.*?)/?$ /$1/index.md [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Deux réponses pour une adresse : un cache ne doit pas servir l'une à la place de l'autre.
+  # Two answers for one address: a cache must not serve one in place of the other.
+  <FilesMatch "\.(html|md)$">
+    Header append Vary Accept
+  </FilesMatch>
+  <FilesMatch "\.md$">
+    Header set Cache-Control "private, no-store"
+  </FilesMatch>
+
+  # LiteSpeed ignore AddType pour .txt : sans ceci, les accents de llms.txt se lisent mal.
+  # LiteSpeed ignores AddType for .txt: without this, the accents in llms.txt read wrong.
+  <FilesMatch "\.txt$">
+    Header set Content-Type "text/plain; charset=utf-8"
+  </FilesMatch>
+
+  # RFC 8288. « index.md » se lit depuis la page : /aide/ annonce /aide/index.md.
+  # RFC 8288. "index.md" is relative to the page: /aide/ announces /aide/index.md.
+  # Guillemets simples autour : LiteSpeed enverrait les \" tels quels.
+  # Single quotes around: LiteSpeed would send \" as is.
+  <Files "index.html">
+    Header set Link '</llms.txt>; rel="describedby"; type="text/plain", <index.md>; rel="alternate"; type="text/markdown"'
+  </Files>
+</IfModule>

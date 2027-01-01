@@ -1,16 +1,20 @@
 ---
 import font from "@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2?url";
+import { inline, schema, type Kind } from "../schema.ts";
 import { site } from "../site.config.ts";
 import "../styles/global.css";
 
 interface Props {
   title: string;
   description: string;
+  kind?: Kind;
 }
-const { title, description } = Astro.props;
+const { title, description, kind = "WebPage" } = Astro.props;
 // Sans barre finale à l'accueil, comme l'adresse donnée partout.
 const address = site.url && new URL(Astro.url.pathname, site.url).href.replace(/^(https?:\/\/[^/]+)\/$/, "$1");
 const image = site.url && new URL("/partage.png", site.url).href;
+// Un slash final, comme dans le plan du site : c'est l'adresse que le serveur donne sans détour.
+const data = site.url && schema({ url: new URL(Astro.url.pathname.replace(/\/?$/, "/"), site.url).href, title, description, kind });
 ---
 
 <!doctype html>
@@ -27,6 +31,8 @@ const image = site.url && new URL("/partage.png", site.url).href;
     <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
     {!site.url && <meta name="robots" content="noindex" />}
     {address && <link rel="canonical" href={address} />}
+    {/* La même page en Markdown, écrite à la fin du build par scripts/markdown.ts. */}
+    <link rel="alternate" type="text/markdown" href={Astro.url.pathname.replace(/\/?$/, "/index.md")} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_FR" />
     <meta property="og:title" content={title} />
@@ -41,9 +47,10 @@ const image = site.url && new URL("/partage.png", site.url).href;
         </>
       )
     }
+    {data && <script is:inline type="application/ld+json" set:html={inline(data)} />}
   </head>
   <body>
-    <a class="skip" href="#contenu">Aller au contenu</a>
+    <a class="skip" href="#contenu" data-md="skip">Aller au contenu</a>
     <slot />
   </body>
 </html>
