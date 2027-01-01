@@ -7,6 +7,9 @@ const get = (path, accept) => fetch(new URL(path, base), { headers: accept ? { a
 const type = (answer) => answer.headers.get("content-type") ?? "";
 const browser = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8";
 
+// Au caractère près : LiteSpeed a déjà envoyé des barres obliques qu’Apache n’envoyait pas.
+const link = '</llms.txt>; rel="describedby"; type="text/plain", <index.md>; rel="alternate"; type="text/markdown"';
+
 let failed = 0;
 const check = (name, ok, seen = "") => {
   if (!ok) failed++;
@@ -22,7 +25,7 @@ for (const round of [1, 2]) {
     const html = await get(path, browser);
     check(`${path} en HTML au navigateur, tour ${round}`, type(html).startsWith("text/html") && (await html.text()).startsWith("<!DOCTYPE html>"), type(html));
     check(`${path} annonce Vary: Accept`, /\baccept\b(?!-)/i.test(html.headers.get("vary") ?? ""), html.headers.get("vary"));
-    check(`${path} annonce llms.txt et le Markdown par Link`, /llms\.txt.*index\.md/.test(html.headers.get("link") ?? ""), html.headers.get("link"));
+    check(`${path} annonce llms.txt et le Markdown par Link`, html.headers.get("link") === link, html.headers.get("link"));
   }
 }
 
