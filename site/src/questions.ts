@@ -36,7 +36,7 @@ const written = [
   ],
   [
     "Quels outils IA fonctionnent ?",
-    "Claude Code et Codex ont leur chat et leur suivi de consommation. Les autres, comme Gemini CLI, Mistral Vibe ou OpenCode, s’ouvrent dans un terminal.",
+    "Claude Code et Codex ont leur chat et leur suivi de consommation. Mistral Vibe et Gemini CLI ont aussi le chat. Les autres, comme OpenCode, s’ouvrent dans un terminal.",
     "claude codex gemini mistral opencode openai anthropic chatgpt cursor copilot modele compatible marche ollama agent terminal",
   ],
   [
@@ -46,8 +46,8 @@ const written = [
   ],
   [
     "Merja existe sur iPhone et Windows ?",
-    "L’app iPhone, avec l’Apple Watch, est en cours de validation chez Apple pour l’App Store. Pour Windows, aucune date n’est fixée.",
-    "pc linux ios ipad android telephone mobile montre watch apple version date sortie prevu disponible",
+    "Sur Windows 10 et 11, oui : l’installateur est sur la page de téléchargement. L’app iPhone, avec l’Apple Watch, est en cours de validation chez Apple pour l’App Store.",
+    "pc windows linux ios ipad android telephone mobile montre watch apple version date sortie prevu disponible marche fonctionne",
   ],
   [
     "Par où passe mon code ?",
@@ -86,7 +86,7 @@ const written = [
   ],
   [
     "Qu’est-ce qui reste à vérifier ?",
-    "L’app Mac est une version à essayer. Elle est testée sous Linux et a été compilée puis lancée sur un MacBook Air M1, jusqu’à la configuration d’un serveur Debian. Restent à vérifier sur un vrai Mac le chat de bout en bout, les autres outils, l’icône de la barre de menus et la mise à jour de l’app. La protection du serveur a été essayée sur des machines de test Debian et Ubuntu, pas encore chez un hébergeur. Les serveurs ARM et le passage entre deux vrais abonnements n’ont pas encore été essayés.",
+    "L’app Mac est une version à essayer. Elle est testée sous Linux et a été compilée puis lancée sur un MacBook Air M1, jusqu’à la configuration d’un serveur Debian. Restent à vérifier sur un vrai Mac le chat de bout en bout, les autres outils, l’icône de la barre de menus et la mise à jour de l’app. L’app Windows a été essayée sur les machines de GitHub, pas encore à la main sur un PC. La protection du serveur a été essayée sur des machines de test Debian et Ubuntu, pas encore chez un hébergeur. Les serveurs ARM et le passage entre deux vrais abonnements n’ont pas encore été essayés.",
     "stable beta teste test bug bugs fiable pret version arm avancement etat",
   ],
 ] as const;

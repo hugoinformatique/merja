@@ -1,6 +1,7 @@
 ---
 /** Une page à lire : la barre réduite à la marque, une colonne, le soir en bas. */
 import Links from "../components/Links.astro";
+import type { Kind } from "../schema.ts";
 import Page from "./Page.astro";
 
 interface Props {
@@ -8,14 +9,15 @@ interface Props {
   description: string;
   /** Date de la dernière modification, telle qu'on la lit. */
   date?: string;
+  kind?: Kind;
 }
-const { title, description, date } = Astro.props;
+const { title, description, date, kind } = Astro.props;
 ---
 
-<Page title={`${title}, Merja`} description={description}>
+<Page title={`${title}, Merja`} description={description} kind={kind}>
   <header>
     <div class="wrap">
-      <a class="brand" href="/" aria-label="Merja, accueil"><img src="/favicon.svg" width="32" height="32" alt="" /><span>merja</span></a>
+      <a class="brand" href="/" aria-label="Merja, accueil" data-md="skip"><img src="/favicon.svg" width="32" height="32" alt="" /><span>merja</span></a>
       <h1 id="contenu">{title}</h1>
       {date && <p>En vigueur le {date}</p>}
     </div>
