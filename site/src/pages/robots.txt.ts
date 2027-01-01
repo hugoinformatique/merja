@@ -3,9 +3,9 @@ import { site } from "../site.config.ts";
 
 /**
  * Content-Signal (contentsignals.org) : ce qu'on accepte de l'usage du contenu, une fois lu. / What we accept once the content is read.
- * Recherche et réponses d'un agent, oui ; entraînement de modèles, non. / Search and agent answers, yes; model training, no.
+ * Recherche, réponses d'un agent et entraînement de modèles : tout est permis. / Search, agent answers and model training: all allowed.
  */
-const signals = "Content-Signal: search=yes, ai-input=yes, ai-train=no";
+const signals = "Content-Signal: search=yes, ai-input=yes, ai-train=yes";
 
 // Sans adresse publique, le site reste hors des moteurs de recherche. / Without a public address, the site stays out of search.
 const text =
