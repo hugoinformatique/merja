@@ -83,7 +83,7 @@
 
 .head > button {
   flex: none;
-  margin-right: -8px;
+  margin-inline-end: -8px;
 }
 
 .name {
@@ -107,7 +107,7 @@
 
 .upset .incident,
 .upset > li > p {
-  margin-left: 34px;
+  margin-inline-start: 34px;
 }
 
 .incident h4,
@@ -152,7 +152,7 @@
 }
 
 .list > li > details {
-  margin-left: 30px;
+  margin-inline-start: 30px;
 }
 
 .state,
@@ -169,6 +169,6 @@
   .upset .incident,
   .upset > li > p,
   .list > li > details {
-    margin-left: 0;
+    margin-inline-start: 0;
   }
 }

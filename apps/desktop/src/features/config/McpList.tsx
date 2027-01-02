@@ -1,4 +1,4 @@
-import { CaretRight } from "@phosphor-icons/react";
+import { CaretRight } from "@/ui/directed";
 import type { Schemas } from "@/lib/api";
 import { t } from "@/lib/text";
 import { Empty } from "@/ui";
@@ -101,7 +101,7 @@ function Row({
                 <dt>{label}</dt>
                 <dd>
                   <span className={css.path} data-selectable>
-                    {names.join(", ")}
+                    {t.format.list(names)}
                   </span>
                   <small>{text.valuesNeverRead}</small>
                 </dd>

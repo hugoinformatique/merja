@@ -1,11 +1,11 @@
 import {
   ArrowCounterClockwise,
-  ArrowBendUpRight,
   ClockCounterClockwise,
   PencilSimple,
   Stop,
   UserSwitch,
 } from "@phosphor-icons/react";
+import { ArrowBendUpRight } from "@/ui/directed";
 import { useState, type ReactElement } from "react";
 import { useContinuable } from "@/features/chat/Recap";
 import { keepsPoints } from "@/features/points/points";

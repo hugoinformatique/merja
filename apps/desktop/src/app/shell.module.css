@@ -26,7 +26,8 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  padding: var(--inset) 0 var(--inset) var(--inset);
+  padding-block: var(--inset);
+  padding-inline: var(--inset) 0;
 }
 
 .top {
@@ -35,7 +36,7 @@
   align-items: center;
   justify-content: flex-end;
   height: calc(var(--bar) - 2 * var(--inset));
-  padding-right: var(--inset);
+  padding-inline-end: var(--inset);
   color: var(--ink-2);
 }
 
@@ -50,7 +51,7 @@
   border: 0;
   border-radius: var(--radius-m);
   background: none;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -107,7 +108,8 @@
   align-items: center;
   height: 30px;
   margin-top: 6px;
-  padding: 0 var(--inset) 0 10px;
+  padding-block: 0;
+  padding-inline: 10px var(--inset);
   color: var(--ink-2);
   font-weight: 500;
 }
@@ -125,13 +127,17 @@
   width: 100%;
   height: 32px;
   margin-top: 6px;
-  padding: 0 14px 0 11px;
+  padding-block: 0;
+  padding-inline: 11px 14px;
   border: 0;
-  border-radius: var(--pill) 0 0 var(--pill);
+  border-start-start-radius: var(--pill);
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+  border-end-start-radius: var(--pill);
   background: none;
   color: var(--ink-2);
   font-weight: 500;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -142,7 +148,7 @@
 }
 
 .others[aria-expanded="true"] svg {
-  rotate: 90deg;
+  rotate: calc(90deg * var(--way));
 }
 
 /* Toute la ligne va jusqu'à la rive : c'est là que le contenu vient la prendre. */
@@ -160,11 +166,15 @@
   gap: 8px;
   min-width: 0;
   height: 32px;
-  padding: 0 14px 0 11px;
+  padding-block: 0;
+  padding-inline: 11px 14px;
   border: 0;
-  border-radius: var(--pill) 0 0 var(--pill);
+  border-start-start-radius: var(--pill);
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+  border-end-start-radius: var(--pill);
   background: none;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -248,7 +258,7 @@
 
 .more {
   position: absolute;
-  right: 6px;
+  inset-inline-end: 6px;
   opacity: 0;
 }
 
@@ -265,11 +275,11 @@
 @media (hover: hover) {
   .row:not(:has([aria-current="page"])):hover > button:first-child,
   .link:not([aria-current="page"]):hover {
-    background: linear-gradient(to right, var(--active), transparent);
+    background: linear-gradient(calc(90deg * var(--way)), var(--active), transparent);
   }
 
   .others:hover {
-    background: linear-gradient(to right, var(--active), transparent);
+    background: linear-gradient(calc(90deg * var(--way)), var(--active), transparent);
   }
 
   .server:hover {
@@ -287,18 +297,19 @@
 
 /* Les sessions d'un projet se tiennent en retrait, sous lui. */
 .sessions {
-  margin: 0 0 6px 20px;
+  margin-block: 0 6px;
+  margin-inline: 20px 0;
 }
 
 /* L'équipe d'une session, en retrait sous elle comme les sessions sous leur projet. */
 .team {
-  margin-left: 16px;
+  margin-inline-start: 16px;
 }
 
 /* Une app en développement, sous son projet comme les sessions. */
 .apps {
-  margin-left: 20px;
-  padding-right: 6px;
+  margin-inline-start: 20px;
+  padding-inline-end: 6px;
 }
 
 /* Le compte d'une session, aligné sur son nom. */
@@ -309,7 +320,8 @@
   gap: 8px;
   height: 18px;
   margin: 1px 0 4px;
-  padding: 0 14px 0 35px;
+  padding-block: 0;
+  padding-inline: 35px 14px;
   font-size: var(--text-s);
   color: var(--ink-3);
   cursor: pointer;
@@ -319,7 +331,7 @@
 .quota:has(+ ul)::before {
   content: "";
   position: absolute;
-  left: 18px;
+  inset-inline-start: 18px;
   top: -1px;
   bottom: -4px;
   width: 2px;
@@ -332,7 +344,10 @@
   position: absolute;
   inset: 0;
   border: 0;
-  border-radius: var(--pill) 0 0 var(--pill);
+  border-start-start-radius: var(--pill);
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+  border-end-start-radius: var(--pill);
   background: none;
   cursor: pointer;
 }
@@ -370,7 +385,10 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+  border-start-start-radius: var(--radius-xl);
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+  border-end-start-radius: var(--radius-xl);
   background: var(--around);
 }
 
@@ -385,11 +403,12 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-  padding: 0 calc(10px + var(--caption)) 0 10px;
+  padding-block: 0;
+  padding-inline: 10px calc(10px + var(--caption));
 }
 
 .window[data-wide] .strip {
-  padding-left: var(--lights);
+  padding-inline-start: var(--lights);
 }
 
 .tools {
@@ -430,7 +449,7 @@
 }
 
 .start {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 /* Une seule barre de verre pour tous les onglets, longue comme son contenu. */
@@ -466,16 +485,16 @@
 }
 
 /* Trop d'onglets : ils s'estompent du côté où il en reste. */
-@supports (animation-timeline: scroll(self x)) {
+@supports (animation-timeline: scroll(self inline)) {
   .track {
     mask: linear-gradient(
-      to right,
+      calc(90deg * var(--way)),
       transparent,
       #000 var(--before) calc(100% - var(--after)),
       transparent
     );
     animation: edges linear both;
-    animation-timeline: scroll(self x);
+    animation-timeline: scroll(self inline);
   }
 }
 
@@ -517,11 +536,12 @@
   gap: 7px;
   min-width: 0;
   height: 100%;
-  padding: 0 28px 0 12px;
+  padding-block: 0;
+  padding-inline: 12px 28px;
   border: 0;
   border-radius: inherit;
   background: none;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -530,7 +550,7 @@
 }
 
 .tab small {
-  margin-left: 6px;
+  margin-inline-start: 6px;
   font-size: var(--text-s);
   color: var(--ink-3);
 }
@@ -550,7 +570,7 @@
 
 .close {
   position: absolute;
-  right: 5px;
+  inset-inline-end: 5px;
   display: grid;
   place-items: center;
   width: 20px;
@@ -631,7 +651,7 @@
   position: absolute;
   z-index: 2;
   top: calc(var(--head) + 4px);
-  right: 8px;
+  inset-inline-end: 8px;
   width: min(300px, calc(100% - 16px));
   max-height: calc(100% - var(--head) - 12px);
   overflow: hidden;
@@ -664,7 +684,8 @@
   gap: 8px;
   min-height: 44px;
   margin: 0 10px 8px;
-  padding: 6px 6px 6px 18px;
+  padding-block: 6px;
+  padding-inline: 18px 6px;
   border-radius: var(--pill);
   background: var(--accent-soft);
 }
@@ -688,7 +709,8 @@
 
 @media (max-width: 899.98px) {
   .banner {
-    padding: 10px 10px 10px 18px;
+    padding-block: 10px;
+    padding-inline: 18px 10px;
     border-radius: var(--radius-l);
   }
 }
@@ -697,9 +719,9 @@
 .alert {
   position: absolute;
   z-index: 3;
-  right: 0;
+  inset-inline-end: 0;
   bottom: 18px;
-  left: 0;
+  inset-inline-start: 0;
   width: min(460px, calc(100% - 32px));
   margin: 0 auto;
   border-radius: var(--radius-l);
@@ -870,7 +892,7 @@
   border: 0;
   border-radius: 23px;
   background: none;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -894,7 +916,7 @@
 /* Sous le nom du compte conseillé, sur toute la largeur de la ligne. */
 .choice > .reason {
   flex: 0 0 100%;
-  padding-left: 28px;
+  padding-inline-start: 28px;
   color: var(--ink-2);
 }
 

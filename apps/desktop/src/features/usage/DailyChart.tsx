@@ -3,7 +3,7 @@ import { count } from "@/lib/format";
 import { t } from "@/lib/text";
 import { parseDay, weight, type Tokens } from "./data";
 import css from "./usage.module.css";
-import { locale } from "@/lib/language";
+import { locale, next as forward, previous } from "@/lib/language";
 
 const text = t.usage;
 const long = new Intl.DateTimeFormat(locale(), { weekday: "long", day: "numeric", month: "long" });
@@ -31,7 +31,7 @@ const describe = ({ date, tokens }: Day) => {
   const day = long.format(parseDay(date));
   if (!tokens) return t.format.labelled(day, text.dayNone);
   const parts = PARTS.map(([key, label]) => `${label.toLowerCase()} ${count(tokens[key])}`);
-  return t.format.labelled(day, [text.dayTotal(count(weight(tokens))), ...parts].join(", "));
+  return t.format.labelled(day, t.format.list([text.dayTotal(count(weight(tokens))), ...parts]));
 };
 
 export function DailyChart({ days }: { days: Day[] }) {
@@ -48,8 +48,8 @@ export function DailyChart({ days }: { days: Day[] }) {
   const move = (event: KeyboardEvent) => {
     if (event.key === "Escape") return setShown(undefined);
     const next = {
-      ArrowLeft: current - 1,
-      ArrowRight: current + 1,
+      [previous()]: current - 1,
+      [forward()]: current + 1,
       Home: 0,
       End: days.length - 1,
     }[event.key];
@@ -108,7 +108,10 @@ export function DailyChart({ days }: { days: Day[] }) {
           // La bulle répète le nom accessible du jour : inutile de la faire lire deux fois.
           <div
             className={css.tip}
-            style={{ left: `${at * 100}%`, translate: `${-at * 100}% 0` }}
+            style={{
+              insetInlineStart: `${at * 100}%`,
+              translate: `calc(${-at * 100}% * var(--way)) 0`,
+            }}
             aria-hidden="true"
           >
             <p>{long.format(parseDay(tip.date))}</p>

@@ -17,7 +17,8 @@
 
 /* Aligné sur le texte de la page, malgré la marge intérieure du bouton. */
 .above {
-  margin: -10px 0 calc(6px - var(--space-6)) -14px;
+  margin-block: -10px calc(6px - var(--space-6));
+  margin-inline: -14px 0;
 }
 
 .bar {

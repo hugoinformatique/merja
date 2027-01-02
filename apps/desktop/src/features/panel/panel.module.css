@@ -46,11 +46,12 @@
   align-items: center;
   gap: 6px;
   min-height: 48px;
-  padding: 8px 10px 6px 16px;
+  padding-block: 8px 6px;
+  padding-inline: 16px 10px;
 }
 
 .head:has(> button:first-child) {
-  padding-left: 10px;
+  padding-inline-start: 10px;
 }
 
 .head > div {
@@ -98,7 +99,7 @@
   border: 0;
   border-radius: var(--radius-s);
   background: none;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -205,7 +206,7 @@
 
 /* La suite d'une ligne de fichier s'aligne sous son texte, après le numéro et le signe. */
 .panel [data-answers] pre > span[data-sign] {
-  padding-left: 62px;
+  padding-inline-start: 62px;
   text-indent: -62px;
 }
 

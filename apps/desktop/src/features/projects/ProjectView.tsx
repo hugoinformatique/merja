@@ -90,9 +90,11 @@ export function ProjectView({
         {git && (
           <span>
             <GitBranch size={15} aria-hidden="true" />
-            {[names.folder(project.path), git.branch ?? text.detached, syncText(git).toLowerCase()]
-              .filter(Boolean)
-              .join(", ")}
+            {t.format.list([
+              names.folder(project.path),
+              git.branch ?? text.detached,
+              syncText(git).toLowerCase(),
+            ])}
           </span>
         )}
         {detail.data?.remote_url && (

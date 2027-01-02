@@ -1,4 +1,5 @@
-import { ArrowLeft, ArrowSquareOut, Plus } from "@phosphor-icons/react";
+import { Plus } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowSquareOut } from "@/ui/directed";
 import { focusManager, QueryClientProvider } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Server, Session } from "@/lib/api";

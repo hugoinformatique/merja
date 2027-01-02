@@ -1,4 +1,4 @@
-import { ArrowSquareOut } from "@phosphor-icons/react";
+import { ArrowSquareOut } from "@/ui/directed";
 import { useEffect, useState } from "react";
 import { useCan } from "@/app/data";
 import { asksYou, labelOf, resumesAlone, talkOf } from "@/app/layout";

@@ -36,7 +36,7 @@
   border: 0;
   border-radius: var(--radius-m);
   background: none;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -225,7 +225,8 @@
 
 /* Aligné sur le texte des autres blocs. */
 .panel .apps {
-  margin: 0 -8px 0 -11px;
+  margin-block: 0;
+  margin-inline: -11px -8px;
 }
 
 .panel section {

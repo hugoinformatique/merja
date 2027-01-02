@@ -1,4 +1,5 @@
-import { GitDiff, MagnifyingGlass, Plus, SidebarSimple } from "@phosphor-icons/react";
+import { GitDiff, MagnifyingGlass, Plus } from "@phosphor-icons/react";
+import { SidebarSimple } from "@/ui/directed";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { askRecap, recapKey } from "@/features/chat/Recap";
 import { ConfigView } from "@/features/config/ConfigView";

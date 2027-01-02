@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ar } from "./ar";
 import { en } from "./en";
 import { fr } from "./fr";
 import { LANGUAGES, speak } from "./language";
@@ -14,9 +15,9 @@ function entries(value: unknown, path = ""): [string, unknown][] {
 }
 
 /** Ce que dit une fonction du catalogue, quelles que soient ses valeurs. */
-function said(value: unknown): string {
+function said(value: unknown, samples: unknown[] = [3, "x", ["x", "y"], true]): string {
   if (typeof value !== "function") return String(value);
-  for (const sample of [3, "x", ["x", "y"], true, { toString: () => "x" }]) {
+  for (const sample of samples) {
     try {
       const args = Array.from({ length: value.length || 1 }, () => sample);
       const result: unknown = (value as (...args: unknown[]) => unknown)(...args);
@@ -33,7 +34,10 @@ afterEach(() => {
   vi.resetModules();
 });
 
-describe.each([["en", en]] as const)("catalogue %s", (_, catalogue) => {
+describe.each([
+  ["en", en],
+  ["ar", ar],
+] as const)("catalogue %s", (_, catalogue) => {
   const french = new Map(entries(fr));
   const translated = new Map(entries(catalogue));
 
@@ -75,13 +79,41 @@ describe.each([["en", en]] as const)("catalogue %s", (_, catalogue) => {
   });
 });
 
+describe("catalogue ar", () => {
+  it("ne garde pas d’anglais", () => {
+    const words = /\b(the|and|your?|to|of|is|are|for|with|this|that|not|on|in|it|can|no)\b/i;
+    const wrong = entries(ar)
+      .map(([path, value]) => `${path} : ${said(value)}`)
+      .filter((line) => words.test(line.slice(line.indexOf(" : "))));
+    expect(wrong).toEqual([]);
+  });
+
+  // Sans isolement, « ~/projets/ » placé dans une phrase arabe s'affiche « /projets/~ ».
+  it("isole les noms placés dans une phrase", () => {
+    const wrong = entries(ar)
+      .filter(([, value]) => typeof value === "function")
+      .map(([path, value]) => `${path} : ${said(value, ["/x/"])}`)
+      .filter((line) => /[\u0600-\u06ff]/.test(line) && /(?<!\u2068)\/x\//.test(line))
+      .filter((line) => !line.startsWith("format."));
+    expect(wrong).toEqual([]);
+  });
+
+  it("emploie la ponctuation arabe", () => {
+    const wrong = entries(ar)
+      .map(([path, value]) => `${path} : ${said(value)}`)
+      .filter((line) => /[\u0600-\u06ff)»\u2069]\s*[,;?]/.test(line));
+    expect(wrong).toEqual([]);
+  });
+});
+
 it("sert le catalogue de la langue réglée avant son chargement", async () => {
   for (const language of LANGUAGES) {
     vi.resetModules();
     const fresh = await import("./language");
     fresh.speak(language);
     const { t } = await import("./text");
-    expect(t.common.cancel).toBe({ fr: "Annuler", en: "Cancel" }[language]);
+    expect(t.common.cancel).toBe({ fr: "Annuler", en: "Cancel", ar: "إلغاء" }[language]);
     expect(document.documentElement.lang).toBe(language);
+    expect(document.documentElement.dir).toBe(language === "ar" ? "rtl" : "ltr");
   }
 });

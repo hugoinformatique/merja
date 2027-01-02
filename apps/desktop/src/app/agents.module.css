@@ -1,6 +1,7 @@
 /* Sous la session, dans l'axe de son icône : une branche par sous-agent, qui tourne vers son nom. */
 .agents {
-  margin: -3px 0 5px 18px;
+  margin-block: -3px 5px;
+  margin-inline: 18px 0;
 }
 
 .agents li {
@@ -35,13 +36,17 @@
   gap: 5px;
   min-width: 0;
   height: 26px;
-  padding: 0 14px 0 4px;
+  padding-block: 0;
+  padding-inline: 4px 14px;
   border: 0;
-  border-radius: var(--pill) 0 0 var(--pill);
+  border-start-start-radius: var(--pill);
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+  border-end-start-radius: var(--pill);
   background: none;
   font-size: var(--text-s);
   color: var(--ink-2);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -83,7 +88,7 @@
 
 @media (hover: hover) {
   .agents button:hover {
-    background: linear-gradient(to right, var(--active), transparent);
+    background: linear-gradient(calc(90deg * var(--way)), var(--active), transparent);
     color: var(--ink);
   }
 }

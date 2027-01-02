@@ -28,7 +28,7 @@
 .markdown :is(ul, ol) {
   display: grid;
   gap: 0.3em;
-  padding-left: 1.45em;
+  padding-inline-start: 1.45em;
 }
 
 .markdown ul {
@@ -57,7 +57,8 @@
   float: left;
   width: 0.72em;
   height: 0.72em;
-  margin: 0.44em 0 0 -1.3em;
+  margin-block: 0.44em 0;
+  margin-inline: -1.3em 0;
   border-radius: 50%;
   background: var(--water-deep);
 }
@@ -98,7 +99,8 @@
 
 .code pre {
   max-height: 420px;
-  padding: 14px 46px 14px 18px;
+  padding-block: 14px;
+  padding-inline: 18px 46px;
   overflow: auto;
   border-radius: inherit;
   font-size: var(--text-s);
@@ -108,7 +110,7 @@
 .code > button {
   position: absolute;
   top: 6px;
-  right: 6px;
+  inset-inline-end: 6px;
 }
 
 .code [data-tone="comment"] {
@@ -145,11 +147,17 @@
 }
 
 .table td:first-child {
-  border-radius: 12px 0 0 12px;
+  border-start-start-radius: 12px;
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+  border-end-start-radius: 12px;
 }
 
 .table td:last-child {
-  border-radius: 0 12px 12px 0;
+  border-start-start-radius: 0;
+  border-start-end-radius: 12px;
+  border-end-end-radius: 12px;
+  border-end-start-radius: 0;
 }
 
 .table th {

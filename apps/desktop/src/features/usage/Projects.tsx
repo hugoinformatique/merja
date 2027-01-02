@@ -51,7 +51,7 @@ export function ByProject({
               <i style={{ width: `${Math.max(1.5, (100 * total) / most)}%` }} aria-hidden="true" />
               <span>
                 {project.name ?? text.outside}
-                <small>{project.tools.map(({ tool }) => toolName(tool)).join(", ")}</small>
+                <small>{t.format.list(project.tools.map(({ tool }) => toolName(tool)))}</small>
               </span>
               <span>
                 {text.dayTotal(count(total))}

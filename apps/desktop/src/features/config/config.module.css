@@ -53,7 +53,7 @@
 }
 
 .row[open] .caret {
-  rotate: 90deg;
+  rotate: calc(90deg * var(--way));
 }
 
 .main {
@@ -89,7 +89,7 @@
   flex: none;
   gap: var(--space-4);
   max-width: 45%;
-  text-align: right;
+  text-align: end;
 }
 
 .aside > * {
@@ -100,7 +100,8 @@
   display: grid;
   grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
   gap: var(--space-1) var(--space-3);
-  padding: 0 0 var(--space-4) calc(11px + var(--space-3));
+  padding-block: 0 var(--space-4);
+  padding-inline: calc(11px + var(--space-3)) 0;
 }
 
 .pair {
@@ -142,7 +143,7 @@
   border: 0;
   border-radius: var(--radius-m);
   background: none;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   overflow-wrap: anywhere;
 }
@@ -227,8 +228,8 @@
   .aside {
     flex-basis: 100%;
     max-width: none;
-    padding-left: calc(11px + var(--space-3));
-    text-align: left;
+    padding-inline-start: calc(11px + var(--space-3));
+    text-align: start;
   }
 
   .detail {
@@ -277,7 +278,8 @@
   }
 
   .list > li > button {
-    margin: 0 0 var(--space-3) calc(11px + var(--space-3));
+    margin-block: 0 var(--space-3);
+    margin-inline: calc(11px + var(--space-3)) 0;
   }
 }
 

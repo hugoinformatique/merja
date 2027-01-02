@@ -1,4 +1,4 @@
-import { ArrowLeft } from "@phosphor-icons/react";
+import { ArrowLeft } from "@/ui/directed";
 import { useEffect, useRef, useState } from "react";
 import { useCan, useHome, useProjects } from "@/app/data";
 import { homeOf, type View } from "@/app/layout";

@@ -42,7 +42,7 @@ export function origin(
 ): string {
   const scope = t.config.scope[item.scope].toLowerCase();
   const where = item.project_path ? `${scope} ${folder(item.project_path)}` : scope;
-  return [toolName(item.tool), where, accountName(item.account_id)].filter(Boolean).join(", ");
+  return t.format.list([toolName(item.tool), where, accountName(item.account_id)]);
 }
 
 export function Problems({

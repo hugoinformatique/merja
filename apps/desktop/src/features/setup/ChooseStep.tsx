@@ -1,4 +1,4 @@
-import { ArrowSquareOut } from "@phosphor-icons/react";
+import { ArrowSquareOut } from "@/ui/directed";
 import { useQuery } from "@tanstack/react-query";
 import { Fragment, useId, useState } from "react";
 import type { Offer, Offers } from "@/lib/api";

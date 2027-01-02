@@ -1,4 +1,4 @@
-import { CaretRight } from "@phosphor-icons/react";
+import { CaretRight } from "@/ui/directed";
 import { useState } from "react";
 import type { Schemas } from "@/lib/api";
 import { t } from "@/lib/text";

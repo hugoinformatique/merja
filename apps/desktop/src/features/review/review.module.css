@@ -47,7 +47,7 @@
 .files li > input {
   position: absolute;
   top: 11px;
-  left: 18px;
+  inset-inline-start: 18px;
   z-index: 1;
 }
 
@@ -66,7 +66,8 @@
   align-items: center;
   gap: 10px;
   min-height: 36px;
-  padding: 4px 18px 4px 46px;
+  padding-block: 4px;
+  padding-inline: 46px 18px;
   font-family: var(--mono);
   font-size: var(--text-s);
   cursor: pointer;
@@ -74,7 +75,7 @@
 }
 
 .files[data-plain] summary {
-  padding-left: 18px;
+  padding-inline-start: 18px;
 }
 
 .files summary::-webkit-details-marker {
@@ -109,15 +110,17 @@
 }
 
 .files details > p {
-  padding: 2px 18px 10px 46px;
+  padding-block: 2px 10px;
+  padding-inline: 46px 18px;
 }
 
 .files[data-plain] details > p {
-  padding-left: 18px;
+  padding-inline-start: 18px;
 }
 
 .fix {
-  margin: 2px 18px 8px 32px;
+  margin-block: 2px 8px;
+  margin-inline: 32px 18px;
 }
 
 /* Reste à portée pendant la lecture. Opaque : la page est masquée en haut, le verre n'y floute rien. */

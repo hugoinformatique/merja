@@ -35,7 +35,8 @@
         "installMode": "currentUser",
         "languages": [
           "French",
-          "English"
+          "English",
+          "Arabic"
         ],
         "displayLanguageSelector": false,
         "installerIcon": "icons/icon.ico"

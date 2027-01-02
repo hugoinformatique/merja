@@ -121,13 +121,11 @@ export function SwitchAccount({
               role="radio"
               className={css.choice}
               aria-checked={other.id === chosen?.id}
-              aria-label={[
+              aria-label={t.format.list([
                 nameOf(other),
                 other.id === advised && t.usage.quota.advised,
                 out && text.loggedOut,
-              ]
-                .filter(Boolean)
-                .join(", ")}
+              ])}
               aria-describedby={
                 out
                   ? undefined

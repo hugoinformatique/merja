@@ -20,7 +20,10 @@
   --inset: 8px;
   --bar: 52px;
   --side: 270px;
-  /* Place des boutons de fenêtre : à gauche sur Mac, à droite sur Windows (`windows.css`). */
+  /* Sens de la lecture : 1 vers la droite, -1 vers la gauche. Ce que les propriétés logiques ne savent pas dire. */
+  --way: 1;
+
+  /* Place des boutons de fenêtre, au début et à la fin : voir aussi `windows.css`. */
   --lights: 92px;
   --caption: 0px;
   --radius-s: 8px;
@@ -195,4 +198,19 @@
     --edge: #8d98a4;
     --line: rgb(255 255 255 / 24%);
   }
+}
+
+[dir="rtl"] {
+  --way: -1;
+}
+
+/* Code et terminal, au milieu d'une page qui se lit de droite à gauche. */
+[dir="ltr"] {
+  --way: 1;
+}
+
+/* Le Mac garde ses boutons à gauche : là où finit la barre du contenu. */
+:root[dir="rtl"]:not([data-system="windows"]) {
+  --lights: 10px;
+  --caption: 82px;
 }

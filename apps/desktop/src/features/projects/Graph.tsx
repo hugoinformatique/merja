@@ -82,7 +82,11 @@ export function Graph({
                   )}
                 </svg>
                 {!item && (
-                  <span className={css.work} style={{ left: x(row.lane) }} data-tint={row.tint}>
+                  <span
+                    className={css.work}
+                    style={{ insetInlineStart: x(row.lane) }}
+                    data-tint={row.tint}
+                  >
                     {working ? <Pulse size={16} /> : <i />}
                   </span>
                 )}

@@ -1,4 +1,4 @@
-import { ArrowSquareOut } from "@phosphor-icons/react";
+import { ArrowSquareOut } from "@/ui/directed";
 import { client } from "@/lib/server";
 import { t } from "@/lib/text";
 import { transport } from "@/lib/transport";

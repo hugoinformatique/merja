@@ -1,4 +1,4 @@
-import { CaretRight } from "@phosphor-icons/react";
+import { CaretRight } from "@/ui/directed";
 import { useState } from "react";
 import { Section } from "@/app/Page";
 import { useAccounts } from "@/features/tools/signIn";

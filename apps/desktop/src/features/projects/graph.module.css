@@ -26,6 +26,7 @@
 
 .lanes svg {
   display: block;
+  scale: var(--way) 1;
   overflow: visible;
 }
 
@@ -136,7 +137,7 @@
 }
 
 .told small svg {
-  margin-left: 5px;
+  margin-inline-start: 5px;
   vertical-align: -2px;
 }
 

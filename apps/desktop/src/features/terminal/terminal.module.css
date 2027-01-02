@@ -9,7 +9,8 @@
 
 .screen {
   position: absolute;
-  inset: calc(var(--head, 0px) + 8px) 4px 8px 16px;
+  inset-block: calc(var(--head, 0px) + 8px) 8px;
+  inset-inline: 16px 4px;
   opacity: 0;
   transition: opacity 160ms var(--out);
 }
@@ -40,9 +41,9 @@
 .strip {
   position: absolute;
   z-index: 2;
-  right: 0;
+  inset-inline-end: 0;
   bottom: 18px;
-  left: 0;
+  inset-inline-start: 0;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -50,14 +51,15 @@
   max-width: calc(100% - 32px);
   margin: 0 auto;
   min-height: 40px;
-  padding: 4px 5px 4px 18px;
+  padding-block: 4px;
+  padding-inline: 18px 5px;
   border-radius: var(--pill);
   background: var(--thick);
   animation: rise 220ms var(--out);
 }
 
 .strip[data-plain] {
-  padding-right: 18px;
+  padding-inline-end: 18px;
 }
 
 @keyframes rise {
@@ -71,11 +73,12 @@
   position: absolute;
   z-index: 3;
   top: calc(var(--head, 0px) + 4px);
-  right: 8px;
+  inset-inline-end: 8px;
   display: flex;
   align-items: center;
   gap: 2px;
-  padding: 4px 4px 4px 16px;
+  padding-block: 4px;
+  padding-inline: 16px 4px;
   border-radius: var(--pill);
   background: var(--thick);
 }

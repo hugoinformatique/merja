@@ -77,6 +77,9 @@ kbd,
 output {
   font-family: var(--mono);
   font-variant-ligatures: none;
+  /* Un chemin ou une commande se lit de gauche à droite dans toutes les langues. */
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
 code,

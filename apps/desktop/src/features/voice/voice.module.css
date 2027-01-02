@@ -12,6 +12,8 @@
   min-width: 0;
   height: 26px;
   color: var(--accent);
+  /* Le son avance dans le sens de la lecture. */
+  scale: var(--way) 1;
   mask: linear-gradient(90deg, transparent, #000 48px);
 }
 

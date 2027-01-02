@@ -1,4 +1,4 @@
-import { ArrowSquareOut } from "@phosphor-icons/react";
+import { ArrowSquareOut } from "@/ui/directed";
 import { Page, Section } from "@/app/Page";
 import { Logo } from "@/features/tools/icons";
 import type { Service, ServiceIncident } from "@/lib/api";

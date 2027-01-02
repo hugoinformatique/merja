@@ -1,4 +1,5 @@
-import { AppWindow, ArrowUpRight, BracketsCurly } from "@phosphor-icons/react";
+import { AppWindow, BracketsCurly } from "@phosphor-icons/react";
+import { ArrowUpRight } from "@/ui/directed";
 import type { Port } from "@/lib/api";
 import { t } from "@/lib/text";
 import { Button, Spinner } from "@/ui";

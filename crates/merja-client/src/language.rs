@@ -1,5 +1,5 @@
 //! Langue de l'app : celle du système, ou celle choisie dans les réglages.
-//! Un système ni français ni anglais affiche l'anglais.
+//! Un système qui parle une autre langue que celles de Merja affiche l'anglais.
 
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -13,6 +13,7 @@ pub enum Language {
     System,
     Fr,
     En,
+    Ar,
 }
 
 /// La langue réellement affichée.
@@ -21,6 +22,7 @@ pub enum Language {
 pub enum Spoken {
     Fr,
     En,
+    Ar,
 }
 
 impl Spoken {
@@ -29,6 +31,7 @@ impl Spoken {
         match self {
             Self::Fr => "fr",
             Self::En => "en",
+            Self::Ar => "ar",
         }
     }
 }
@@ -59,9 +62,14 @@ impl Language {
         match self {
             Self::Fr => Spoken::Fr,
             Self::En => Spoken::En,
+            Self::Ar => Spoken::Ar,
             Self::System => {
                 let tongue = locale.split(['-', '_', '.']).next().unwrap_or_default();
-                if tongue.eq_ignore_ascii_case("fr") { Spoken::Fr } else { Spoken::En }
+                match tongue.to_ascii_lowercase().as_str() {
+                    "fr" => Spoken::Fr,
+                    "ar" => Spoken::Ar,
+                    _ => Spoken::En,
+                }
             }
         }
     }
@@ -76,8 +84,11 @@ mod tests {
         for locale in ["fr", "fr-FR", "fr_CA.UTF-8", "FR-be"] {
             assert_eq!(Language::System.spoken(locale), Spoken::Fr, "{locale}");
         }
+        for locale in ["ar", "ar-EG", "ar_MA.UTF-8"] {
+            assert_eq!(Language::System.spoken(locale), Spoken::Ar, "{locale}");
+        }
         // « fro » (ancien français) ou « fry » (frison) ne sont pas du français.
-        for locale in ["en-GB", "de-DE", "fry-NL", "C", ""] {
+        for locale in ["en-GB", "de-DE", "fry-NL", "arn-CL", "C", ""] {
             assert_eq!(Language::System.spoken(locale), Spoken::En, "{locale}");
         }
         assert_eq!(Language::En.spoken("fr-FR"), Spoken::En);

@@ -1,4 +1,4 @@
-import { ArrowLeft, CaretRight } from "@phosphor-icons/react";
+import { ArrowLeft, CaretRight } from "@/ui/directed";
 import { useState, type ReactNode } from "react";
 import { Page, Section } from "@/app/Page";
 import { context, Problems, toolName } from "@/features/config/shared";

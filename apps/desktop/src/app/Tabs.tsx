@@ -3,6 +3,7 @@ import { useEffect, useRef, type KeyboardEvent } from "react";
 import { KindIcon } from "@/features/tools/icons";
 import type { Names } from "@/features/projects/trees";
 import type { Project, Session } from "@/lib/api";
+import { next, previous } from "@/lib/language";
 import { t } from "@/lib/text";
 import { Drop } from "@/ui/Water";
 import { homeOf, isVisitor, labelOf } from "./layout";
@@ -28,7 +29,7 @@ export function Tabs({
   const list = useRef<HTMLDivElement>(null);
   const reachable = current ?? sessions[0]?.id;
   const move = (event: KeyboardEvent) => {
-    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    const step = { [next()]: 1, [previous()]: -1 }[event.key];
     if (!step) return;
     const tabs = [...(list.current?.querySelectorAll<HTMLElement>("[role=tab]") ?? [])];
     const at = tabs.indexOf(document.activeElement as HTMLElement);

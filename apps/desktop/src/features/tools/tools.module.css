@@ -65,7 +65,7 @@
 
 .job,
 .accounts {
-  margin-left: 32px;
+  margin-inline-start: 32px;
 }
 
 .job {
@@ -127,7 +127,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 14px 14px 22px;
+  padding-block: 14px;
+  padding-inline: 22px 14px;
 }
 
 .login header > div {

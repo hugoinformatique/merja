@@ -2,19 +2,20 @@
 
 [English](../en/languages.md) · [Index](README.md)
 
-Merja parle français et anglais. Le français s'écrit en premier ; toute autre langue doit fournir les mêmes entrées.
+Merja parle français, anglais et arabe. Le français s'écrit en premier ; toute autre langue doit fournir les mêmes entrées.
 
 ## Quelle langue s'affiche
 
 - **Mac et Windows** : celle du système. **Réglages → Langue** en change, menus compris.
 - **iPhone, iPad, Apple Watch** : celle de l'appareil. iOS permet d'en changer pour Merja seule, dans ses propres réglages.
-- Un système ni en français ni en anglais affiche l'anglais.
+- Un système dans une autre langue affiche l'anglais.
+- **Agent Linux** : français ou anglais. À une app en arabe, il répond en anglais : la plupart des terminaux dessinent mal l'arabe.
 
 ## Où sont les mots
 
 | Partie | Fichiers |
 | --- | --- |
-| Mac et Windows | `apps/desktop/src/lib/fr`, `apps/desktop/src/lib/en` |
+| Mac et Windows | `apps/desktop/src/lib/fr`, puis `en` et `ar` à côté |
 | Menus et icône de la barre de menus | `apps/desktop/src-tauri/src/words.rs`, `locales/` pour le micro |
 | iPhone, widgets, montre | `tr("…")` dans le code ; traductions dans `apps/ios/MerjaKit/Sources/MerjaKit/Resources` |
 | Ce qu'iOS lit lui-même : Siri, autorisations, textes de secours des notifications | catalogues `.xcstrings` |
@@ -33,4 +34,17 @@ ancienne version relit.
 - Ni point dans les titres et les boutons, ni tiret long, ni point d'exclamation. Orthographe américaine, guillemets et apostrophes courbes.
 - « Sign in » pour un compte, « connect » pour un serveur. « Can't » et « don't » conviennent, pas « we » : Merja s'appelle « Merja ».
 
-Le glossaire français-anglais est dans [la page anglaise](../en/languages.md#glossary).
+## Écrire en arabe
+
+- Arabe standard moderne, court et simple, comme dans les apps d'un téléphone. Masculin singulier quand on s'adresse au lecteur.
+- Boutons et menus sont des noms d'action : « إضافة خادم », « حذف », « إلغاء ». Une consigne est à l'impératif : « اختر مجلدًا ».
+- Ponctuation arabe : « ، » « ؛ » « ؟ ». Ni point dans les titres et les boutons, ni tiret, ni point d'exclamation. Pas de voyelles,
+  sauf le tanwin et la chadda qui lèvent un doute.
+- Chiffres de 0 à 9. Les noms de produits, de commandes, de fichiers et de protocoles restent en lettres latines : Claude Code,
+  GitHub, SSH, VPS.
+- Un nom, un chemin ou une commande placé dans une phrase passe par `name()` : sans lui, ses barres et ses points changent de côté.
+- Un nombre passe par `plural()`, qui prend les cinq formes : « جلسة واحدة », « جلستان », « 3 جلسات », « 11 جلسة », « 100 جلسة ».
+- Dans le code, `margin-inline-start` plutôt que `margin-left`, et `directed.tsx` pour une icône qui montre un côté.
+  Code, chemins et terminaux restent de gauche à droite.
+
+Le glossaire des trois langues est dans [la page anglaise](../en/languages.md#glossary).

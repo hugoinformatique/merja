@@ -3,7 +3,6 @@ import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { Tooltip } from "@base-ui/react/tooltip";
 import {
-  CaretRight,
   CaretUpDown,
   Check,
   Copy,
@@ -13,6 +12,7 @@ import {
   Warning,
   WarningCircle,
 } from "@phosphor-icons/react";
+import { CaretRight } from "./directed";
 import {
   useEffect,
   useId,
@@ -25,6 +25,7 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
+import { next as forward, previous } from "@/lib/language";
 import { MAC } from "@/lib/platform";
 import { t } from "@/lib/text";
 import type { Failure } from "@/lib/transport";
@@ -255,7 +256,7 @@ export function Segments<Value extends string>({
   const reached = options.find((option) => option.value === value)?.value ?? options[0]?.value;
   const group = useRef<HTMLDivElement>(null);
   const move = (event: KeyboardEvent) => {
-    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+    const step = { [forward()]: 1, ArrowDown: 1, [previous()]: -1, ArrowUp: -1 }[event.key];
     if (!step) return;
     event.preventDefault();
     const at = options.findIndex((option) => option.value === value);

@@ -64,7 +64,7 @@ export function syncText(branch: Pick<Schemas["Branch"], "upstream" | "ahead" | 
     branch.ahead ? text.ahead(branch.ahead) : "",
     branch.behind ? text.behind(branch.behind) : "",
   ].filter(Boolean);
-  return parts.join(", ") || text.upToDate;
+  return t.format.list(parts) || text.upToDate;
 }
 
 /** `name` : celui que l'utilisateur a choisi pour ce dossier de travail. */

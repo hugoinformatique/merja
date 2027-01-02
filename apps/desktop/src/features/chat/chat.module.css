@@ -49,7 +49,10 @@
   justify-self: end;
   max-width: min(560px, 86%);
   padding: 11px 18px 12px;
-  border-radius: 24px 24px 9px 24px;
+  border-start-start-radius: 24px;
+  border-start-end-radius: 24px;
+  border-end-end-radius: 9px;
+  border-end-start-radius: 24px;
   background: var(--water-deep);
   line-height: 1.5;
   white-space: pre-wrap;
@@ -131,7 +134,7 @@
   from {
     opacity: 0;
     transform: translateY(8px) scale(0.98);
-    transform-origin: right bottom;
+    transform-origin: calc(50% + 50% * var(--way)) bottom;
   }
 }
 
@@ -168,7 +171,7 @@
   align-items: center;
   gap: 14px;
   min-height: 24px;
-  padding-left: 2px;
+  padding-inline-start: 2px;
   color: var(--ink-2);
 }
 
@@ -201,7 +204,7 @@
   grid-template-columns: minmax(0, 1fr);
   justify-items: start;
   gap: 5px;
-  margin-left: -7px;
+  margin-inline-start: -7px;
   font-size: var(--text-m);
 }
 
@@ -233,7 +236,8 @@
   align-items: center;
   gap: 5px;
   min-height: 32px;
-  padding: 0 14px 0 0;
+  padding-block: 0;
+  padding-inline: 0 14px;
   border: 0;
   border-radius: var(--pill);
   background: none;
@@ -250,7 +254,7 @@
 
 [aria-expanded="true"] > .caret,
 [aria-expanded="true"] > .bead > .caret {
-  rotate: 90deg;
+  rotate: calc(90deg * var(--way));
 }
 
 .steps {
@@ -266,11 +270,12 @@
   gap: 5px;
   width: 100%;
   min-height: 32px;
-  padding: 0 12px 0 0;
+  padding-block: 0;
+  padding-inline: 0 12px;
   border: 0;
   border-radius: 16px;
   background: none;
-  text-align: left;
+  text-align: start;
 }
 
 button.step {
@@ -288,7 +293,7 @@ button.step {
 .subject {
   flex: 1 1 0;
   min-width: 40px;
-  margin-left: 5px;
+  margin-inline-start: 5px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -297,16 +302,16 @@ button.step {
 }
 
 .step > :is(.aside, .sums) {
-  margin-left: 8px;
+  margin-inline-start: 8px;
 }
 
 :is(.step, .lane) > .caret {
   width: 11px;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .step > .subject ~ .caret {
-  margin-left: 8px;
+  margin-inline-start: 8px;
 }
 
 .sums {
@@ -329,7 +334,8 @@ button.step {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
-  padding: 4px 0 12px 45px;
+  padding-block: 4px 12px;
+  padding-inline: 45px 0;
 }
 
 @keyframes settle {
@@ -361,7 +367,8 @@ button.step {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 18px;
-  padding: 0 0 6px 45px;
+  padding-block: 0 6px;
+  padding-inline: 45px 0;
 }
 
 .touched li {
@@ -451,7 +458,8 @@ button.step {
   display: block;
   width: max-content;
   min-width: 100%;
-  padding: 0 16px 0 0;
+  padding-block: 0;
+  padding-inline: 0 16px;
   white-space: pre;
 }
 
@@ -460,7 +468,7 @@ button.step {
   width: 36px;
   color: var(--ink-3);
   font-style: normal;
-  text-align: right;
+  text-align: end;
   user-select: none;
 }
 
@@ -513,11 +521,12 @@ button.step {
   gap: 5px;
   width: 100%;
   min-height: 48px;
-  padding: 4px 12px 4px 0;
+  padding-block: 4px;
+  padding-inline: 0 12px;
   border: 0;
   border-radius: 24px;
   background: none;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -525,7 +534,7 @@ button.step {
   flex: 1;
   display: grid;
   min-width: 0;
-  padding-left: 4px;
+  padding-inline-start: 4px;
 }
 
 .told > * {
@@ -543,7 +552,7 @@ button.step {
 }
 
 .lane > .caret {
-  margin-left: 8px;
+  margin-inline-start: 8px;
 }
 
 .lane small {
@@ -574,15 +583,16 @@ button.step {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 7px 22px 7px 7px;
+  padding-block: 7px;
+  padding-inline: 7px 22px;
 }
 
 /* --- La base : on y écrit, ou on y répond */
 .dock {
   position: absolute;
-  right: 0;
+  inset-inline-end: 0;
   bottom: 14px;
-  left: 0;
+  inset-inline-start: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
@@ -633,7 +643,7 @@ button.step {
   border: 0;
   border-radius: 14px;
   background: none;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -666,7 +676,7 @@ button.step {
   position: absolute;
   z-index: 1;
   bottom: var(--dock);
-  left: 44px;
+  inset-inline-start: 44px;
   width: 48px;
   height: 8px;
 }
@@ -678,7 +688,7 @@ button.step {
 .down {
   width: 34px;
   min-height: 34px;
-  margin-left: auto;
+  margin-inline-start: auto;
   background: var(--thick);
   animation: settle 200ms var(--out);
 }
@@ -763,7 +773,7 @@ button.step {
 .tray button {
   position: absolute;
   top: -5px;
-  right: -5px;
+  inset-inline-end: -5px;
   display: grid;
   place-items: center;
   width: 22px;
@@ -803,7 +813,7 @@ button.step {
   align-items: center;
   gap: 8px;
   min-height: 32px;
-  padding-left: 14px;
+  padding-inline-start: 14px;
 }
 
 .queue header p {
@@ -829,7 +839,8 @@ button.step {
   align-items: center;
   gap: 10px;
   min-height: 36px;
-  padding: 0 2px 0 14px;
+  padding-block: 0;
+  padding-inline: 14px 2px;
   border-radius: 18px;
   counter-increment: turn;
   animation: settle 200ms var(--out);
@@ -1136,7 +1147,8 @@ button.step {
 .refusal {
   display: flex;
   gap: 8px;
-  padding: 4px 4px 4px 18px;
+  padding-block: 4px;
+  padding-inline: 18px 4px;
   border-radius: var(--pill);
   background: var(--sunken);
   animation: settle 200ms var(--out);
@@ -1164,11 +1176,12 @@ button.step {
   gap: 12px;
   width: 100%;
   min-height: 42px;
-  padding: 9px 14px 10px 10px;
+  padding-block: 9px 10px;
+  padding-inline: 10px 14px;
   border: 0;
   border-radius: 21px;
   background: none;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   transition: background-color 160ms var(--out);
 }
@@ -1277,7 +1290,8 @@ button.step {
   max-width: 220px;
   height: auto;
   min-height: 46px;
-  padding: 6px 36px 6px 12px;
+  padding-block: 6px;
+  padding-inline: 12px 36px;
   border-radius: 12px;
   background: var(--fill);
 }
@@ -1310,7 +1324,7 @@ button.step {
 
 .tray li.file button {
   top: calc(50% - 11px);
-  right: 8px;
+  inset-inline-end: 8px;
 }
 
 .files {
@@ -1416,7 +1430,7 @@ button.step {
 }
 
 .asked button {
-  margin-left: -12px;
+  margin-inline-start: -12px;
 }
 
 .asked p[data-open] {
@@ -1459,7 +1473,7 @@ button.step {
   background: none;
   color: inherit;
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -1470,7 +1484,7 @@ button.step {
 }
 
 .proofs i {
-  margin-left: 3px;
+  margin-inline-start: 3px;
   color: var(--ink-3);
   font-style: normal;
 }

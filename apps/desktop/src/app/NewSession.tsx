@@ -350,13 +350,11 @@ export function NewSessionDialog({
               role="radio"
               className={css.choice}
               aria-checked={choice.key === chosen?.key}
-              aria-label={[
+              aria-label={t.format.list([
                 choice.name,
                 choice.advice && t.usage.quota.advised,
                 choice.ready === false && text.toInstall,
-              ]
-                .filter(Boolean)
-                .join(", ")}
+              ])}
               aria-describedby={
                 [
                   choice.advice && `choice-${choice.key}-reason`,

@@ -57,7 +57,7 @@
   font-size: var(--text-s);
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
-  text-align: left;
+  text-align: start;
 }
 
 .rest > span {

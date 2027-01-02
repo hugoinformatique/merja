@@ -1,3 +1,4 @@
+import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -5,6 +6,7 @@ import { App } from "./app/App";
 import { Caption } from "./app/Caption";
 import { Panel } from "./features/panel/Panel";
 import { watchPanel } from "./features/panel/shown";
+import { rtl } from "./lib/language";
 import { WINDOWS } from "./lib/platform";
 import { listen } from "./lib/server";
 
@@ -23,8 +25,10 @@ export function start(root: HTMLElement): void {
   if (WINDOWS) document.documentElement.dataset.system = "windows";
   createRoot(root).render(
     <StrictMode>
-      {panel ? <Panel /> : <App />}
-      {WINDOWS && !panel && <Caption />}
+      <DirectionProvider direction={rtl() ? "rtl" : "ltr"}>
+        {panel ? <Panel /> : <App />}
+        {WINDOWS && !panel && <Caption />}
+      </DirectionProvider>
     </StrictMode>,
   );
 }

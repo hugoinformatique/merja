@@ -1118,5 +1118,4 @@ export const fr = {
   points,
   search,
   issues,
-  plural,
 };

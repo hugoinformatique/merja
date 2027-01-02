@@ -1,4 +1,5 @@
-import { ArrowClockwise, CaretLeft } from "@phosphor-icons/react";
+import { ArrowClockwise } from "@phosphor-icons/react";
+import { CaretLeft } from "@/ui/directed";
 import { useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { isActive, labelOf } from "@/app/layout";
@@ -40,7 +41,7 @@ export function ReviewView({
   onAsk: (session: string) => void;
 }) {
   const name = useNames(server, [project.id]).folder(folder ?? project.path);
-  const where = [project.name, name].filter(Boolean).join(", ");
+  const where = t.format.list([project.name, name]);
   const place = folder ? `?folder=${encodeURIComponent(folder)}` : "";
   const path = `/v1/projects/${project.id}`;
   // Hors du cache commun : un fichier ne doit pas changer sous les yeux de qui le lit.

@@ -1,10 +1,5 @@
-import {
-  ArrowSquareOut,
-  CaretLeft,
-  CheckCircle,
-  CircleDashed,
-  WarningCircle,
-} from "@phosphor-icons/react";
+import { CheckCircle, CircleDashed, WarningCircle } from "@phosphor-icons/react";
+import { ArrowSquareOut, CaretLeft } from "@/ui/directed";
 import { useState, type ReactNode } from "react";
 import { chats } from "@/app/layout";
 import { useChoices, type Launch } from "@/app/NewSession";

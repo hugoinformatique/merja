@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "@phosphor-icons/react";
+import { ArrowUpRight } from "@/ui/directed";
 import { useId, useState } from "react";
 import type { Schemas } from "@/lib/api";
 import { api, client, useAction } from "@/lib/server";

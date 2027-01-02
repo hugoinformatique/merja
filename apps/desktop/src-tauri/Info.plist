@@ -2,7 +2,9 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <!-- Les langues que macOS propose pour Merja dans ses réglages. Les phrases traduites sont dans locales/. -->
+  <!-- Les langues que macOS propose pour Merja dans ses réglages. Les phrases traduites sont dans locales/.
+       L'arabe se choisit dans Merja : annoncé ici, il ferait passer les boutons de la fenêtre à droite, où
+       leur place, réglée dans tauri.conf.json, ne vaut plus. -->
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleLocalizations</key>

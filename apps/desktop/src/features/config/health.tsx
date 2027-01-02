@@ -141,9 +141,7 @@ export function OtherServers({
     <li key={`${other.account_id} ${other.name}`} className={css.plain}>
       <span className={css.main}>
         <strong>{other.name.replace(/^claude\.ai |^plugin:[^:]*:/, "")}</strong>
-        <span>
-          {[toolName(other.tool), ctx.accountName(other.account_id)].filter(Boolean).join(", ")}
-        </span>
+        <span>{t.format.list([toolName(other.tool), ctx.accountName(other.account_id)])}</span>
       </span>
       <span className={css.aside}>
         {other.state === "needs_login" ? (

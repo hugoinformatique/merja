@@ -1,4 +1,4 @@
-import { ArrowSquareOut, CaretLeft } from "@phosphor-icons/react";
+import { ArrowSquareOut, CaretLeft } from "@/ui/directed";
 import { useState } from "react";
 import { useSessions } from "@/app/data";
 import { Page, Section } from "@/app/Page";

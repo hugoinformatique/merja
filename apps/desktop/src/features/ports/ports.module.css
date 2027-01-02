@@ -5,11 +5,12 @@
   width: 100%;
   min-width: 0;
   height: 30px;
-  padding: 0 8px 0 11px;
+  padding-block: 0;
+  padding-inline: 11px 8px;
   border: 0;
   border-radius: var(--pill);
   background: none;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -42,7 +43,8 @@
   flex: none;
   gap: 3px;
   min-height: 24px;
-  padding: 0 8px 0 10px;
+  padding-block: 0;
+  padding-inline: 10px 8px;
   background: var(--active);
 }
 
@@ -52,7 +54,8 @@
   align-items: center;
   gap: 3px;
   height: 20px;
-  padding: 0 7px 0 9px;
+  padding-block: 0;
+  padding-inline: 9px 7px;
   border-radius: var(--pill);
   background: var(--active);
   color: var(--ink);

@@ -230,7 +230,7 @@ function AccountRow({
   const plain = account.default && account.label === t.shell.session.kinds[account.tool];
   const connected = account.login === "logged_in";
   const ending = daysLeft(account) !== undefined;
-  const who = [account.identity, account.plan].filter(Boolean).join(", ");
+  const who = t.format.list([account.identity, account.plan]);
   const failure = signIn.error ?? remove.error;
   return (
     <li className={css.account}>

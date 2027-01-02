@@ -33,7 +33,7 @@ export function countsOf({ passed, failed, skipped }: Proof): string | undefined
     !!failed && text.counts.failed(failed),
     !!skipped && text.counts.skipped(skipped),
   ].filter(Boolean);
-  return said.length ? said.join(", ") : undefined;
+  return said.length ? t.format.list(said) : undefined;
 }
 
 /** Il reste quelque chose à demander à l'outil. */

@@ -1,6 +1,5 @@
 import {
   CalendarBlank,
-  CaretRight,
   ChartBar,
   Clock,
   DotsThree,
@@ -12,8 +11,8 @@ import {
   Heartbeat,
   PlugsConnected,
   Plus,
-  SidebarSimple,
 } from "@phosphor-icons/react";
+import { CaretRight, SidebarSimple } from "@/ui/directed";
 import { useEffect, useRef, type ReactNode } from "react";
 import { PortRows } from "@/features/ports/PortButton";
 import { appsOf, type Apps } from "@/features/ports/ports";

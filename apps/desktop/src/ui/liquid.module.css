@@ -30,6 +30,7 @@
 
 .shore {
   position: absolute;
+  scale: var(--way) 1;
   z-index: -1;
   inset: 0;
   width: 100%;

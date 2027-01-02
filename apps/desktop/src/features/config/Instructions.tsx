@@ -1,4 +1,4 @@
-import { ArrowLeft } from "@phosphor-icons/react";
+import { ArrowLeft } from "@/ui/directed";
 import { useEffect, useRef, useState } from "react";
 import type { Schemas } from "@/lib/api";
 import { since } from "@/lib/format";

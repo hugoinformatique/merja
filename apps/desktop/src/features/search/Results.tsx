@@ -103,11 +103,11 @@ function Row({
         <span className={css.head}>
           <span className={css.name}>{found.name ?? text.unnamed}</span>
           <span className={css.meta}>
-            {[
+            {t.format.list([
               t.shell.session.kinds[kind],
               where,
               found.last_at_ms == null ? text.unknownDate : date(found.last_at_ms),
-            ].join(", ")}
+            ])}
           </span>
         </span>
         {hit && (

@@ -155,9 +155,68 @@ const EN: Words = Words {
     },
 };
 
+// Le nombre change la forme du nom : un, deux, de trois à dix, puis au-delà. Les chiffres restent ceux de l'app.
+const AR: Words = Words {
+    #[cfg(target_os = "macos")]
+    menu: Bar {
+        about: "حول Merja",
+        update: "البحث عن تحديث…",
+        settings: "الإعدادات…",
+        hide: "إخفاء Merja",
+        hide_others: "إخفاء الآخرين",
+        show_all: "إظهار الكل",
+        quit: "إنهاء Merja",
+        session: "الجلسة",
+        new_session: "جلسة جديدة…",
+        new_terminal: "طرفية جديدة",
+        close: "إغلاق علامة التبويب",
+        edit: "تحرير",
+        undo: "تراجع",
+        redo: "إعادة",
+        cut: "قص",
+        copy: "نسخ",
+        paste: "لصق",
+        select_all: "تحديد الكل",
+        find: "بحث في الجلسة",
+        view: "عرض",
+        palette: "الانتقال إلى…",
+        mode: "التبديل بين المحادثة والطرفية",
+        sidebar: "الشريط الجانبي",
+        inspector: "تغييرات المشروع",
+        fullscreen: "ملء الشاشة",
+        window: "نافذة",
+        minimize: "تصغير",
+        zoom: "تكبير/تصغير",
+        previous: "علامة التبويب السابقة",
+        next: "علامة التبويب التالية",
+    },
+    open: "فتح Merja",
+    #[cfg(windows)]
+    settings: "الإعدادات",
+    #[cfg(windows)]
+    update: "البحث عن تحديث",
+    quit: "إنهاء Merja",
+    done: "Merja: انتهى العمل",
+    working: |count| match (count, count % 100) {
+        (1, _) => "Merja: وكيل واحد يعمل".to_owned(),
+        (2, _) => "Merja: وكيلان يعملان".to_owned(),
+        (_, 3..=10) => format!("Merja: {count} وكلاء يعملون"),
+        (_, 11..) => format!("Merja: {count} وكيلًا يعملون"),
+        _ => format!("Merja: {count} وكيل يعملون"),
+    },
+    asking: |count| match (count, count % 100) {
+        (1, _) => "Merja: رد واحد مطلوب".to_owned(),
+        (2, _) => "Merja: ردّان مطلوبان".to_owned(),
+        (_, 3..=10) => format!("Merja: {count} ردود مطلوبة"),
+        (_, 11..) => format!("Merja: {count} ردًا مطلوبًا"),
+        _ => format!("Merja: {count} رد مطلوب"),
+    },
+};
+
 pub const fn of(spoken: Spoken) -> &'static Words {
     match spoken {
         Spoken::Fr => &FR,
         Spoken::En => &EN,
+        Spoken::Ar => &AR,
     }
 }

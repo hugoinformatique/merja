@@ -1,7 +1,6 @@
 import {
   Brain,
   Check,
-  CaretRight,
   FileText,
   Globe,
   ListChecks,
@@ -15,6 +14,7 @@ import {
   Wrench,
   type Icon,
 } from "@phosphor-icons/react";
+import { CaretRight } from "@/ui/directed";
 import { memo, useEffect, useId, useState, type ReactNode } from "react";
 import type { ChatAgent, ChatItem, ChatTool } from "@/lib/api";
 import { count, lasting } from "@/lib/format";
@@ -97,7 +97,7 @@ function Detail({ tool }: { tool: ChatTool }) {
       {tool.answers.map(({ question, answers }) => (
         <p key={question} className={css.answer}>
           <span>{question}</span>
-          <strong>{answers.length > 0 ? answers.join(", ") : text.noAnswer}</strong>
+          <strong>{answers.length > 0 ? t.format.list(answers) : text.noAnswer}</strong>
         </p>
       ))}
       {tool.output &&

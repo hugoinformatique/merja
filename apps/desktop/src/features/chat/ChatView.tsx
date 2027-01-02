@@ -1,4 +1,5 @@
-import { ArrowDown, ArrowLeft, Robot } from "@phosphor-icons/react";
+import { ArrowDown, Robot } from "@phosphor-icons/react";
+import { ArrowLeft } from "@/ui/directed";
 import {
   useEffect,
   useLayoutEffect,

@@ -1062,5 +1062,4 @@ export const en = {
   points,
   search,
   issues,
-  plural,
 };

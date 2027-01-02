@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { rtl } from "@/lib/language";
 import { cameByKey } from "@/lib/press";
 import css from "./liquid.module.css";
 import {
@@ -67,7 +68,7 @@ export function Drop({ selector, radius = 99 }: { selector: string; radius?: num
 const SWELL = 190;
 
 /**
- * La rive : le contenu, à droite, déborde sous la ligne choisie de la barre latérale. Quand le choix
+ * La rive : le contenu déborde sous la ligne choisie de la barre latérale, à sa gauche. En arabe tout est retourné. Quand le choix
  * change, le débordement se retire, voyage le long du bord comme une vague et regonfle à l'arrivée.
  * Tout en bas, le coin de `[data-shore-sheet]`, à côté du parent, s'efface pour la recevoir.
  */
@@ -95,7 +96,9 @@ export function Shore({ selector }: { selector: string }) {
         half: box.height / 2,
         edge: area.width,
         floor: area.height,
-        reach: (area.right - box.left) * Math.min(1, Math.max(0, shown)) ** 0.7,
+        reach:
+          (rtl() ? box.right - area.left : area.right - box.left) *
+          Math.min(1, Math.max(0, shown)) ** 0.7,
       };
     };
     const draw = (state: NonNullable<typeof wave.current>, goal: ReturnType<typeof measure>) => {
@@ -103,7 +106,7 @@ export function Shore({ selector }: { selector: string }) {
       const reach = Math.max(0, state.reach.at / (1 + (speed / 520) ** 2));
       if (reach < 0.5) {
         path.removeAttribute("d");
-        sheet?.style.removeProperty("border-bottom-left-radius");
+        sheet?.style.removeProperty("border-end-start-radius");
         return;
       }
       const shape = shore({
@@ -116,7 +119,7 @@ export function Shore({ selector }: { selector: string }) {
       });
       path.setAttribute("d", shape.path);
       if (sheet)
-        sheet.style.borderBottomLeftRadius = `min(var(--radius-xl), ${shape.corner.toFixed(1)}px)`;
+        sheet.style.borderEndStartRadius = `min(var(--radius-xl), ${shape.corner.toFixed(1)}px)`;
     };
     const place = (jump: boolean) => {
       const goal = measure();
@@ -156,7 +159,7 @@ export function Shore({ selector }: { selector: string }) {
       wave.current?.stop?.();
       beside
         ?.querySelector<HTMLElement>("[data-shore-sheet]")
-        ?.style.removeProperty("border-bottom-left-radius");
+        ?.style.removeProperty("border-end-start-radius");
     };
   }, []);
   return (

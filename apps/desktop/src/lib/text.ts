@@ -1,3 +1,4 @@
+import { ar } from "./ar";
 import { en } from "./en";
 import { fr } from "./fr";
 import { spoken } from "./language";
@@ -15,4 +16,4 @@ type Translated<T> = T extends string
 export type Catalogue = Translated<typeof fr>;
 
 /** Textes de l'interface, dans la langue réglée avant le chargement de ce module. */
-export const t: Catalogue = { fr, en }[spoken()];
+export const t: Catalogue = { fr, en, ar }[spoken()];

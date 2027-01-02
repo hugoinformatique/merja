@@ -1,4 +1,5 @@
-import { ArrowUUpLeft, DotsThree, GitDiff, PencilSimple, Trash } from "@phosphor-icons/react";
+import { DotsThree, GitDiff, PencilSimple, Trash } from "@phosphor-icons/react";
+import { ArrowUUpLeft } from "@/ui/directed";
 import { useState } from "react";
 import { useCan, useHome } from "@/app/data";
 import { Section } from "@/app/Page";

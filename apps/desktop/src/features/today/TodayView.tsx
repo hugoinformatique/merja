@@ -1,4 +1,4 @@
-import { CaretLeft, CaretRight } from "@phosphor-icons/react";
+import { CaretLeft, CaretRight } from "@/ui/directed";
 import { useState } from "react";
 import { useCan } from "@/app/data";
 import { resumesAlone, type View } from "@/app/layout";

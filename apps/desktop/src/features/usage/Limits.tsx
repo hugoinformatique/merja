@@ -22,12 +22,10 @@ export function AccountLimits({
 }) {
   const label = account?.label ?? toolName(usage.tool);
   const plan = usage.plan ?? account?.plan;
-  const about = [
+  const about = t.format.list([
     label === toolName(usage.tool) ? null : toolName(usage.tool),
     plan ? text.plan(plan) : null,
-  ]
-    .filter(Boolean)
-    .join(", ");
+  ]);
   const rates = usage.rate_limits;
   const windows = rates
     ? [...new Set([FIVE_HOURS, SEVEN_DAYS, ...rates.limits.map((l) => l.window_minutes)])].sort(

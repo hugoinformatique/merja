@@ -133,14 +133,16 @@
 .script pre {
   max-height: 320px;
   overflow: auto;
-  padding: 12px 48px 12px 14px;
+  padding-block: 12px;
+  padding-inline: 14px 48px;
   font-size: var(--text-s);
   line-height: 1.6;
 }
 
 .script button {
   position: absolute;
-  inset: 8px 8px auto auto;
+  inset-block: 8px auto;
+  inset-inline: auto 8px;
 }
 
 .actions {

@@ -59,7 +59,7 @@
   border: 0;
   border-radius: calc(var(--radius-xl) - 6px);
   background: none;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -185,6 +185,6 @@
 .settled {
   flex: 1;
   align-self: center;
-  padding-left: 6px;
+  padding-inline-start: 6px;
   color: var(--ok);
 }

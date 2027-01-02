@@ -14,8 +14,10 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  margin: var(--inset) 0 var(--inset) var(--inset);
-  padding: 74px 16px 14px 24px;
+  margin-block: var(--inset);
+  margin-inline: var(--inset) 0;
+  padding-block: 74px 14px;
+  padding-inline: 24px 16px;
   overflow: hidden;
 }
 
@@ -44,7 +46,7 @@
 .stop::after {
   content: "";
   position: absolute;
-  left: 6.5px;
+  inset-inline-start: 6.5px;
   top: 18px;
   bottom: -2px;
   width: 3px;
@@ -131,7 +133,8 @@
 
 .leave {
   flex: none;
-  margin: auto auto 0 -12px;
+  margin-block: auto 0;
+  margin-inline: -12px auto;
 }
 
 .stage {
@@ -284,7 +287,7 @@
   border: 0;
   border-radius: 28px;
   background: var(--sunken);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -456,7 +459,7 @@
 .offers li button > span + span {
   flex-grow: 1.25;
   text-wrap: balance;
-  text-align: right;
+  text-align: end;
   font-variant-numeric: tabular-nums;
 }
 
@@ -511,7 +514,7 @@
 .pendingMark {
   width: 6px;
   height: 6px;
-  margin-left: 6px;
+  margin-inline-start: 6px;
   border-radius: 50%;
   background: var(--line-strong);
 }
@@ -526,12 +529,13 @@
 /* Dans une fenêtre étroite, le trajet cède de la place à l'étape. */
 @media (max-width: 960px) {
   .rail {
-    padding: 66px 12px 8px 18px;
+    padding-block: 66px 8px;
+    padding-inline: 18px 12px;
   }
 
   .leave {
     padding: 0 8px;
-    margin-left: -8px;
+    margin-inline-start: -8px;
   }
 
   .stage {

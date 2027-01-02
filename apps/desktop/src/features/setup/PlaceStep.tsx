@@ -1,4 +1,5 @@
-import { CaretRight, Cloud, Desktop, Question } from "@phosphor-icons/react";
+import { Cloud, Desktop, Question } from "@phosphor-icons/react";
+import { CaretRight } from "@/ui/directed";
 import { t } from "@/lib/text";
 import { Step } from "./Setup";
 import css from "./setup.module.css";

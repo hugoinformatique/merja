@@ -36,7 +36,8 @@
 
 .moments {
   display: grid;
-  padding: 3px 8px 3px 16px;
+  padding-block: 3px;
+  padding-inline: 16px 8px;
   border-radius: var(--radius-l);
   background: var(--sunken);
 }

@@ -68,7 +68,7 @@
   border: 0;
   border-radius: 17px;
   background: none;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   transition: background-color 160ms var(--out);
 }
@@ -225,7 +225,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 4px 0 2px 31px;
+  margin-block: 4px 2px;
+  margin-inline: 31px 0;
 }
 
 .choices {
@@ -317,7 +318,7 @@
 }
 
 .talk header small {
-  margin-left: auto;
+  margin-inline-start: auto;
   font-size: var(--text-s);
   color: var(--ink-2);
 }
@@ -371,10 +372,10 @@
 @media (max-width: 720px) {
   .state {
     max-width: 38%;
-    text-align: right;
+    text-align: end;
   }
 
   .act {
-    margin-left: 0;
+    margin-inline-start: 0;
   }
 }
