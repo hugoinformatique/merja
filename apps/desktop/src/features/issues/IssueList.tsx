@@ -96,7 +96,7 @@ function Lists({
       <button type="button" onClick={() => onOpen(project, issue.number)}>
         <CircleDashed size={17} aria-hidden="true" />
         <span className={css.what}>
-          <strong>{issue.title}</strong>
+          <strong dir="auto">{issue.title}</strong>
           <small>
             {text.by(
               issue.number,

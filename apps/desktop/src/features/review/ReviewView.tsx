@@ -92,7 +92,7 @@ export function ReviewView({
       )}
       {saved && (
         <Notice title={text.saved(saved.short_hash)}>
-          <p>{saved.subject}</p>
+          <p dir="auto">{saved.subject}</p>
         </Notice>
       )}
       {session && isActive(session) && <Notice title={text.working}>{text.workingBody}</Notice>}

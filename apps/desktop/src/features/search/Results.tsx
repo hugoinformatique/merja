@@ -101,7 +101,9 @@ function Row({
       <KindIcon of={{ kind }} />
       <span className={css.what}>
         <span className={css.head}>
-          <span className={css.name}>{found.name ?? text.unnamed}</span>
+          <span className={css.name} dir="auto">
+            {found.name ?? text.unnamed}
+          </span>
           <span className={css.meta}>
             {t.format.list([
               t.shell.session.kinds[kind],

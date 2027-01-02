@@ -160,7 +160,9 @@ export function Sidebar({
           onClick={() => onShow({ kind: "project", id: project.id })}
         >
           <Folder size={16} aria-hidden="true" />
-          <span className={css.name}>{project.name}</span>
+          <span className={css.name} dir="auto">
+            {project.name}
+          </span>
           <Changes project={project} />
         </button>
         <span className={css.more}>
@@ -381,7 +383,7 @@ function SessionRow({
           onClick={onShow}
         >
           <KindIcon of={session} />
-          <span className={css.name}>
+          <span className={css.name} dir="auto">
             {labelOf(session)}
             {copy && <small>{copy}</small>}
           </span>

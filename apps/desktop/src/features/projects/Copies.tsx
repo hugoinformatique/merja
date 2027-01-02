@@ -72,8 +72,12 @@ export function Copies({
           return (
             <li key={copy.path}>
               <span className={css.copy} title={copy.name ? path : undefined}>
-                {copy.name ? <span>{copy.name}</span> : <code>{path}</code>}
-                {copy.note && <small title={copy.note}>{copy.note}</small>}
+                {copy.name ? <span dir="auto">{copy.name}</span> : <code>{path}</code>}
+                {copy.note && (
+                  <small dir="auto" title={copy.note}>
+                    {copy.note}
+                  </small>
+                )}
               </span>
               <span className={css.side}>
                 {copy.branch ?? text.detached}

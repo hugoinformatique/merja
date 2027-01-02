@@ -24,7 +24,7 @@ export function Page({
       <div className={css.inner}>
         {above && <div className={css.above}>{above}</div>}
         <header className={css.bar} data-tauri-drag-region>
-          <h1 ref={heading} tabIndex={-1} data-long={long || undefined}>
+          <h1 ref={heading} dir="auto" tabIndex={-1} data-long={long || undefined}>
             {title}
           </h1>
           {actions}

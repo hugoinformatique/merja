@@ -107,7 +107,7 @@ export function TodayView({
               {project.commits.map((commit) => (
                 <li key={commit.hash}>
                   <time>{hourOf(commit.committed_at_ms)}</time>
-                  <span>{commit.subject}</span>
+                  <span dir="auto">{commit.subject}</span>
                   <code>{commit.short_hash}</code>
                 </li>
               ))}
@@ -176,7 +176,7 @@ function Conversations({
             <KindIcon of={{ kind: one.kind }} />
             <span className={css.body}>
               <span className={css.head}>
-                <strong>{one.name ?? text.unnamed}</strong>
+                <strong dir="auto">{one.name ?? text.unnamed}</strong>
                 <small data-state={one.state}>
                   {one.state === "done" &&
                   sessions.some((alive) => alive.id === one.session_id && resumesAlone(alive))
@@ -187,13 +187,13 @@ function Conversations({
               {one.asked && one.asked !== one.name && (
                 <span className={css.said}>
                   <small>{text.asked}</small>
-                  <span>{one.asked}</span>
+                  <span dir="auto">{one.asked}</span>
                 </span>
               )}
               {one.answered && (
                 <span className={css.said}>
                   <small>{text.answered}</small>
-                  <span>{one.answered}</span>
+                  <span dir="auto">{one.answered}</span>
                 </span>
               )}
             </span>

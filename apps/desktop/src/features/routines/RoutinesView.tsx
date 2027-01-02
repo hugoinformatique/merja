@@ -156,7 +156,7 @@ export function RoutinesView({ server, onShow }: { server: string; onShow: (view
             return (
               <li key={item.id} data-off={!item.enabled || undefined}>
                 <button type="button" id={`routine-${item.id}`} onClick={() => setOpened(item.id)}>
-                  <strong>{item.name}</strong>
+                  <strong dir="auto">{item.name}</strong>
                   <span>
                     {[...summary(item), placeOf(item, projects, names, home)].join(" · ")}
                   </span>
@@ -251,7 +251,9 @@ function Detail({
       </div>
       {run.error && <FailureNotice failure={run.error} />}
       <Section title={text.request}>
-        <p className={css.request}>{routine.text}</p>
+        <p className={css.request} dir="auto">
+          {routine.text}
+        </p>
       </Section>
       <Section title={text.runs}>
         {routine.runs.length === 0 ? (
@@ -263,7 +265,7 @@ function Detail({
                 <div>
                   <strong>{opening(moment(one.at_ms))}</strong>
                   <span data-tone={toneOf(one)}>{outcomeText(one)}</span>
-                  {one.summary && <p>{one.summary}</p>}
+                  {one.summary && <p dir="auto">{one.summary}</p>}
                 </div>
                 {one.session_id && (
                   <Button onClick={() => onShow({ kind: "session", id: one.session_id! })}>

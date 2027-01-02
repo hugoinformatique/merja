@@ -324,7 +324,7 @@ export function Composer({
                 /{command.name}
                 {command.argument_hint && <em> {command.argument_hint}</em>}
               </span>
-              <small>{command.description}</small>
+              <small dir="auto">{command.description}</small>
               {command.terminal && <small>{text.inTerminal}</small>}
             </li>
           ))}

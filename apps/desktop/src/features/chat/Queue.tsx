@@ -109,7 +109,9 @@ export function Waiting({
           const pictures = item.text ? images : 0;
           return (
             <li key={item.id}>
-              <span title={label}>{label}</span>
+              <span dir="auto" title={label}>
+                {label}
+              </span>
               {item.text && files > 0 && (
                 <small aria-label={text.files(files)}>
                   <File size={14} aria-hidden="true" />

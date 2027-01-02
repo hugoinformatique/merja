@@ -59,8 +59,11 @@ const Entry = memo(function Entry({
   if (content.type === "user") {
     const said = attached(content.text);
     const bubble = (
-      <div className={css.mine} data-selectable>
-        <span className="visually-hidden">{t.format.labelled(text.you)}</span>
+      <div className={css.mine} dir="auto" data-selectable>
+        {/* Son propre sens : ce mot de l'app ne décide pas de celui du message. */}
+        <span className="visually-hidden" dir="auto">
+          {t.format.labelled(text.you)}
+        </span>
         {said.text}
         <Files files={said.files} />
         {content.images > 0 && <small>{text.images(content.images)}</small>}
@@ -94,7 +97,7 @@ const Entry = memo(function Entry({
       {long && content.text ? (
         <pre data-selectable>{content.text}</pre>
       ) : (
-        <span>{content.text ?? text.notices[content.kind]}</span>
+        <span dir="auto">{content.text ?? text.notices[content.kind]}</span>
       )}
     </div>
   );
@@ -152,7 +155,7 @@ export function Thread({
         ),
       )}
       {outgoing.map((message) => (
-        <div key={message.id} className={css.mine} data-pending>
+        <div key={message.id} className={css.mine} dir="auto" data-pending>
           {message.images.length > 0 && (
             <span className={css.pictures}>
               {message.images.map(({ key, thumb }) => (

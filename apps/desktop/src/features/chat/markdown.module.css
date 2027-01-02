@@ -6,6 +6,10 @@
   overflow-wrap: anywhere;
 }
 
+.markdown [dir="auto"] {
+  text-align: start;
+}
+
 .markdown p {
   white-space: pre-line;
 }

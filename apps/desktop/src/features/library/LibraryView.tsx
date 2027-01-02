@@ -358,7 +358,7 @@ function Installed({
             {installed.map((skill) => (
               <li key={skill.id} className={css.owned}>
                 <span className={css.main}>
-                  <strong>{skill.name}</strong>
+                  <strong dir="auto">{skill.name}</strong>
                   <span>
                     {text.from(
                       skill.source,

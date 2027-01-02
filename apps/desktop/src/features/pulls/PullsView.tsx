@@ -177,7 +177,7 @@ export function PullRows({
             <button type="button" onClick={() => onOpen(project, pull.number)}>
               <Icon size={17} aria-hidden="true" data-tone={toneOf(stand)} />
               <span className={css.what}>
-                <strong>{pull.title}</strong>
+                <strong dir="auto">{pull.title}</strong>
                 <small>
                   {text.by(
                     pull.number,

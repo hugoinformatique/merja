@@ -53,9 +53,9 @@ export function PromptSettings({
           {prompts.data?.map((prompt) => (
             <li key={prompt.id}>
               <div>
-                <strong>{prompt.name}</strong>
+                <strong dir="auto">{prompt.name}</strong>
                 <small>{scope(prompt.project_path)}</small>
-                <p>{prompt.text}</p>
+                <p dir="auto">{prompt.text}</p>
               </div>
               {can("routines") && (
                 <IconButton

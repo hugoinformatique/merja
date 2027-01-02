@@ -96,7 +96,7 @@ export function Graph({
                   className={css.told}
                   title={`${item.commit.subject}\n${item.commit.short_hash}`}
                 >
-                  <span>{item.commit.subject}</span>
+                  <span dir="auto">{item.commit.subject}</span>
                   <small>
                     {refs.map((ref) => (
                       <strong

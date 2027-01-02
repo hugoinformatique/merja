@@ -64,7 +64,7 @@ export function Agents({
                   <X size={11} weight="bold" />
                 )}
               </span>
-              <span className={css.name}>
+              <span className={css.name} dir="auto">
                 {name}
                 <span className="visually-hidden">, {text.states[agent.state]}</span>
               </span>

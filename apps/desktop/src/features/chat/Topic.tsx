@@ -54,7 +54,7 @@ export function TopicCard({
   return (
     <section className={css.topic} aria-label={text.title} key={topic.created_at_ms}>
       <p className={css.faint}>{text.title}</p>
-      <h2>{topic.title}</h2>
+      <h2 dir="auto">{topic.title}</h2>
       <Request request={topic.request} />
       {decide.error && <FailureNotice failure={decide.error} />}
       <div className={css.choose}>

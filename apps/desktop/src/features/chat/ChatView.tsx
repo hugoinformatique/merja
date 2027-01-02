@@ -560,7 +560,7 @@ function AgentThread({
     <section className={css.inside} aria-label={text.agentThread(name)}>
       <header>
         {about?.state === "running" ? <Pulse size={22} /> : <Robot size={18} aria-hidden="true" />}
-        <h2>{name}</h2>
+        <h2 dir="auto">{name}</h2>
         {made && <span className={css.aside}>{made}</span>}
       </header>
       {error && <FailureNotice failure={error} />}

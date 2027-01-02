@@ -80,6 +80,7 @@ output {
   /* Un chemin ou une commande se lit de gauche à droite dans toutes les langues. */
   direction: ltr;
   unicode-bidi: isolate;
+  text-align: match-parent;
 }
 
 code,
@@ -137,4 +138,17 @@ pre,
     transition-duration: 1ms !important;
     animation-duration: 1ms !important;
   }
+}
+
+/*
+ * Ce que l'utilisateur et ses agents écrivent garde le sens de sa propre langue. Dans une liste il s'aligne
+ * comme le reste de l'écran ; une réponse entière et un champ, eux, suivent leur texte.
+ */
+[dir="auto"] {
+  text-align: match-parent;
+}
+
+textarea,
+input {
+  unicode-bidi: plaintext;
 }

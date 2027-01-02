@@ -22,7 +22,12 @@ export type Block =
   | { type: "code"; language: string; text: string }
   | { type: "list"; start: number | undefined; items: ListItem[] }
   | { type: "quote"; blocks: Block[] }
-  | { type: "table"; head: string[]; rows: string[][]; align: ("left" | "right" | "center")[] }
+  | {
+      type: "table";
+      head: string[];
+      rows: string[][];
+      align: ("start" | "left" | "right" | "center")[];
+    }
   | { type: "rule" };
 
 const FENCE = /^(\s*)(`{3,}|~{3,})\s*([\w+#.-]*)/;
@@ -89,7 +94,13 @@ function read(lines: string[]): Block[] {
     if (line().includes("|") && DIVIDER.test(lines[at + 1] ?? "") && lines[at + 1]?.includes("-")) {
       const head = cells(line());
       const align = cells(lines[at + 1] ?? "").map((cell) =>
-        cell.endsWith(":") ? (cell.startsWith(":") ? "center" : "right") : "left",
+        cell.endsWith(":")
+          ? cell.startsWith(":")
+            ? "center"
+            : "right"
+          : cell.startsWith(":")
+            ? "left"
+            : "start",
       );
       if (align.length === head.length) {
         at += 2;

@@ -80,8 +80,8 @@ export function PromptPicker({
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => onPick(prompt)}
           >
-            <span>{prompt.name}</span>
-            <small>{prompt.text}</small>
+            <span dir="auto">{prompt.name}</span>
+            <small dir="auto">{prompt.text}</small>
           </li>
         ))}
       </ul>

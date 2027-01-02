@@ -97,7 +97,7 @@ export function SkillSheet({
         </>
       }
     >
-      <p>{target.summary ?? skill?.description ?? ""}</p>
+      <p dir="auto">{target.summary ?? skill?.description ?? ""}</p>
       {failure && !offline && (
         <FailureNotice
           failure={failure}
@@ -145,7 +145,7 @@ export function SkillSheet({
           )}
           <div>
             <Disclosure label={text.read}>
-              {target.summary && skill.description && <p>{skill.description}</p>}
+              {target.summary && skill.description && <p dir="auto">{skill.description}</p>}
               <Technical>{skill.content}</Technical>
               {skill.truncated && <p className={css.quiet}>{text.cut}</p>}
             </Disclosure>

@@ -162,7 +162,9 @@ function ElseWhere({
               {question.options.length > 0 && (
                 <ul>
                   {question.options.map((option) => (
-                    <li key={option.label}>{option.label}</li>
+                    <li key={option.label} dir="auto">
+                      {option.label}
+                    </li>
                   ))}
                 </ul>
               )}
@@ -389,7 +391,9 @@ function Questions({
   return (
     <div className={css.questions} data-answers tabIndex={-1} onKeyDown={press}>
       <header>
-        <h3 id={title}>{question.question}</h3>
+        <h3 id={title} dir="auto">
+          {question.question}
+        </h3>
         {questions.length > 1 ? (
           <span>{text.position(at + 1, questions.length)}</span>
         ) : (
@@ -421,9 +425,9 @@ function Questions({
                 <span className={css.mark} aria-hidden="true">
                   {checked ? <Check size={12} weight="bold" /> : index + 1}
                 </span>
-                <span>
+                <span dir="auto">
                   {option.label}
-                  {option.description && <small>{option.description}</small>}
+                  {option.description && <small dir="auto">{option.description}</small>}
                 </span>
               </button>
             );

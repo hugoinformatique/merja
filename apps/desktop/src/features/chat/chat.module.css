@@ -49,14 +49,16 @@
   justify-self: end;
   max-width: min(560px, 86%);
   padding: 11px 18px 12px;
-  border-start-start-radius: 24px;
-  border-start-end-radius: 24px;
-  border-end-end-radius: 9px;
-  border-end-start-radius: 24px;
+  border-radius: 24px 24px 9px;
   background: var(--water-deep);
   line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* Le coin serré est du côté de l'écran, quel que soit le sens du message. */
+:global(:root[dir="rtl"]) .mine {
+  border-radius: 24px 24px 24px 9px;
 }
 
 /* L'action reste hors de vue tant qu'on ne s'approche pas de la demande, souris ou clavier. */

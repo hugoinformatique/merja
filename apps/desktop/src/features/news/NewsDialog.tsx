@@ -99,7 +99,9 @@ function Notes({ release, open }: { release: Release; open?: Open | undefined })
   const fresh = here.filter(({ kind }) => kind === "new");
   return (
     <div className={css.notes}>
-      <p className={css.summary}>{release.title}</p>
+      <p className={css.summary} dir="auto">
+        {release.title}
+      </p>
       {fresh.length > 0 && (
         <ul className={css.fresh}>
           {fresh.map((item) => {
@@ -107,8 +109,8 @@ function Notes({ release, open }: { release: Release; open?: Open | undefined })
             return (
               <li key={item.title}>
                 <div>
-                  <strong>{item.title}</strong>
-                  <p>{item.body}</p>
+                  <strong dir="auto">{item.title}</strong>
+                  <p dir="auto">{item.body}</p>
                 </div>
                 {go && (
                   <Button variant="plain" aria-label={text.tryLabel(item.title)} onClick={go}>

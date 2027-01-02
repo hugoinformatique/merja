@@ -19,7 +19,11 @@ function spans(nodes: Inline[]): ReactNode {
       case "text":
         return node.text;
       case "code":
-        return <code key={index}>{node.text}</code>;
+        return (
+          <code key={index} dir="ltr">
+            {node.text}
+          </code>
+        );
       case "strong":
         return <strong key={index}>{spans(node.children)}</strong>;
       case "em":
@@ -66,13 +70,17 @@ function render(blocks: Block[]): ReactNode {
       case "heading": {
         const Tag = HEADINGS[block.level - 1] ?? "h6";
         return (
-          <Tag key={index} data-level={block.level}>
+          <Tag key={index} dir="auto" data-level={block.level}>
             {text(block.text)}
           </Tag>
         );
       }
       case "paragraph":
-        return <p key={index}>{text(block.text)}</p>;
+        return (
+          <p key={index} dir="auto">
+            {text(block.text)}
+          </p>
+        );
       case "code":
         return (
           <Code key={index} language={block.language}>
@@ -82,7 +90,7 @@ function render(blocks: Block[]): ReactNode {
       case "list": {
         const Tag = block.start === undefined ? "ul" : "ol";
         return (
-          <Tag key={index} start={block.start}>
+          <Tag key={index} dir="auto" start={block.start}>
             {block.items.map((item, at) => (
               <li key={at} data-checked={item.checked}>
                 {render(item.blocks)}
@@ -92,11 +100,15 @@ function render(blocks: Block[]): ReactNode {
         );
       }
       case "quote":
-        return <blockquote key={index}>{render(block.blocks)}</blockquote>;
+        return (
+          <blockquote key={index} dir="auto">
+            {render(block.blocks)}
+          </blockquote>
+        );
       case "table":
         return (
           <div key={index} className={css.table} tabIndex={0}>
-            <table>
+            <table dir="auto">
               <thead>
                 <tr>
                   {block.head.map((cell, at) => (

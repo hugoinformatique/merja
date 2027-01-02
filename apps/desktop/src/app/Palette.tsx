@@ -118,7 +118,9 @@ export function Palette({
                       onSelect={run(() => onShow({ kind: "session", id: session.id }))}
                     >
                       <KindIcon of={session} />
-                      <span className={css.name}>{labelOf(session)}</span>
+                      <span className={css.name} dir="auto">
+                        {labelOf(session)}
+                      </span>
                       <span className={css.meta}>
                         {names.session(session) ?? homeOf(session, projects)?.name}
                       </span>
@@ -136,7 +138,9 @@ export function Palette({
                       onSelect={run(() => onShow({ kind: "project", id: project.id }))}
                     >
                       <Folder size={16} aria-hidden="true" />
-                      <span className={css.name}>{project.name}</span>
+                      <span className={css.name} dir="auto">
+                        {project.name}
+                      </span>
                       <span className={css.meta}>{project.git?.branch}</span>
                     </Command.Item>
                   ))}

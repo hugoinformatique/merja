@@ -77,7 +77,7 @@ export function Tabs({
                 onKeyDown={(event) => event.key === "Delete" && onClose(session.id)}
               >
                 <KindIcon of={session} size={15} />
-                <span className={css.name}>
+                <span className={css.name} dir="auto">
                   {labelOf(session)}
                   {detail.length > 0 && <small>{detail.join(" · ")}</small>}
                 </span>
