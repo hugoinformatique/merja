@@ -15,7 +15,7 @@ const PARTS = {
   views: ["App/Views"],
   app: ["App", "Island", "Notice", "Shared", "Watch"],
 };
-const FORMS = { en: ["one", "other"], ar: ["zero", "one", "two", "few", "many", "other"] };
+const FORMS = { en: ["one", "other"], ar: ["one", "two", "few", "many", "other"] };
 const FRENCH =
   /[éèêàâçùûôîïœÉÈÀÇ«»’]|\b(le|la|les|un|une|des|du|est|sont|pas|pour|avec|dans|sur|votre|vos|cette|ce|et|ou|qui|que|aucune?|plus|sans|par|toutes?|tous|nouvelle|ouvrir|fermer|envoyer|annuler|choisir|serveur|compte|ajouter|retirer|modifier|lancer|jamais|toujours)\b/i;
 
