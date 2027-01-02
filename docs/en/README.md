@@ -8,6 +8,7 @@
 - [The agent: build, install, troubleshoot](agent.md)
 - [What Merja does with each tool](tools.md)
 - [Drive the agent from another program](driving.md)
+- [Languages: where the words are, how to translate](languages.md)
 - [Publish a version: signing and GitHub secrets](publishing.md)
 - [Architecture (French)](../../ARCHITECTURE.md)
 - [Plan (French)](../../PLAN.md)

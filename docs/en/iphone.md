@@ -3,7 +3,8 @@
 [Français](../fr/iphone.md) · [Index](README.md) · [The Mac app](app.md) · [The agent](agent.md)
 
 The app talks directly to the agent on your server, over its Tailscale address. No Merja service sits in
-between. It requires iOS 26.1. Its interface is in French.
+between. It requires iOS 26.1. It speaks English and French, following the iPhone's language; iOS lets you change it
+for Merja alone, in its own settings. The English version has not been compiled yet.
 
 **Status on 26/12/2026**: tried in a simulator, on the demo and against a fake agent, then installed on a real
 iPhone through TestFlight, in internal testing. It is not open to the public. What remains to be proven is listed [below](#not-proven-yet).
@@ -12,7 +13,7 @@ iPhone through TestFlight, in internal testing. It is not open to the public. Wh
 
 1. Install Tailscale on the iPhone and sign in with the account you use on the Mac.
 2. Open Merja on the iPhone and leave the welcome screen open. It announces the server it found: check its name, then tap
-   *Oui, relier*.
+   *Yes, connect*.
 
 ### How the server is found
 
@@ -20,8 +21,8 @@ iOS does not let an app see the other machines of the Tailscale network. So the 
 and only an iPhone of the same owner. The Mac app does it too, as long as it is open. The iPhone app only listens on its
 welcome screen and in its scanner, and never outside its Tailscale address.
 
-It takes a few seconds after *Ajouter un iPhone* on the Mac or `merja-agent pair`. Otherwise up to ten seconds on the first
-day, then up to a minute. Calls stop once a second device is connected: for another iPhone, use *Ajouter un iPhone*.
+It takes a few seconds after *Add an iPhone* on the Mac or `merja-agent pair`. Otherwise up to ten seconds on the first
+day, then up to a minute. Calls stop once a second device is connected: for another iPhone, use *Add an iPhone*.
 
 If your Tailscale access rules keep your servers from calling your devices, leave the Mac app open, or add a rule that
 allows port 7411 to your devices. A server with a Tailscale tag (`tag:…`) knows its owner from the devices already
@@ -31,7 +32,7 @@ connected through Tailscale.
 
 1. Show the code, either way:
    - on the server, in a terminal: `merja-agent pair`;
-   - on the Mac: *Réglages → Appareils autorisés → Ajouter un iPhone*.
+   - on the Mac: *Settings → Authorized devices → Add an iPhone*.
 2. In Merja on the iPhone, scan the code. It works once and expires after five minutes.
 
 Without a camera, copy the link under the code and paste it in the app's scanner.
@@ -42,7 +43,7 @@ its own token, kept in this device's Keychain. It can be revoked from the Mac or
 ### Setting up a server without a computer
 
 You need a Linux server (a VPS or a machine at home), its user and password, and Tailscale on the iPhone. On the welcome
-screen or in the settings, tap *Configurer un serveur* (set up a server):
+screen or in the settings, tap *Set up a server*:
 
 1. **Pick the machine.** Merja offers those that answer over SSH on your Wi-Fi, and those of your Tailscale network with a
    common name (`ubuntu`, `raspberrypi`, `proxmox`…). Otherwise, type its name or IP address. `user@address` and
@@ -51,8 +52,7 @@ screen or in the settings, tap *Configurer un serveur* (set up a server):
    gives you the line to paste at your hosting provider or in `~/.ssh/authorized_keys`. With Tailscale SSH, nothing is asked.
 3. **Read what Merja found**, then install. If Tailscale is missing on the server, the app opens a terminal with the command
    already written: you are the one who runs it and types your password.
-4. **The iPhone links by itself**, without a QR code. What remains is installing Claude Code or Codex, in *Réglages → Outils IA*
-   (settings, AI tools).
+4. **The iPhone links by itself**, without a QR code. What remains is installing Claude Code or Codex, in *Settings → AI tools*.
 
 A server that already has Merja is neither reinstalled nor updated: the iPhone links to it.
 
@@ -78,15 +78,15 @@ and sends notifications by itself. It starts again with the server if the latter
 The Mac app installs the agent it carries. If it is older than the one on the server, it replaces it and the iPhone loses
 live tracking and notifications: keep both apps on the same version.
 
-**Updating the agent without the Mac.** *Réglages → État du serveur* (settings, server status) shows the agent's version and the
-published one. "Installer la version …" (install) asks for your consent, then the agent downloads it by itself, checks its
+**Updating the agent without the Mac.** *Settings → Server status* shows the agent's version and the
+published one. "Install version …" asks for your consent, then the agent downloads it by itself, checks its
 signature and restarts. Sessions keep running. If the new version does not hold, the former one comes back by itself and the
-screen gives the reason. "Revenir à la version …" (go back) takes the previous one. The agent must have been published with this
+screen gives the reason. "Go back to version …" takes the previous one. The agent must have been published with this
 ability (`agent.release`): an older one is updated one last time from the Mac. Not yet proven with a real release.
 
 To do without the Mac from the start, [set the server up from the iPhone](#setting-up-a-server-without-a-computer).
 
-« Essayer la démonstration » opens the app on recorded data, without a server.
+"Try the demo" opens the app on recorded data, without a server.
 
 ## Manage your agents
 
@@ -95,25 +95,25 @@ To do without the Mac from the start, [set the server up from the iPhone](#setti
 | **Agents** | see who works and at which step, answer, open, rename, stop, reopen or end a session |
 | **Conversation** | read and write, attach images and files, dictate, line up requests, unfold the steps and changed files, `/` commands, follow a subagent, change account |
 | **Terminal** | the same session, with Esc, Tab, Ctrl, the useful signs and a joystick for the arrows; pinch changes the size |
-| **Projets** | Git state, apps in development, changed files, commits, branches, worktrees, new session in this folder |
-| **Relectures** | pull requests: checks, files, discussion, review, merge, review by an AI; GitHub issues |
-| **Consommation** | what each account has left, recommended account, tokens per day and per project |
+| **Projects** | Git state, apps in development, changed files, commits, branches, worktrees, new session in this folder |
+| **Reviews** | pull requests: checks, files, discussion, review, merge, review by an AI; GitHub issues |
+| **Usage** | what each account has left, recommended account, tokens per day and per project |
 
 ### Prepare the server without the Mac
 
-In **Réglages** (settings):
+In **Settings**:
 
-- **Outils IA** (AI tools): install Claude Code, Codex or another vendor's assistant, update them, let the server do it, approve
+- **AI tools**: install Claude Code, Codex or another vendor's assistant, update them, let the server do it, approve
   new folders in advance, lighten screenshots. A failure shows its last lines. If the server lacks a program, the command to run is shown, and a
   terminal opens for you to type your password.
-- **Comptes** (accounts): add an account, sign in, renew a sign-in about to expire.
+- **Accounts**: add an account, sign in, renew a sign-in about to expire.
 - **Skills**: the recommended ones, the banks, a pasted GitHub address; what a skill contains before installing it, then update
   or remove it. [Same rules as on the Mac](app.md#skills).
-- **MCP et consignes** (MCP and instructions): the state of each MCP server and its sign-in, and the content of `CLAUDE.md` and
+- **MCP and instructions**: the state of each MCP server and its sign-in, and the content of `CLAUDE.md` and
   `AGENTS.md`.
 
-**Projets** (projects), **Ajouter un projet** (add a project) copies a repository or creates one. **Relectures** (reviews)
-installs GitHub's tool and signs it in. **Consommation** (usage) points out costly settings and removes them.
+**Projects**, **Add a project** copies a repository or creates one. **Reviews**
+installs GitHub's tool and signs it in. **Usage** points out costly settings and removes them.
 
 Signing in happens in a real terminal on the server. Merja reads the address and the code shown there to turn them into buttons:
 open the page in Safari, copy the code, paste the answer. It keeps none of them. The terminal closes with the screen.
@@ -126,22 +126,22 @@ also appears for an agent started by hand or by another program: [the same rules
 
 **Pick an account.** With several accounts, a new session shows what each has left and preselects the recommended one, with the
 reason. The same list is used to change account during a conversation: [how Merja recommends](app.md#several-accounts).
-*Réglages → Comptes* (settings, accounts) adds an account found on the server, renames it or forgets it.
+*Settings → Accounts* adds an account found on the server, renames it or forgets it.
 
 **Choose the AI's reasoning.** Under the first request, Merja advises how much the AI should think, with the reason. Your setting saved in
 the tool stays selected if there is one. The same choice serves scheduled tasks and handed-over issues; in a conversation, it is in the
-**Plus** (more) menu. [What each tool allows](tools.md#the-ais-reasoning).
+**More** menu. [What each tool allows](tools.md#the-ais-reasoning).
 
 **See what was checked.** After a code change, a line under the last reply tells which tests, types, lint and build ran. A tap shows
-the detail and **Lancer les contrôles** (run the checks). [As on the Mac](app.md#what-was-checked).
+the detail and **Run the checks**. [As on the Mac](app.md#what-was-checked).
 
-**See what a session weighs at the start.** In a project, **Au départ d'une session** (at the start of a session) measures instructions,
+**See what a session weighs at the start.** In a project, **At the start of a session** measures instructions,
 skills and MCP servers, and turns off what is not used there. [As on the Mac](app.md#at-the-start-of-a-session).
 
 **See what an agent is waiting for.** A pull request's checks, a server, another session: the wait is shown above the field, with its time
-limit and a **Ne plus attendre** (stop waiting) button. Merja writes to the agent when it is ready, whether the iPhone is on or off.
+limit and a **Stop waiting** button. Merja writes to the agent when it is ready, whether the iPhone is on or off.
 
-**Carry on in a new session.** In the **Plus** (more) menu of a conversation, the agent writes a recap that you read over, then a new
+**Carry on in a new session.** In the **More** menu of a conversation, the agent writes a recap that you read over, then a new
 session carries the work on, with the same AI or another one. If a request has nothing to do with a long conversation, a card offers to
 open it apart. [As on the Mac](app.md#carrying-on-in-a-new-session).
 
@@ -150,7 +150,7 @@ open it apart. [As on the Mac](app.md#carrying-on-in-a-new-session).
 
 **Dictate.** Tap the microphone in the field, speak, then tap the check mark. The text joins your draft and is never sent on
 its own. By default the iPhone transcribes by itself, sending nothing to Apple. To recognise technical words better, choose
-a service in **Réglages** (settings), **Dictée** (dictation): [the same as on the Mac](app.md#dictate-a-message), with a
+a service in **Settings**, **Dictation**: [the same as on the Mac](app.md#dictate-a-message), with a
 shared setting. Before the first recording leaves, the iPhone asks for your consent, once per service. If you refuse, it
 transcribes by itself. Change your mind on the same screen. A service installed on your server (`127.0.0.1`) asks nothing.
 
@@ -158,11 +158,11 @@ transcribes by itself. Change your mind on the same screen. A service installed 
 it, iPhone on or off. Tap "…" on a request to edit it, send it now or remove it:
 [the same rules as on the Mac](app.md#line-up-requests).
 
-**A copy, or a team.** In a new session, "Façon de travailler" (way of working) gives the agent its own copy of the project, or
+**A copy, or a team.** In a new session, "Way of working" gives the agent its own copy of the project, or
 lets it lead other agents that each have theirs: [as on the Mac](app.md#work-in-a-copy-or-as-a-team). The project page lists
 the team under the one that leads it. To remove a copy, swipe it left.
-"Nom et note" (name and note), in the same place or with a long press, gives it a name that replaces its branch or folder, on its
-sessions too. The long press offers "Revenir au nom automatique" (back to the automatic name):
+"Name and note", in the same place or with a long press, gives it a name that replaces its branch or folder, on its
+sessions too. The long press offers "Use automatic name":
 [the same rules as on the Mac](app.md#work-in-a-copy-or-as-a-team).
 
 **Review and commit.** A session's "…" menu and the project page show what the agent changed, file by file. Ask for a fix,
@@ -171,7 +171,7 @@ copy, swipe its row left.
 
 **See the app being built.** When an agent starts the site or app it is coding, a button opens it from its conversation, and
 the project page lists all the ones that are running. You browse it as in Safari, live reload included. A page that calls
-its API through `localhost` finds it too, if the API was started from the same folder. **Montrer à l'agent** (show the agent)
+its API through `localhost` finds it too, if the API was started from the same folder. **Show the agent**
 captures the screen so you can [annotate it](#annotate-a-screenshot). Nothing becomes public: the page goes through the agent's
 encrypted connection, and the iPhone opens a port for itself only, for the length of the visit. Each project keeps its own
 sign-ins and preferences; they are erased when you remove the server. The server needs an agent as recent as the app.
@@ -182,7 +182,7 @@ offers to fit the terminal again.
 
 ## Annotate a screenshot
 
-**Montrer à l'agent** opens the screenshot under the title *Annoter* (annotate). One finger draws in red, two fingers zoom and
+**Show the agent** opens the screenshot under the title *Annotate*. One finger draws in red, two fingers zoom and
 move. You can undo the last stroke, erase everything, and type or dictate a note. When several sessions are possible, pick the
 one to receive it.
 
@@ -194,27 +194,31 @@ the screenshot and its text go into the message field. A failed send leaves the 
 
 These screens need an agent as recent as the app. They follow the Mac's rules.
 
-- **Daily summary.** *Aujourd'hui* (today), at the top of the Agents page: conversations, commits, scheduled tasks and usage,
-  with arrows to change day. Days follow the iPhone's time zone; usage follows the server's. *Réglages → Rappel quotidien*
-  (daily reminder) sends, at the time you choose (6 pm by default), a local notification that holds nothing about the day.
+- **Daily summary.** *Today*, at the top of the Agents page: conversations, commits, scheduled tasks and usage,
+  with arrows to change day. Days follow the iPhone's time zone; usage follows the server's. *Settings → Daily reminder*
+  sends, at the time you choose (6 pm by default), a local notification that holds nothing about the day.
 - **[Scheduled tasks](app.md#scheduled-tasks).** At the top of the Agents page: create them, pause them, run them now, read
   their latest runs. The server starts them, even with the iPhone off.
 - **[Saved requests](app.md#reuse-a-request).** In the add button left of the field: picking one adds it to your draft,
-  nothing is sent. They are managed in **Réglages** (Settings), where a swipe schedules one.
+  nothing is sent. They are managed in **Settings**, where a swipe schedules one.
 - **Search.** The field of the Agents page shows open sessions, then, from three characters on, the server's
   [conversations](app.md#find-a-conversation). Tapping one reopens it.
 - **[Rewind](app.md#rewind).** The "…" menu of a Claude Code or Codex session, or a long press on one of your requests. You
   see what will change before you confirm, and the rewind can be undone.
-- **[Issues](app.md#issues).** In Relectures (reviews), *Tickets* tab, those assigned to you first. *Confier à un agent* (hand
-  to an agent) opens a session in a copy of the project. GitHub is signed in from this tab.
+- **[Issues](app.md#issues).** In Reviews, *Issues* tab, those assigned to you first. *Assign to an agent*
+  opens a session in a copy of the project. GitHub is signed in from this tab.
 
 ## Hands-free and Siri
 
-**Mains libres** (hands-free), in a session's menu or in the message field's menu, opens a spoken conversation with Claude
+**Hands-free**, in a session's menu or in the message field's menu, opens a spoken conversation with Claude
 Code or Codex. Merja listens, sends after a pause, waits for the agent, reads a summary of the reply, then listens again. It
 needs dictation: the chosen service, or the iPhone's own recognition.
 
-- "Stop" quits. "Suite" reads the rest of a long reply. The voice and the recognised words are French.
+- The voice and the command words follow the app's language. In English, say "stop", "stop it", "stop merja" or
+  "merja stop" to quit, and "more", "read more", "read the rest", "continue", "go on" or "keep going" to hear the rest
+  of a long reply. In French: "stop", "arrête", "arrête-toi", "stop merja" or "arrête merja", and "suite", "la suite",
+  "lis la suite", "continue" or "continuer". The command must be the whole sentence. The iPhone's own recognition uses
+  the language iOS gives it by default; that it matches a language chosen for Merja alone is not yet tried.
 - Questions are answered by voice, with a number, a choice or a few words. After three failed tries, or for a secret answer,
   they wait on screen.
 - **Voice approves nothing**: a permission request or a plan is read aloud, then waits for your finger.
@@ -222,10 +226,10 @@ needs dictation: the chosen service, or the iPhone's own recognition.
   removed earphones, pause it.
 - Keep Merja open: locked or in the background, the app no longer reads. The loop resumes when you come back.
 
-**Siri**, without opening the app. The phrases are French:
+**Siri**, without opening the app. The phrases exist in English and in French:
 
-- "Demander à un agent avec Merja" (ask an agent) sends a request;
-- "Dernière réponse de Merja" (last reply) says the last reply, or that the agent is waiting for you. Nothing gets approved
+- "Ask an agent with Merja" sends a request;
+- "Last reply from Merja" says the last reply, or that the agent is waiting for you. Nothing gets approved
   from there.
 
 With no session named, Siri takes the last one that moved; for the last reply, a waiting session comes first. With Merja's
@@ -240,24 +244,24 @@ A permission request slides: right to allow, left to refuse. You feel a notch wh
 going back cancels it. The buttons do the same.
 
 - A request too long to be read in full where it is shown cannot be allowed there. The island and the widget then
-  only offer « Refuser » and « Lire et répondre ».
-- « Toujours autoriser » only exists behind a button, with what it allows written out.
-- *Réglages → Protection* adds Face ID before allowing. Approval then happens in the app only: the island and
+  only offer "Deny" and "Read and reply".
+- "Always allow" only exists behind a button, with what it allows written out.
+- *Settings → Protection* adds Face ID before allowing. Approval then happens in the app only: the island and
   the widget keep nothing but the refusal, and notifications open the session.
 
 ## Being notified
 
 On first launch, iOS asks to allow notifications. If refused, a line at the top of the Agents screen says so, with a button
-to the iOS settings; it can be closed. *Réglages → Être prévenu* also reports urgent (time-sensitive) notifications and
+to the iOS settings; it can be closed. *Settings → Get notified* also reports urgent (time-sensitive) notifications and
 Live Activities turned off in iOS.
 
 The mode comes first:
 
 | Mode | What you get |
 |---|---|
-| **Toujours** (always) | notifications and Live Activity, even with the app closed |
-| **App ouverte** (app open) | while the app is on screen or in the background; the server wakes it and it writes the notification. iOS may delay that wake, and does not wake a closed app. Agent with `push.when`; an older agent only tells you while the app is on screen |
-| **Jamais** (never) | no notification and no activity, on any server; the filters are hidden |
+| **Always** | notifications and Live Activity, even with the app closed |
+| **App open** | while the app is on screen or in the background; the server wakes it and it writes the notification. iOS may delay that wake, and does not wake a closed app. Agent with `push.when`; an older agent only tells you while the app is on screen |
+| **Never** | no notification and no activity, on any server; the filters are hidden |
 
 It can also be changed by long-pressing the app icon, or with a Control Center button that moves to the next mode. If a
 server is unreachable, the choice is kept and passed on at the next connection.
@@ -265,7 +269,7 @@ server is unreachable, the choice is kept and passed on at the next connection.
 ## Sounds
 
 Four moments can be heard: your message has left, an agent is waiting for your answer, an agent has finished, an error or a
-limit. *Réglages → Être prévenu → Sons* (sounds) mutes everything, sets the volume and picks one of five styles, the same as
+limit. *Settings → Get notified → Sounds* mutes everything, sets the volume and picks one of five styles, the same as
 on the [Mac](app.md#sounds). Each moment can take the sound of another style, or none. A choice is heard right away, and each
 moment can be listened to on its own, even with sounds muted.
 
@@ -288,13 +292,13 @@ request. It offers the short answers. With the phone locked, iOS asks for Face I
   come back before you next return to the app.
 - If the island cannot open its content, it says why and what to do. For that case the app keeps, next to the Keychain, a
   copy of the sealing key only (never the access token) in the folder shared with its extensions, excluded from backups.
-  *Réglages → Envois du serveur* shows which way the last read went.
+  *Settings → Server pushes* shows which way the last read went.
 
-There are also two widgets (agents, account limits), a “Nouvelle session” button for Control Center, and Siri
-shortcuts: « Que font mes agents dans Merja ». To send a request by voice, see
+There are also two widgets (agents, account limits), a "New session" button for Control Center, and Siri
+shortcuts: "What are my agents doing in Merja". To send a request by voice, see
 [Hands-free and Siri](#hands-free-and-siri).
 
-**Continue.** The notification of an agent that has finished has a *Continuer* button: type or dictate what comes next, iOS
+**Continue.** The notification of an agent that has finished has a *Continue* button: type or dictate what comes next, iOS
 asks you to unlock, and the message is sent without opening the app. If it does not leave, a notification says so and the text
 is kept in the conversation's field. After an uncertain send nothing can be resent with one gesture: check the conversation.
 The button is absent when Merja is not sure which session is concerned.
@@ -305,12 +309,12 @@ The watch app needs watchOS 26. It goes through the iPhone: it never reaches the
 address.
 
 - It shows up to six running conversations, those waiting first, and the last reply.
-- Tap *Parler* (talk) and dictate. The message leaves after three seconds, time enough to cancel. With VoiceOver, nothing is
+- Tap *Talk* and dictate. The message leaves after three seconds, time enough to cancel. With VoiceOver, nothing is
   sent without a gesture.
 - It answers questions, and allows or refuses when the rules of the request permit. Otherwise it sends you to the iPhone.
-  With *Face ID avant d'autoriser* (Face ID before allowing), approval happens on the iPhone.
+  With *Face ID before allowing*, approval happens on the iPhone.
 - iPhone out of reach: the message waits and leaves later. You can cancel it as long as it has not left.
-- A message is sent only once. If the server never answers, it shows *Envoi incertain* (uncertain send) and does not resend
+- A message is sent only once. If the server never answers, it shows *Delivery uncertain* and does not resend
   it by itself.
 
 Tried through screenshots in a simulator, with made-up data. On a real watch, all of it is still to be proven.
@@ -334,11 +338,11 @@ Once the entitlement is granted:
 
 Notifying an iPhone whose app is closed goes through Apple, which only accepts a message signed by the app's publisher. There is
 nothing to set up: allow notifications, and your server goes through the **Merja relay**, which signs for it. Agent with
-`push.relay`; update an older one. *Réglages → Envois du serveur* (settings, pushes from the server) sends a test notification.
+`push.relay`; update an older one. *Settings → Server pushes* sends a test notification.
 
 - **What your server encrypts** (AES-256-GCM), with a key only this iPhone and your server know: the server's name, the sessions'
   names, the command to allow. Neither the relay nor Apple can read it.
-- **What the relay and Apple see**: a generic text, « Un agent vous attend » (an agent is waiting for you), the kind of event, the
+- **What the relay and Apple see**: a generic text, "An agent needs an answer", the kind of event, the
   sound, technical identifiers, the time and the size of the message. The relay also sees your server's IP address.
 - **What the relay keeps**: nothing. It has no database and no log, and refuses any message that would carry readable text.
 - **Who can use it**: the Merja app on a real iPhone. It proves this once with Apple (App Attest), receives a permit and hands it to
@@ -352,7 +356,7 @@ Apple itself.
 
 1. On developer.apple.com, *Certificates, Identifiers & Profiles → Keys*, create a key with *Apple Push
    Notifications service (APNs)*. The `AuthKey_….p8` file can only be downloaded once.
-2. Put it in Files on the iPhone, then *Réglages → Envois du serveur*: choose it, fill in *Key ID* and *Team ID*.
+2. Put it in Files on the iPhone, then *Settings → Server pushes*: choose it, fill in *Key ID* and *Team ID*.
 3. Send a test notification.
 
 The `.p8` key stays on the server, in a file only your user can read, and never comes back out. It allows sending notifications to
@@ -448,11 +452,11 @@ and a half, `charge-*.log` what kept the Mac busy.
 
 | What the app says | What to do |
 |---|---|
-| Le serveur ne répond pas | open Tailscale on the iPhone and check that it is connected |
-| Just after installing, tapping *Autoriser* (allow) in the island does nothing | wait a few seconds and tap again: iOS has not registered the app's buttons yet (seen in a simulator). Nothing gets approved by mistake |
-| L'identité du serveur a changé | expected after reinstalling the agent: remove the server and connect it again. Otherwise, do not go on |
-| Cet iPhone n'est plus autorisé | access was revoked: connect again |
-| Pushes stay « En attente » | allow notifications; an app installed by Xcode and a TestFlight app do not use the same Apple service, Merja detects it when registering |
+| The server isn’t responding | open Tailscale on the iPhone and check that it is connected |
+| Just after installing, tapping *Allow* in the island does nothing | wait a few seconds and tap again: iOS has not registered the app's buttons yet (seen in a simulator). Nothing gets approved by mistake |
+| The server’s identity has changed | expected after reinstalling the agent: remove the server and connect it again. Otherwise, do not go on |
+| This iPhone is no longer authorized | access was revoked: connect again |
+| Pushes stay "Pending" | allow notifications; an app installed by Xcode and a TestFlight app do not use the same Apple service, Merja detects it when registering |
 
 ## Not proven yet
 
@@ -479,6 +483,6 @@ and a half, `charge-*.log` what kept the Mac busy.
 - Daily summary, daily reminder, scheduled tasks, saved requests, search, rewind and issues on a real iPhone, with real
   agents.
 - Annotation: drawing with a finger then zooming with no stray stroke, sending after a zoom, real dictation, VoiceOver.
-- "Continuer" from a real notification, on the iPhone and on the watch.
+- "Continue" from a real notification, on the iPhone and on the watch.
 - CarPlay: everything, for lack of Apple's entitlement and of a car.
 - Picking an account, managing accounts, attached files and the conversation of an agent started by hand, on a real iPhone.

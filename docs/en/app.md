@@ -4,7 +4,8 @@
 
 **Good to know:** the app is written and tested on Linux, with the real agent and the interface in
 Chromium. It was built and launched on a MacBook Air M1 on 2026-12-23, through the whole setup of a new
-Debian 13 server. The rest has not been tried on a Mac yet. Its interface is in French only.
+Debian 13 server. The rest has not been tried on a Mac yet. The app speaks English and French, see [Language](#language); the English
+version of the Mac and Windows app has only been tried in the development bridge on Linux, not yet on a Mac or a PC.
 
 The interface is made of glass: the system's own on macOS 26 and later (Liquid Glass), a translucent
 window before that. It turns opaque when "Reduce transparency" or "Increase contrast" is on.
@@ -27,12 +28,12 @@ for Keychain access again.
 
 ## Set up a server
 
-The first question is "Où vivront vos projets ?" (where will your projects live).
+The first question is "Where will your projects live?".
 
-- **Sur un VPS** (on a VPS): you already have one, the app asks for its address.
-- **Sur une machine à moi** (on a machine of mine): the app asks where it is and whether Tailscale is
+- **On a VPS**: you already have one, the app asks for its address.
+- **On my own machine**: the app asks where it is and whether Tailscale is
   installed, then gives the commands to paste there. It must run Linux. A Mac cannot be a server yet.
-- **Je ne sais pas** (I don't know): see [Choose a VPS](#choose-a-vps).
+- **I don’t know**: see [Choose a VPS](#choose-a-vps).
 
 Then:
 
@@ -51,8 +52,8 @@ Closing the app midway loses nothing, it resumes at the right step.
 
 ### Add more servers
 
-The server's name, at the top of the sidebar, opens the list of your servers. "Ajouter un serveur" (add a server) starts
-the same setup; "Revenir à…" (back to…) leaves it, and the list keeps the setup you started. ⌘K can also switch servers.
+The server's name, at the top of the sidebar, opens the list of your servers. "Add a server" starts
+the same setup; "Back to…" leaves it, and the list keeps the setup you started. ⌘K can also switch servers.
 
 - The app stays connected to all your servers. A number next to the name counts the sessions waiting for you elsewhere.
 - Notifications and the [menu bar](#in-the-menu-bar) cover every server. A click on a notification opens the session, on
@@ -68,7 +69,7 @@ on two official figures: at least 4 GB for Claude Code, 8 GB recommended for Cod
 The app then shows real offers.
 
 - **Stock**: read live from OVHcloud and Scaleway, the only compared providers that publish it without an
-  account. For the others, the app says "Stock à vérifier sur le site" (check stock on the site).
+  account. For the others, the app says "Check stock on the website".
 - **Price**: VAT included, read live from OVHcloud. Elsewhere it is a dated reading; after 90 days, the
   app no longer shows it.
 - **Order**: cheapest first, without promotions, sold-out offers last. A paid link would be marked and
@@ -76,18 +77,18 @@ The app then shows real offers.
 
 ## Protect the server
 
-During the setup, then at any time in **Réglages** (settings), **Protection du serveur**. Four settings, each with its
+During the setup, then at any time in **Settings**, **Server protection**. Four settings, each with its
 own checkbox:
 
 | Setting | What changes |
 |---|---|
-| Connexion par clé seulement (keys only) | SSH refuses passwords, including for the other accounts of the server |
-| Pare-feu (firewall) | `ufw` closes every port, except SSH and the ones you tick |
-| Bannissement automatique (automatic bans) | `fail2ban` blocks an address that tries 5 wrong names or passwords in 10 minutes: for one hour, then longer and longer |
-| Mises à jour de sécurité (security updates) | `unattended-upgrades` installs them every day, without restarting the server |
+| Key-only sign-in | SSH refuses passwords, including for the other accounts of the server |
+| Firewall | `ufw` closes every port, except SSH and the ones you tick |
+| Automatic banning | `fail2ban` blocks an address that tries 5 wrong names or passwords in 10 minutes: for one hour, then longer and longer |
+| Security updates | `unattended-upgrades` installs them every day, without restarting the server |
 
-**Protéger le serveur** opens a terminal. You type your server password there, and Merja does not save it. The script
-can be read beforehand, under **Lire le script avant de le lancer**.
+**Protect the server** opens a terminal. You type your server password there, and Merja does not save it. The script
+can be read beforehand, under **Read the script before running it**.
 
 **These settings cannot lock you out.** Once they are in place, Merja opens a new SSH connection. If it does not
 succeed within three minutes, if you close the terminal or if the server restarts meanwhile, it goes back to its
@@ -141,7 +142,7 @@ It is the same session: what is sent from one side shows on the other. The choic
 and the "Conversation" button appears. The terminal stays on screen until you pick the conversation. There you can read the
 whole history, write, interrupt and answer. Changing account and rewinding are only for sessions opened by Merja.
 
-- A request Merja cannot settle from here is shown with "Répondre dans le terminal" (answer in the terminal).
+- A request Merja cannot settle from here is shown with "Answer in the terminal".
 - The "Conversation" button is greyed out, with the reason, if the tool keeps no readable log, if nothing has been written yet, or
   if several conversations could be the one in this terminal. Merja does not guess.
 - A terminal without an agent stays a terminal.
@@ -151,7 +152,7 @@ whole history, write, interrupt and answer. Changing account and rewinding are o
 The microphone, in the chat field or with ⌘D, writes what you say. Enter finishes, Esc gives up. The text lands in the
 field, at the cursor: read it again, it is never sent on its own. Five minutes at most each time.
 
-The first time, choose who transcribes. The setting is also in **Réglages** (settings), **Dictée** (dictation), and
+The first time, choose who transcribes. The setting is also in **Settings**, **Dictation**, and
 applies to the iPhone too.
 
 | Service | What it takes |
@@ -159,14 +160,14 @@ applies to the iPhone too.
 | OpenAI | an API key, usage is billed by OpenAI |
 | Groq | an API key, usage is billed by Groq |
 | Wispr Flow | an API key, granted on request; a subscription to its app does not include one |
-| Mon serveur (my server) | the address of a compatible service: whisper.cpp, faster-whisper, LocalAI… |
+| My server | the address of a compatible service: whisper.cpp, faster-whisper, LocalAI… |
 
 - **The address is seen from your server.** If it transcribes itself: `http://127.0.0.1:8080`. If your Mac does, its
   Tailscale address. Without https, only your server, its local network and Tailscale are accepted.
 - Merja tries the service before saving it, and sends a few words of the trade (commit, worktree, Claude Code…) so that
   they are spelled correctly. No project name is sent.
 - The key stays on your server and cannot be read back. Neither the app nor the agent keeps the recording.
-- If the transcription fails, "Réessayer" (retry) sends the same recording again.
+- If the transcription fails, "Try again" sends the same recording again.
 
 macOS asks for the microphone the first time. With an app that Apple has not signed, it may ask again after an update.
 
@@ -174,8 +175,8 @@ Tried with a simulated microphone and fake services; real accounts and a real Ma
 
 ### Choose the AI's reasoning
 
-**Nouvelle session** (new session) accepts a first request. Reading it, Merja advises how much the AI should think and says why, for
-example "Moyen : une fonction bien définie." (medium: a well-defined feature). Another level is one click away, and so is the model. A
+**New session** accepts a first request. Reading it, Merja advises how much the AI should think and says why, for
+example "Medium: a well-defined feature." Another level is one click away, and so is the model. A
 level already saved in the tool stays selected, with the advice beside it.
 
 The same choice exists for a scheduled task, a handed-over issue and the menu bar panel. The agents of a team follow the same rule, each
@@ -185,7 +186,7 @@ from its own task. In a conversation, the current level is near the field: click
 
 ### Line up requests
 
-While the agent works, ⌘Enter or the button next to "Envoyer" (send) lines your message up. Each request leaves once the
+While the agent works, ⌘Enter or the button next to "Send" lines your message up. Each request leaves once the
 previous one is done, subagents included. Your server sends them: close the Mac, the line goes on.
 
 The list sits above the field. For each request: edit (it comes back to the field), send now, remove. The line stops by
@@ -197,7 +198,7 @@ itself, and says why, when:
 - the outcome of a send is unknown: Merja never sends a request again on its own.
 
 **When the account hits its limit**, the line waits for it to come back, then Merja sends "Continue" to resume the stopped
-work, and the rest after it. Without a line, the "Reprendre à …" (resume at) button schedules it. If the time is unknown,
+work, and the rest after it. Without a line, the "Resume at …" button schedules it. If the time is unknown,
 Merja tries again every 30 minutes. Changing account restarts the line right away.
 
 Fifty requests at most per session. A subagent still marked as running 30 minutes after the agent's answer no longer holds
@@ -206,19 +207,19 @@ the line. Tried with a simulated tool; resuming after a real limit is still to b
 ### Waiting without a loop
 
 When an agent waits for a pull request's checks, a server or another session, Merja watches in its place and writes to it when it is ready.
-The wait is shown above the field, with its time limit; **Ne plus attendre** (stop waiting) ends it. In the list, the session shows
-"Reprendra seul" (will carry on by itself). [What each tool allows](tools.md#waiting-without-a-loop).
+The wait is shown above the field, with its time limit; **Stop waiting** ends it. In the list, the session shows
+"Will resume by itself". [What each tool allows](tools.md#waiting-without-a-loop).
 
 ### What was checked
 
 When the agent has finished after changing code, a line under its last reply tells what really ran since, for instance
-`Tests réussis · Types réussis · Lint pas lancé` (tests passed, types passed, lint not run). A click shows the command, the time and the
-counts. **Lancer les contrôles** (run the checks) lines up a request to run what is missing.
+`Tests passed · Types passed · Lint not run`. A click shows the command, the time and the
+counts. **Run the checks** lines up a request to run what is missing.
 [What each state means](driving.md#proof-of-completion).
 
 ### Carrying on in a new session
 
-A long conversation is read again in full for every reply. **Continuer dans une nouvelle session** (carry on in a new session), in a
+A long conversation is read again in full for every reply. **Carry on in a new session**, in a
 session's menu or when the account hits its limit, asks the agent for a short recap: goal, decisions, done, left to do, files,
 pitfalls, checks. You read and correct it, choose the AI and the account, then a new session starts with it, in the same folder.
 
@@ -228,33 +229,32 @@ pitfalls, checks. You read and correct it, choose the AI and the account, then a
 
 ### Change of subject
 
-When a request has nothing to do with an already long conversation, the agent reports it and a card offers **Ouvrir une nouvelle session**
-(open a new session), **Copier** (copy) or **Continuer ici** (carry on here). The request is already written, there is nothing to copy out.
+When a request has nothing to do with an already long conversation, the agent reports it and a card offers **Open a new session**,
+**Copy** or **Continue here**. The request is already written, there is nothing to copy out.
 
 The card only appears when a new session would cost less: never in a short conversation, in a team or in a scheduled task. After
-**Continuer ici**, nothing is offered during the next requests; after two refusals, nothing more in that session.
+**Continue here**, nothing is offered during the next requests; after two refusals, nothing more in that session.
 [What each tool allows](tools.md#carrying-on-elsewhere).
 
 ### Reuse a request
 
-The bookmark next to the field opens **Demandes enregistrées** (saved requests). Type to filter, then Enter: the request is
-added to your draft, nothing is sent. "Enregistrer cette demande" (save this request) keeps what you have just written.
+The bookmark next to the field opens **Saved requests**. Type to filter, then Enter: the request is
+added to your draft, nothing is sent. "Save this request" keeps what you have just written.
 
 They are stored on the server, the same on every connected Mac and iPhone. Each one applies everywhere or to one project. You edit them
-in **Réglages** (Settings), where a button also turns one into a [scheduled task](#scheduled-tasks). Two hundred at most. The
+in **Settings**, where a button also turns one into a [scheduled task](#scheduled-tasks). Two hundred at most. The
 [iPhone app](iphone.md#find-schedule-rewind) offers them too.
 
 ### Work in a copy, or as a team
 
-Two agents in the same folder write to the same files. The "+" menu of a project offers "Dans une copie ou en équipe…" (in a
-copy or as a team) to avoid that. It takes a Git project with at least one commit.
+Two agents in the same folder write to the same files. The "+" menu of a project offers "In a copy or as a team…" to avoid that. It takes a Git project with at least one commit.
 
-- **In a copy** ("Dans une copie"). The agent gets its own folder (`git worktree`) and its own branch, from the main branch on
-  GitHub, fetched just before. Give it a name, "Page de réservation" for example, and the branch is called
-  `page-de-reservation`. A name already in use is refused. Without a name, Merja chooses one. If the server
+- **In a copy**. The agent gets its own folder (`git worktree`) and its own branch, from the main branch on
+  GitHub, fetched just before. Give it a name, "Booking page" for example, and the branch is called
+  `booking-page`. A name already in use is refused. Without a name, Merja chooses one. If the server
   cannot read GitHub, nothing is created and the app offers to start from the local branch. With an older agent, the copy
   starts from the last local commit and picks up a branch of the same name.
-- **As a team** ("En équipe"). The agent in charge starts others, up to six, each in its own copy. It is told when one of
+- **As a team**. The agent in charge starts others, up to six, each in its own copy. It is told when one of
   them is done, reviews its branch, asks for corrections, then brings the work together. Describe the result you want, it
   shares out the work. Its agents show under it in the sidebar: open their conversation and write to them at any time. A
   member waiting for a permission asks you. With Claude Code and Codex.
@@ -265,9 +265,9 @@ Copies live in `~/worktrees`, named after the project and the branch. Good to kn
   installs the dependencies again if it needs them;
 - each agent of a team uses your account, like a session you would have opened yourself.
 
-**Name a copy**: on the project page, the "…" menu of its row opens "Nom et note" (name and note). The name replaces the branch or
+**Name a copy**: on the project page, the "…" menu of its row opens "Name and note". The name replaces the branch or
 the folder wherever the copy is shown: project page, sessions, tabs, apps in development, review, scheduled tasks. The branch stays
-written where you make a commit. "Revenir au nom automatique" (back to the automatic name) clears the name and keeps the note. The
+written where you make a commit. "Use automatic name" clears the name and keeps the note. The
 main folder can have a name too; in the list of projects, it keeps its branch. The name and the note live on the server, the same on
 all your devices, and follow a change made by [another program](driving.md#copies-and-worktrees). This takes agent 0.6.0 or later.
 
@@ -279,9 +279,9 @@ Tried with simulated tools; a team of real agents is still to be proven.
 ### Approve a folder
 
 Claude Code and Codex ask once per folder whether they may work in it. The question shows in the chat, with
-three answers: "Approuver ce dossier" (approve this folder), "Approuver tous les dossiers" (approve every folder) and "Ne
-pas ouvrir" (do not open), which closes the tool. "Approuver tous les dossiers" applies to the next folders opened from
-Merja, with both tools. You can undo it in the settings, under "Outils IA".
+three answers: "Trust this folder", "Trust all folders" and "Don’t open",
+which closes the tool. "Trust all folders" applies to the next folders opened from
+Merja, with both tools. You can undo it in the settings, under "AI tools".
 
 Files in an approved folder can run code without asking. Only turn this on if you know the projects you open.
 
@@ -293,13 +293,13 @@ gives the number of the others.
 
 ### Questions and waiting sessions
 
-A session waiting for an answer shows "à répondre" (to answer) in the sidebar. Some commands open a menu
+A session waiting for an answer shows "needs you" in the sidebar. Some commands open a menu
 of the tool's own, `/model` for example: the app then offers to switch to the terminal. A Claude Code
 session opened with an earlier version of Merja can be read in the chat, but its approvals are answered in
 the terminal until it is reopened.
 
 Once Claude Code or Codex has been quit, the terminal is back to a shell and the chat can only be read: no
-message is sent to it. "Rouvrir" (reopen) starts the tool again on the same conversation. If a program is
+message is sent to it. "Reopen" starts the tool again on the same conversation. If a program is
 still running in that terminal, quit it first.
 
 ## See the branches
@@ -318,11 +318,11 @@ agent. Commits can also be made from Merja:
 
 ## Review and commit
 
-Before you commit an agent's work, review it. **Relire et enregistrer** (review and commit) sits below the changes, to the
+Before you commit an agent's work, review it. **Review and commit** sits below the changes, to the
 right of a session and on the project page; for a working copy, on its row.
 
 1. Each file shows what was added and removed. Beyond 3,000 lines, read it on the server.
-2. **Demander une correction** (ask for a fix) opens the conversation with the file name. Finish the sentence, then send.
+2. **Ask for a fix** opens the conversation with the file name. Finish the sentence, then send.
 3. Untick what should wait, write the message, then commit (⌘Enter).
 
 - Only what you have read is committed. If an agent changed a file in the meantime, Merja has you read it again.
@@ -333,13 +333,13 @@ right of a session and on the project page; for a working copy, on its row.
 
 ## Rewind
 
-Before each request to Claude Code or Codex, Merja saves the state of the project files in Git. **Revenir avant cette
-demande** (go back to before this request), on a chat message, or **Retour en arrière** (rewind), in the session menu, first
-shows the files that will change. **Revenir à cet état** (restore this state) restores them.
+Before each request to Claude Code or Codex, Merja saves the state of the project files in Git. **Rewind to before this
+request**, on a chat message, or **Rewind**, in the session menu, first shows the files that will change.
+**Restore this state** restores them.
 
 - **The conversation does not rewind.** The agent remembers what it did. A message to warn it waits in the message field and
   only leaves if you send it.
-- **A rewind can be undone**: "Annuler ce retour" (undo this rewind) brings the previous state back.
+- **A rewind can be undone**: "Undo this rewind" brings the previous state back.
 - The branch, the commits and the index do not change.
 - Rewinding is refused while a session in the same folder is working or waiting for an answer. A command run in a plain
   terminal is not detected.
@@ -363,18 +363,18 @@ are not yet proven.
 
 ## Scheduled tasks
 
-**Tâches programmées** (scheduled tasks), at the bottom of the sidebar. A task sends a request to Claude Code or Codex at a
-set time: **Une fois** (once), **Certains jours** (chosen days) or **Chaque mois** (every month). The server starts it, even
+**Scheduled tasks**, at the bottom of the sidebar. A task sends a request to Claude Code or Codex at a
+set time: **Once**, **On certain days** or **Every month**. The server starts it, even
 with the Mac closed.
 
 - It opens an ordinary session: **permission requests wait for your answer**.
-- It works **Dans le dossier** (in the folder), or **Dans une copie** (in a copy), always the same one, with its branch.
+- It works **In the folder**, or **In a copy**, always the same one, with its branch.
 - A shorter month runs on its last day. The time is in the time zone of the device that saved the task.
 - A server that was off: more than one hour late, the run is recorded as missed. It is also missed if the previous one is
   still going.
 - The last 20 runs are kept, with their state and the start of the reply.
 - At the next run, the previous run's session is closed if nobody is watching it and nothing in it is working or waiting.
-- **Lancer maintenant** (run now) does not change the next run. Deleting a task keeps its sessions and its copy.
+- **Run now** does not change the next run. Deleting a task keeps its sessions and its copy.
 
 Fifty tasks at most. Tried with a fake Claude Code; a real agent over several days is not yet proven.
 
@@ -385,12 +385,11 @@ characters. Case and accents are ignored. A conversation found contains all the 
 reopens it in its folder and with its account. The folder must still exist.
 
 The server reads the tools' logs, and sends nothing to an AI. Only messages and replies are searched. The list stops at 30
-conversations, or after 3 seconds of reading. The app then says "Les plus anciennes n'ont pas été lues" (the oldest ones
-were not read).
+conversations, or after 3 seconds of reading. The app then says "The oldest ones weren’t read".
 
 ## Daily summary
 
-**Résumé du jour** (daily summary), at the bottom of the sidebar, shows one day in your Mac's time zone. The arrows move from
+**Daily summary**, at the bottom of the sidebar, shows one day in your Mac's time zone. The arrows move from
 one day to another. Per project: the conversations, with the last request and the start of the reply, then the commits, 50
 at most. Then come the day's scheduled tasks and the usage per account, counted in the server's time zone. These are facts
 read in the logs, with no summary written by an AI. Clicking a conversation shows or reopens its session.
@@ -414,7 +413,7 @@ root: it does not appear. Neither does an app served over HTTPS.
 ## Sounds
 
 Four moments can be heard: your message has left, an agent is waiting for your answer, an agent has finished, an error or a
-limit. **Réglages** (settings), **Sons** (sounds) mutes everything, sets the volume and picks one of five styles. Each moment can
+limit. **Settings**, **Sounds** mutes everything, sets the volume and picks one of five styles. Each moment can
 take the sound of another style, or none. A choice is heard right away.
 
 - One sound only when several sessions change together, the question first.
@@ -435,34 +434,33 @@ Merja's icon tells what the agents are doing, even with the window closed.
 | filled bubble with "?" | a question or an approval is waiting for your answer |
 | bubble with a check mark | an agent finished since your last visit |
 
-Closing the window does not quit Merja: ⌘Q or "Quitter Merja" (quit Merja) do. The animation stops when "Reduce motion"
+Closing the window does not quit Merja: ⌘Q or "Quit Merja" do. The animation stops when "Reduce motion"
 is on for the Mac. The icon only follows Claude Code and Codex.
 
 ### The panel
 
 Clicking the icon opens a panel without leaving the app you are in, full screen included. It gathers the sessions of all
-servers: "À répondre" (to answer), "Au travail" (at work), "Terminé" (finished) and "Sessions récentes" (recent
-sessions).
+servers: "Needs an answer", "Working", "Done" and "Recent sessions".
 
 - Questions and permission requests are answered right in the list.
 - A conversation opens in the panel: read, write, attach an image, dictate.
-- "Nouvelle demande" (new request): a project or the home folder, Claude Code or Codex, the text, then "Envoyer" (send).
-- A terminal session opens in Merja. "Ouvrir dans Merja" (open in Merja) takes the conversation and its draft there.
+- "New request": a project or the home folder, Claude Code or Codex, the text, then "Send".
+- A terminal session opens in Merja. "Open in Merja" takes the conversation and its draft there.
   Otherwise, each window keeps its own drafts.
 - Keyboard: arrows between rows, ⌘N new request, ⌘D dictation, ⌘[ back, ⌘W close. Escape goes back, then closes. It does
   not stop the agent.
 - A click elsewhere closes the panel. So does a second click on the icon.
 
-Right-click or Ctrl+click on the icon: "Ouvrir Merja" (open Merja) or "Quitter Merja".
+Right-click or Ctrl+click on the icon: "Open Merja" or "Quit Merja".
 
 Observed on a GitHub Mac (macOS 15): the panel opens without bringing Merja to the front, including over a full screen app,
 it receives Escape and closes when another app takes over. Not yet proven by hand on a Mac: clicks on the icon, typing with
-accents, pasting and sending, two screens or another desktop, attaching an image, the first dictation, VoiceOver and "Ouvrir
-dans Merja" with a draft.
+accents, pasting and sending, two screens or another desktop, attaching an image, the first dictation, VoiceOver and "Open
+in Merja" with a draft.
 
 ## Other AI tools
 
-In Settings, "Outils IA" (AI tools) also offers tools from other vendors.
+In Settings, "AI tools" also offers tools from other vendors.
 
 - With their vendor's account: Antigravity, Gemini CLI, Mistral Vibe, Kimi Code, MiniMax Code, Qwen Code, Grok Build, GitHub Copilot, Kiro, Junie, Devin, Amp, Droid and Auggie
 - With the model of your choice: OpenCode, Goose, Cline, Kilo Code, Crush and Pi
@@ -475,17 +473,17 @@ The Mistral Vibe conversation was tried with a real account. The Gemini CLI one 
 
 ## Update the tools
 
-By hand, with "Mettre à jour" (update). If Merja sessions are using the tool, the app names them and asks first. It closes them, updates, then reopens them: Claude Code and Codex on the same conversation, other tools with a fresh launch. A reply in progress would be interrupted. No session opens on that tool while it is being updated.
+By hand, with "Update". If Merja sessions are using the tool, the app names them and asks first. It closes them, updates, then reopens them: Claude Code and Codex on the same conversation, other tools with a fresh launch. A reply in progress would be interrupted. No session opens on that tool while it is being updated.
 
-Automatically, by ticking "Mettre à jour mes outils automatiquement" (update my tools automatically) in the settings. The box is unticked by default. The agent checks every 30 minutes, even when the Mac is closed. It only updates a tool when no session is using it, in Merja or elsewhere under your user. After an attempt, it waits 24 hours before trying the same one again.
+Automatically, by ticking "Update my tools automatically" in the settings. The box is unticked by default. The agent checks every 30 minutes, even when the Mac is closed. It only updates a tool when no session is using it, in Merja or elsewhere under your user. After an attempt, it waits 24 hours before trying the same one again.
 
-"Alléger les captures d'écran" (lighter screenshots), ticked by default, has Claude Code and Codex read smaller screenshots, without changing the files. [When, and with which models](tools.md#screenshots).
+"Shrink screenshots", ticked by default, has Claude Code and Codex read smaller screenshots, without changing the files. [When, and with which models](tools.md#screenshots).
 
 Merja does not update some copies, for example an npm tool you installed yourself. Another tool with neither an update command nor an npm package is only updated by hand.
 
 ## Several accounts
 
-If you have several Claude Code or Codex accounts, add them in Settings, "Outils IA" (AI tools), "Ajouter un compte" (add an account). Each one keeps its own sign-in, settings, skills and MCP servers. The original account is called "Principal" (main). An account found in `~/.claude-accounts` or `~/.codex-accounts` is added with "Ajouter" (add). An account's menu lets you rename or forget it: its folder stays on the server.
+If you have several Claude Code or Codex accounts, add them in Settings, "AI tools", "Add an account". Each one keeps its own sign-in, settings, skills and MCP servers. The original account is called "Main". An account found in `~/.claude-accounts` or `~/.codex-accounts` is added with "Add". An account's menu lets you rename or forget it: its folder stays on the server.
 
 **Under each session**, a line shows the account in use and its limits: one bar for the 5 hours, one for the 7 days. The percentage is written from 80% up. An empty dashed bar means the tool has not given the figure yet. With a single account, only the bars are shown.
 
@@ -497,7 +495,7 @@ If you have several Claude Code or Codex accounts, add them in Settings, "Outils
 
 An almost empty account comes after the others, even if its other limit renews soon: less than 15% over 5 hours, or less than 10% over 7 days. You can always pick another one.
 
-The limits of Claude accounts are read without an open session. The agent asks Claude Code when this screen opens and after a limit is reached, at most once every five minutes per account. "Inconnu" (unknown) means the tool gave nothing.
+The limits of Claude accounts are read without an open session. The agent asks Claude Code when this screen opens and after a limit is reached, at most once every five minutes per account. "Unknown" means the tool gave nothing.
 
 **When an account reaches its limit**, a banner offers to continue with another one. The tool closes, then reopens the same conversation under the other account. The message "Continue" is ready, you send it when you want. The same switch is available at any time from the session's menu, if it is not working. Nothing switches on its own.
 
@@ -513,17 +511,17 @@ The switch was tried with the real Claude Code and Codex against a simulated mod
 
 ## Account sign-in
 
-During the last 3 days before the expiry announced by Claude Code, a banner offers "Se reconnecter" (sign in again). You sign in from a terminal. The banner also shows when an account that sessions are using is signed out.
+During the last 3 days before the expiry announced by Claude Code, a banner offers "Sign in again". You sign in from a terminal. The banner also shows when an account that sessions are using is signed out.
 
 Codex announces no date: there is no advance warning for it.
 
 ## MCP servers
 
-The "MCP et consignes" (MCP and instructions) screen shows the state of each server, as reported by `claude mcp list` and `codex mcp list`. A result is reused for 10 minutes. "Vérifier maintenant" (check now) runs the check again, which starts local servers.
+The "MCP and instructions" screen shows the state of each server, as reported by `claude mcp list` and `codex mcp list`. A result is reused for 10 minutes. "Check now" runs the check again, which starts local servers.
 
-When a server is "À reconnecter" (needs sign-in), the button opens the sign-in in a terminal. You allow access, then paste the address of the resulting page into the terminal. A full sign-in against a real service has not been checked yet.
+When a server is "Needs sign-in", the button opens the sign-in in a terminal. You allow access, then paste the address of the resulting page into the terminal. A full sign-in against a real service has not been checked yet.
 
-For Codex, "Compte relié" (account linked) means an account is recorded, without trying the connection. Server addresses and arguments do not leave the agent during this check.
+For Codex, "Signed in" means an account is recorded, without trying the connection. Server addresses and arguments do not leave the agent during this check.
 
 ## Pull requests
 
@@ -531,16 +529,16 @@ A pull request proposes changes to a project: someone reviews them, then merges 
 
 Merja goes through [`gh`](https://cli.github.com), GitHub's official tool, on your server:
 
-1. if it is missing, "Installer gh" (install gh) puts it in your home folder, without administrator rights;
-2. "Se connecter à GitHub" (sign in to GitHub) opens a terminal: confirm the suggested choice with Enter, then copy the code to github.com/login/device.
+1. if it is missing, "Install gh" puts it in your home folder, without administrator rights;
+2. "Sign in to GitHub" opens a terminal: confirm the suggested choice with Enter, then copy the code to github.com/login/device.
 
 `gh` keeps the access to the account. Merja reads neither that file nor the token.
 
 For each pull request, you see what blocks it, the description, the changed files and the discussion. Then:
 
-- **"Donner votre avis"** (give your opinion): approve, ask for a fix or comment. The review is published in your name, on the version you read. GitHub does not allow approving your own pull request.
-- **"Fusionner"** (merge): offered only when GitHub accepts it and your account may do it. Merja never bypasses a rule of the repository, and GitHub refuses the merge if new commits arrived in the meantime. The proposed branch is not deleted.
-- **"Faire relire par une IA"** (have an AI review it), or **"Faire corriger"** (have it fixed) when yours is blocked: a Claude Code or Codex session opens with a request already written. Nothing goes out until you send it.
+- **"Add your review"**: approve, ask for a fix or comment. The review is published in your name, on the version you read. GitHub does not allow approving your own pull request.
+- **"Merge"**: offered only when GitHub accepts it and your account may do it. Merja never bypasses a rule of the repository, and GitHub refuses the merge if new commits arrived in the meantime. The proposed branch is not deleted.
+- **"Have an AI review it"**, or **"Have an AI fix it"** when yours is blocked: a Claude Code or Codex session opens with a request already written. Nothing goes out until you send it.
 
 Good to know:
 
@@ -553,10 +551,10 @@ Reading was tried on public repositories. A review and a merge were only tried a
 
 ### Issues
 
-The same screen has a **Tickets** (issues) tab: the open issues of your projects, the ones assigned to you first. It needs
+The same screen has an **Issues** tab: the open issues of your projects, the ones assigned to you first. It needs
 `gh` installed and signed in, as for pull requests.
 
-**Confier à un agent** (hand to an agent) opens a Claude Code or Codex session in a copy of the project, on its own branch,
+**Assign to an agent** opens a Claude Code or Codex session in a copy of the project, on its own branch,
 with the issue and your instructions. The request tells it to fix, check, then open a pull request and never merge it. This
 is an instruction: Merja does not block the command. Its permission requests are still yours to answer.
 
@@ -570,11 +568,11 @@ Tried against a fake `gh`; a real repository is not yet proven.
 
 ## Status of the services
 
-When a tool stops answering, the outage sometimes comes from its vendor. The "État des services" screen reads the official status pages of the tools installed on your server, and GitHub's.
+When a tool stops answering, the outage sometimes comes from its vendor. The "Service status" screen reads the official status pages of the tools installed on your server, and GitHub's.
 
 - An incident at a vendor shows at the top, with its original message.
-- The session on screen gets a banner if its tool is affected. "Plus tard" dismisses it until the next incident.
-- "No outage announced" does not prove that all is well: a vendor sometimes takes time to publish.
+- The session on screen gets a banner if its tool is affected. "Later" dismisses it until the next incident.
+- "Your providers report no outage" does not prove that all is well: a vendor sometimes takes time to publish.
 
 | Read by Merja | Link only | No page published |
 |---|---|---|
@@ -585,15 +583,15 @@ Your Mac reads these pages directly, every five minutes while Merja is on screen
 ## Usage per project
 
 The Usage screen splits tokens by project, from the folder each conversation ran in. Anything that ran
-elsewhere is counted under "Hors projet" (outside projects). A project's page shows its own share, and
+elsewhere is counted under "Outside projects". A project's page shows its own share, and
 the panel to the right of a session recalls that of the last 7 days. These are tokens, not a percentage
 of your limits: the tools do not give that figure per project.
 
 ## At the start of a session
 
-On a project's page, **Mesurer** (measure) shows what a session weighs there before any work: instructions, built-in tools, skills and MCP
+On a project's page, **Measure** shows what a session weighs there before any work: instructions, built-in tools, skills and MCP
 servers. Nothing is measured without your click, and no model is called. Unfold a line to see each item, and how many sessions used it; its
-switch turns it off for this project and back on. An item that was never used is pointed out with **Couper ici** (turn off here). Your
+switch turns it off for this project and back on. An item that was never used is pointed out with **Turn off here**. Your
 settings are not changed. [What each tool allows](tools.md#the-starting-weight).
 
 ## Use less
@@ -602,7 +600,7 @@ For every reply, an agent reads the whole conversation again. The cache makes th
 Usage screen shows the share read from the cache and what costs the most:
 
 - **Settings**: cache turned off or shortened, MCP tools described in every message, automatic summary
-  turned off. "Rétablir" (restore) removes that single setting from the file shown. A setting found in a
+  turned off. "Restore" removes that single setting from the file shown. A setting found in a
   shell file is reported, never changed.
 - **Measured habits**: long conversations, resuming after a long break, model changes.
 - **Instructions over 200 lines**: the app prepares a request to Claude, which you read before sending.
@@ -621,7 +619,7 @@ commands run on their own, permissions granted in advance. They do not replace r
 follow what the skill says. A plugin disguised as a skill is refused.
 
 The skill is copied for all your Claude Code accounts, for Codex, or both. It is updated and removed from
-"Installées" (installed). Merja never touches a skill it did not install.
+"Installed". Merja never touches a skill it did not install.
 
 ## Shortcuts
 
@@ -643,8 +641,13 @@ The skill is copied for all your Claude Code accounts, for Codex, or both. It is
 
 ## Appearance
 
-Settings, "Apparence": same as the Mac ("Comme le Mac"), light ("Clair") or dark ("Sombre"). The choice
-applies to the whole app, terminals and menus included, and is kept at the next launch.
+Settings, "Appearance": "Same as Mac", "Light" or "Dark". The choice applies to the whole app, terminals and
+menus included, and is kept at the next launch.
+
+## Language
+
+The app speaks English and French and follows the system's language; a system in neither gets English. Settings,
+"Language" changes it, menus included. [How languages work](languages.md).
 
 ## What the app keeps on the Mac
 
@@ -657,7 +660,7 @@ applies to the whole app, terminals and menus included, and is kept at the next 
 | Last new features shown | `seen-version.json`, in the same folder |
 | Server password | nowhere |
 
-"Retirer ce serveur" (remove this server), in the settings, closes open sessions, uninstalls the agent,
+"Remove this server", in the settings, closes open sessions, uninstalls the agent,
 removes the SSH key from the server and erases this data. Your projects stay on the server.
 
 ### Coming from the former app
@@ -670,27 +673,24 @@ a Mac yet.
 ## App and agent updates
 
 The published app looks for a new version in the GitHub Releases, at startup and then every half hour. A small
-window then offers "Mettre à jour" (update): the app installs it and restarts. "Vérifier maintenant" (check
-now), in the settings, looks without waiting.
+window then offers "Update": the app installs it and restarts. "Check now", in the settings, looks without waiting.
 
-With "Installer les mises à jour automatiquement" (install updates automatically), unticked by default, the
+With "Install updates automatically", unticked by default, the
 installation happens in the background. Nothing closes: the new version opens at the next launch, or with
-"Relancer maintenant" (restart now).
+"Relaunch now".
 
 An app built without an update key contacts nobody and says so in its settings.
 
 To sign and publish an update, see [publish a version](publishing.md#app-updates).
 
-The server's agent is updated from the app and rolls back by itself on failure. Sessions stay open. "Revenir à la version …"
-(go back to version …), in the settings, restores the previous version if the server still has it.
+The server's agent is updated from the app and rolls back by itself on failure. Sessions stay open. "Go back to version …", in the settings, restores the previous version if the server still has it.
 
 Scheduled tasks, rewind, search, the daily summary, saved requests and issues need an up-to-date agent.
 
 ### What's new
 
-After an update, a window shows the new features, once. A first installation shows none. "Voir ce qui change" (see what
-changes), on the small update window, shows them before installing. They stay in **Réglages** (Settings), **Nouveautés**
-button. "Essayer" (try) leads to the matching screen, when there is one.
+After an update, a window shows the new features, once. A first installation shows none. "See what changes", on the small update window, shows them before installing. They stay in **Settings**, **What’s new**
+button. "Try it" leads to the matching screen, when there is one.
 
 ## Develop
 
@@ -711,8 +711,8 @@ This bridge is not part of the shipped app.
 
 | Symptom | What to do |
 |---|---|
-| "L'identité du serveur a changé" (server identity changed) | expected after reinstalling the server: remove it, then add it again. Otherwise, do not go on |
-| "Hors ligne" (offline) while the server responds | [troubleshoot the agent](agent.md#troubleshooting) |
+| "The server’s identity has changed" | expected after reinstalling the server: remove it, then add it again. Otherwise, do not go on |
+| "Offline" while the server responds | [troubleshoot the agent](agent.md#troubleshooting) |
 | The server stops answering after several login attempts | the address may be banned: wait one hour, use another Internet connection, or lift the ban from the provider's console |
 | A site or a service stops answering after the protection | [open its port](#protect-the-server) in the firewall |
 | Tunnel refused | the server forbids `AllowTcpForwarding`: use Tailscale. Opening an app in development needs this tunnel, even with Tailscale |

@@ -24,9 +24,9 @@ certificate: Windows may show "Windows protected your PC". Click "More info", th
 | Icon | in the notification area. Windows first puts it behind the ^ arrow: drag it onto the taskbar to keep it in sight |
 | Right-click on the icon | open, settings, look for an update, quit |
 | Closing the window | Merja goes on near the clock. Starting the app again brings the window back |
-| Automatic update | downloaded in the background, then installed when you choose "Relancer maintenant" (restart now) or quit the app: the installer has to close it |
-| Dictation | the microphone opens when you choose "Dicter" (dictate). If it stays silent, see Windows Settings, Privacy, Microphone |
-| SSH keys tried, "Clé SSH" tab | those of the Windows OpenSSH agent, of Pageant (PuTTY), then of the `.ssh` folder |
+| Automatic update | downloaded in the background, then installed when you choose "Relaunch now" or quit the app: the installer has to close it |
+| Dictation | the microphone opens when you choose "Dictate". If it stays silent, see Windows Settings, Privacy, Microphone |
+| SSH keys tried, "SSH key" tab | those of the Windows OpenSSH agent, of Pageant (PuTTY), then of the `.ssh` folder |
 
 ## What the app keeps on the PC
 

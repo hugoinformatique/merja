@@ -3,7 +3,8 @@
 [English](../en/iphone.md) · [Index](README.md) · [L'app Mac](app.md) · [L'agent](agent.md)
 
 L'app parle directement à l'agent de votre serveur, par son adresse Tailscale. Aucun service de Merja n'est
-entre les deux. Elle demande iOS 26.1.
+entre les deux. Elle demande iOS 26.1. Elle parle français et anglais, selon la langue de l'iPhone ; iOS permet d'en
+changer pour Merja seule, dans ses propres réglages. La version anglaise n'a pas encore été compilée, à prouver.
 
 **État au 26/12/2026** : essayée dans un simulateur, sur la démonstration et face à un faux agent, puis installée
 sur un vrai iPhone par TestFlight, en test interne. Elle n'est pas ouverte au public. Ce qui reste à prouver est listé [plus bas](#pas-encore-prouvé).
@@ -216,7 +217,12 @@ Ces écrans demandent un agent aussi récent que l'app. Ils suivent les règles 
 Merja écoute, envoie après un silence, attend l'agent, lit un résumé de la réponse puis réécoute. Il faut la
 dictée : le service réglé, ou la reconnaissance de l'iPhone.
 
-- « Stop » quitte. « Suite » lit la suite d'une longue réponse. La voix et les mots reconnus sont en français.
+- La voix et les mots de commande suivent la langue de l'app. En français, dites « stop », « arrête », « arrête-toi »,
+  « stop merja » ou « arrête merja » pour quitter, et « suite », « la suite », « lis la suite », « continue » ou
+  « continuer » pour la suite d'une longue réponse. En anglais : « stop », « stop it », « stop merja » ou « merja stop »,
+  et « more », « read more », « read the rest », « continue », « go on » ou « keep going ». La commande doit être la
+  phrase entière. La reconnaissance de l'iPhone prend la langue qu'iOS lui donne par défaut ; qu'elle suive une langue
+  choisie pour Merja seule est à prouver.
 - Les questions se répondent à la voix, par un numéro, un choix ou quelques mots. Après trois essais sans succès, ou pour
   une réponse secrète, elles attendent à l'écran.
 - **La voix n'autorise rien** : une autorisation ou un plan est lu, puis attend votre doigt.
@@ -224,7 +230,7 @@ dictée : le service réglé, ou la reconnaissance de l'iPhone.
   écouteurs retirés, mettent en pause.
 - Gardez Merja ouvert : verrouillée ou rangée, l'app ne lit plus. La boucle reprend au retour.
 
-**Siri**, sans ouvrir l'app :
+**Siri**, sans ouvrir l'app. Les phrases existent en français et en anglais :
 
 - « Demander à un agent avec Merja » envoie une demande ;
 - « Dernière réponse de Merja » dit la dernière réponse, ou que l'agent vous attend. Rien ne s'autorise d'ici.

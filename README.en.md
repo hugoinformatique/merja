@@ -11,7 +11,7 @@ Merja is a Mac and Windows app that runs Claude Code, Codex and other AI tools o
 
 [Français](README.md)
 
-The app's interface is in French only.
+The app speaks English and French and follows the system's language: change it in Settings, Language (Mac and Windows), or in the iOS settings for Merja (iPhone). The English version is recent: the Mac and Windows one has only been tried in the development bridge on Linux, and the iPhone one has not been compiled yet. [Languages](docs/en/languages.md).
 
 ## What it changes
 

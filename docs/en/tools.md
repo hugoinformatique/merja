@@ -33,12 +33,12 @@ option.
 ## Waiting without a loop
 
 An agent that waits reads its whole conversation again at every check. With Merja, it says what it waits for and ends its turn; Merja
-watches from your server, then writes to it, in French: "Reprends où tu en étais." (carry on where you were).
+watches from your server, then writes to it, in the app's language: "Pick up where you left off." in English.
 
 - **What can be waited for**: the end of a pull request's checks, a port that answers, another session that ends its turn, the end of a
   long command. One hour by default, twelve at most.
-- **You see the wait** above the message field, with its time limit, and **Ne plus attendre** (stop waiting) ends it. The session shows
-  "Reprendra seul" (will carry on by itself). A wait survives a restart of the agent.
+- **You see the wait** above the message field, with its time limit, and **Stop waiting** ends it. The session shows
+  "Will resume by itself". A wait survives a restart of the agent.
 - Claude Code and Codex have an MCP tool for this, `notify_when`. Gemini CLI and Mistral Vibe have the `merja` command, which a short note
   tells them about in the first message; it does not appear in the thread.
 - A pull request's checks need `gh`, signed in to GitHub. Merja waits for whole workflows to end, not only for the steps already shown.
@@ -88,8 +88,7 @@ changed.
   model that has not been measured. Codex, with astra and luna, only shrinks phone screenshots, to 780 pixels: on a computer screen the gain
   was thin and it asked for the full size again.
 
-The conversation says so in the detail of the reading. *Réglages → Outils IA → Alléger les captures d'écran* (settings, AI tools, lighter
-screenshots) turns it all off.
+The conversation says so in the detail of the reading. *Settings → AI tools → Shrink screenshots* (*Shrink screenshots* on the iPhone) turns it all off.
 
 Measured on two test screens with eight defects each. Claude Code with Opus and Sonnet: half the tokens for a computer screen, a quarter for
 a phone, with 7 and 8 defects found as in full size. One exception: a typo that Sonnet saw one time out of three in full size, and never on
@@ -105,7 +104,7 @@ to it, reads what it loads, and calls no model.
 - **Measured**: the number comes from the tool, or from the first reply of a real session. **Estimated**: worked out from the length of
   the text, or after a cut that no session has confirmed yet. **Unknown**: the tool does not say.
 - Started without a terminal, a tool does not load all that it loads inside one. The total is therefore set on the first reply of your last
-  five sessions in the project, and the difference shows under "Non détaillé" (not detailed).
+  five sessions in the project, and the difference shows under "Not itemized".
 - A cut holds for one project and goes through the launch options: your settings files are not changed. So it only holds for sessions opened
   with Merja. Merja's own tools and the skills of a Claude Code plugin cannot be turned off here.
 - Merja points out what has not been used in the project's sessions for 30 days, from five sessions and 300 tokens up. It never turns
@@ -125,11 +124,11 @@ your request, with simple rules and no AI.
 
 | Level | Advised for |
 |---|---|
-| Léger (low) | a small change, a draft, a short question |
-| Moyen (medium) | a well-defined feature |
-| Poussé (high) | a bug, edge cases, code to reorganise, tests |
-| Très poussé (xhigh) | an architecture, security, slowness, several parts at once |
-| Maximal (max) | never advised |
+| Low (Light on the iPhone) | a small change, a draft, a short question |
+| Medium | a well-defined feature |
+| High | a bug, edge cases, code to reorganise, tests |
+| Very high | an architecture, security, slowness, several parts at once |
+| Max | never advised |
 
 - **Your setting comes first.** A level saved in the tool stays selected; the advice is shown beside it. The advice is only preselected
   when nothing is saved.
