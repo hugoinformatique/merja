@@ -1,9 +1,9 @@
 /// La « réflexion de l'IA » : les mots qui la disent et ce qu'on envoie à l'agent.
 public enum Effort {
-  public static let title = "Réflexion de l’IA"
-  public static let cacheLost = "Changer maintenant fait relire toute la conversation."
-  public static let becomesDefault = "Vibe gardera aussi ce niveau pour vos prochaines sessions."
-  public static let reopened = "Vibe reprend une conversation avec votre réglage enregistré."
+  public static var title: String { tr("Réflexion de l’IA") }
+  public static var cacheLost: String { tr("Changer maintenant fait relire toute la conversation.") }
+  public static var becomesDefault: String { tr("Vibe gardera aussi ce niveau pour vos prochaines sessions.") }
+  public static var reopened: String { tr("Vibe reprend une conversation avec votre réglage enregistré.") }
 
   /// Comme l'agent : la place d'un nom d'outil. `Session.effort` n'en dit pas plus.
   public static func step(of level: String) -> EffortStep? {
@@ -20,12 +20,12 @@ public enum Effort {
 
   public static func plainName(_ step: EffortStep?) -> String? {
     switch step {
-    case .off: "Sans réflexion"
-    case .light: "Léger"
-    case .medium: "Moyen"
-    case .strong: "Poussé"
-    case .stronger: "Très poussé"
-    case .max: "Maximal"
+    case .off: tr("Sans réflexion")
+    case .light: tr("Léger")
+    case .medium: tr("Moyen")
+    case .strong: tr("Poussé")
+    case .stronger: tr("Très poussé")
+    case .max: tr("Maximal")
     case .unknown, nil: nil
     }
   }
@@ -38,18 +38,18 @@ public enum Effort {
 
   public static func words(_ reason: AdviceReason) -> String? {
     switch reason {
-    case .smallChange: "un petit changement"
-    case .draft: "un brouillon"
-    case .question: "une question courte"
-    case .feature: "une fonction bien définie"
-    case .bug: "un bug à comprendre"
-    case .edgeCases: "des cas limites à vérifier"
-    case .refactor: "du code à réorganiser"
-    case .tests: "des tests à écrire"
-    case .design: "une architecture à choisir"
-    case .security: "une question de sécurité"
-    case .performance: "une lenteur à trouver"
-    case .large: "plusieurs parties à la fois"
+    case .smallChange: tr("un petit changement")
+    case .draft: tr("un brouillon")
+    case .question: tr("une question courte")
+    case .feature: tr("une fonction bien définie")
+    case .bug: tr("un bug à comprendre")
+    case .edgeCases: tr("des cas limites à vérifier")
+    case .refactor: tr("du code à réorganiser")
+    case .tests: tr("des tests à écrire")
+    case .design: tr("une architecture à choisir")
+    case .security: tr("une question de sécurité")
+    case .performance: tr("une lenteur à trouver")
+    case .large: tr("plusieurs parties à la fois")
     case .unknown: nil
     }
   }
@@ -57,13 +57,13 @@ public enum Effort {
   /// La phrase d'un niveau touché, la même que sur le Mac.
   static func phrase(_ step: EffortStep?) -> String {
     switch step {
-    case .off: "répond directement, au moindre coût"
-    case .light: "rapide et économe"
-    case .medium: "équilibré pour le travail courant"
-    case .strong: "prend le temps de vérifier"
-    case .stronger: "plus lent, consomme davantage"
-    case .max: "le plus lent et le plus gourmand"
-    case .unknown, nil: "le niveau choisi"
+    case .off: tr("répond directement, au moindre coût")
+    case .light: tr("rapide et économe")
+    case .medium: tr("équilibré pour le travail courant")
+    case .strong: tr("prend le temps de vérifier")
+    case .stronger: tr("plus lent, consomme davantage")
+    case .max: tr("le plus lent et le plus gourmand")
+    case .unknown, nil: tr("le niveau choisi")
     }
   }
 }
@@ -87,13 +87,17 @@ extension LaunchEffort {
   }
 
   public func line(touched: String?, tool: String) -> String {
-    if let level = kept(touched) { return "\(plain(level)) : \(Effort.phrase(step(level)))." }
+    if let level = kept(touched) { return tr("\(plain(level)) : \(Effort.phrase(step(level))).") }
     if let advice = offered(touched: nil) {
-      return "Votre réglage. Merja conseillerait \(plain(advice.level))\(Effort.words(advice.reason).map { " : \($0)" } ?? "")."
+      guard let why = Effort.words(advice.reason) else { return tr("Votre réglage. Merja conseillerait \(plain(advice.level)).") }
+      return tr("Votre réglage. Merja conseillerait \(plain(advice.level)) : \(why).")
     }
-    if saved != nil { return "Votre réglage dans \(tool)." }
-    if let advice { return "\(plain(advice.level))\(Effort.words(advice.reason).map { " : \($0)" } ?? "")." }
-    return "Le niveau habituel de ce modèle."
+    if saved != nil { return tr("Votre réglage dans \(tool).") }
+    if let advice {
+      guard let why = Effort.words(advice.reason) else { return "\(plain(advice.level))." }
+      return tr("\(plain(advice.level)) : \(why).")
+    }
+    return tr("Le niveau habituel de ce modèle.")
   }
 }
 

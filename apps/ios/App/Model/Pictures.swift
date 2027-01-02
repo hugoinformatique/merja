@@ -24,14 +24,14 @@ struct Joined: Identifiable {
 
   var reading: String? {
     switch text {
-    case .extracted: "Texte extrait"
-    case .missing: "Pas de texte à extraire, l’original est envoyé"
+    case .extracted: tr("Texte extrait")
+    case .missing: tr("Pas de texte à extraire, l’original est envoyé")
     case .unknown, nil: nil
     }
   }
 
   var spoken: String {
-    let state = saved == nil ? "envoi en cours" : reading
+    let state = saved == nil ? tr("envoi en cours") : reading
     return state.map { "\(name), \($0)" } ?? name
   }
 }

@@ -18,8 +18,8 @@ struct PromptPicker: View {
       List {
         Loaded(value: store.prompts, failure: store.failures[.prompts], retry: { await store.read(.prompts) }) { prompts in
           let found = Saved.offered(prompts, folders: folders, typed: typed)
-          if prompts.isEmpty { Quiet(title: "Aucune demande enregistrée", message: "Enregistrez les phrases qui reviennent : elles seront là sur tous vos appareils.").bare() }
-          else if found.isEmpty { Text("Aucune demande ne correspond").foregroundStyle(Ink.soft).bare() }
+          if prompts.isEmpty { Quiet(title: tr("Aucune demande enregistrée"), message: tr("Enregistrez les phrases qui reviennent : elles seront là sur tous vos appareils.")).bare() }
+          else if found.isEmpty { Text(tr("Aucune demande ne correspond")).foregroundStyle(Ink.soft).bare() }
           ForEach(found) { prompt in
             Button {
               conversation.draft = Saved.added(conversation.draft, prompt.text)
@@ -30,13 +30,13 @@ struct PromptPicker: View {
           }
         }
         if !conversation.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-          Section { Button("Enregistrer cette demande", systemImage: "bookmark") { isSaving = true }.rowCard() }
+          Section { Button(tr("Enregistrer cette demande"), systemImage: "bookmark") { isSaving = true }.rowCard() }
         }
       }
       .listStyle(.insetGrouped).page()
-      .searchable(text: $typed, placement: .navigationBarDrawer(displayMode: .always), prompt: "Filtrer les demandes")
-      .navigationTitle("Demandes enregistrées").toolbarTitleDisplayMode(.inline)
-      .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fermer", systemImage: "xmark") { dismiss() } } }
+      .searchable(text: $typed, placement: .navigationBarDrawer(displayMode: .always), prompt: tr("Filtrer les demandes"))
+      .navigationTitle(tr("Demandes enregistrées")).toolbarTitleDisplayMode(.inline)
+      .toolbar { ToolbarItem(placement: .cancellationAction) { Button(tr("Fermer"), systemImage: "xmark") { dismiss() } } }
       .sheet(isPresented: $isSaving) { PromptForm(draft: conversation.draft, folders: folders).environment(store).environment(model).tint(Ink.accent) }
     }
     .presentationDetents([.medium, .large])
@@ -88,26 +88,26 @@ struct PromptForm: View {
     NavigationStack {
       Form {
         Section {
-          TextField("Nom", text: $name, prompt: .hint("Nom")).accessibilityLabel("Nom")
-          TextField("La demande", text: $text, prompt: .hint("La demande"), axis: .vertical).lineLimit(3...12).accessibilityLabel("La demande")
-          Picker("La proposer", selection: Binding { chosen } set: { scope = $0 }) {
-            Text("Partout").tag("")
-            ForEach(store.projects ?? []) { Text("Dans \($0.name)").tag($0.path) }
-            if !chosen.isEmpty, store.projects?.contains(where: { $0.path == chosen }) != true { Text("Projet introuvable").tag(chosen) }
+          TextField(tr("Nom"), text: $name, prompt: .hint(tr("Nom"))).accessibilityLabel(tr("Nom"))
+          TextField(tr("La demande"), text: $text, prompt: .hint(tr("La demande")), axis: .vertical).lineLimit(3...12).accessibilityLabel(tr("La demande"))
+          Picker(tr("La proposer"), selection: Binding { chosen } set: { scope = $0 }) {
+            Text(tr("Partout")).tag("")
+            ForEach(store.projects ?? []) { Text(tr("Dans \($0.name)")).tag($0.path) }
+            if !chosen.isEmpty, store.projects?.contains(where: { $0.path == chosen }) != true { Text(tr("Projet introuvable")).tag(chosen) }
           }
         } footer: {
-          if isChecked, trimmed(name).isEmpty { Text("Donnez un nom à cette demande").foregroundStyle(Ink.danger) }
-          else if isChecked, trimmed(text).isEmpty { Text("Écrivez la demande").foregroundStyle(Ink.danger) }
+          if isChecked, trimmed(name).isEmpty { Text(tr("Donnez un nom à cette demande")).foregroundStyle(Ink.danger) }
+          else if isChecked, trimmed(text).isEmpty { Text(tr("Écrivez la demande")).foregroundStyle(Ink.danger) }
         }
         .listRowBackground(Ink.card)
         if let failure { Section { FailureView(failure: failure) }.listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
       }
       .page()
-      .navigationTitle(prompt == nil ? "Nouvelle demande" : "La demande").toolbarTitleDisplayMode(.inline)
+      .navigationTitle(prompt == nil ? tr("Nouvelle demande") : tr("La demande")).toolbarTitleDisplayMode(.inline)
       .toolbar {
-        ToolbarItem(placement: .cancellationAction) { Button("Fermer", systemImage: "xmark") { dismiss() } }
+        ToolbarItem(placement: .cancellationAction) { Button(tr("Fermer"), systemImage: "xmark") { dismiss() } }
         ToolbarItem(placement: .confirmationAction) {
-          Button { save() } label: { if isSaving { ProgressView() } else { Text("Enregistrer").foregroundStyle(.white) } }
+          Button { save() } label: { if isSaving { ProgressView() } else { Text(tr("Enregistrer")).foregroundStyle(.white) } }
             .prominent().disabled(isSaving || store.link != .online)
         }
       }
@@ -155,23 +155,23 @@ struct PromptSettingsView: View {
   var body: some View {
     List {
       Loaded(value: store.prompts, failure: store.failures[.prompts], retry: { await store.read(.prompts) }) { prompts in
-        if prompts.isEmpty { Quiet(title: "Aucune demande enregistrée", message: "Enregistrez les phrases qui reviennent : elles seront là sur tous vos appareils.").bare() }
+        if prompts.isEmpty { Quiet(title: tr("Aucune demande enregistrée"), message: tr("Enregistrez les phrases qui reviennent : elles seront là sur tous vos appareils.")).bare() }
         ForEach(prompts) { prompt in
           Button { form = .edit(prompt) } label: { PromptRow(prompt: prompt) }
             .buttonStyle(.plain).rowCard()
-            .swipeActions(edge: .trailing) { Button("Supprimer", systemImage: "trash") { removing = prompt }.tint(Ink.danger) }
-            .swipeActions(edge: .leading) { if store.can("routines") { Button("Programmer", systemImage: "clock") { form = .schedule(prompt) }.tint(Ink.action) } }
+            .swipeActions(edge: .trailing) { Button(tr("Supprimer"), systemImage: "trash") { removing = prompt }.tint(Ink.danger) }
+            .swipeActions(edge: .leading) { if store.can("routines") { Button(tr("Programmer"), systemImage: "clock") { form = .schedule(prompt) }.tint(Ink.action) } }
             .contextMenu {
-              Button("Modifier", systemImage: "pencil") { form = .edit(prompt) }
-              if store.can("routines") { Button("Programmer", systemImage: "clock") { form = .schedule(prompt) } }
-              Button("Supprimer", systemImage: "trash", role: .destructive) { removing = prompt }
+              Button(tr("Modifier"), systemImage: "pencil") { form = .edit(prompt) }
+              if store.can("routines") { Button(tr("Programmer"), systemImage: "clock") { form = .schedule(prompt) } }
+              Button(tr("Supprimer"), systemImage: "trash", role: .destructive) { removing = prompt }
             }
         }
       }
     }
     .listStyle(.insetGrouped).page()
-    .navigationTitle("Demandes enregistrées").toolbarTitleDisplayMode(.inline)
-    .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Ajouter une demande", systemImage: "plus") { form = .new } } }
+    .navigationTitle(tr("Demandes enregistrées")).toolbarTitleDisplayMode(.inline)
+    .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(tr("Ajouter une demande"), systemImage: "plus") { form = .new } } } // fr : « plus » est un nom de symbole
     .refreshable { await store.read(.prompts) }
     .task { await store.read(.prompts) }
     .sheet(item: $form) { form in
@@ -184,8 +184,8 @@ struct PromptSettingsView: View {
       }
       .environment(store).environment(model).tint(Ink.accent)
     }
-    .confirmationDialog("Supprimer « \(removing?.name ?? "") » ?", isPresented: Binding { removing != nil } set: { if !$0 { removing = nil } }, titleVisibility: .visible, presenting: removing) { prompt in
-      Button("Supprimer", role: .destructive) { Task { await model.attempt { try await store.api.remove(prompt: prompt.id) }; await store.read(.prompts) } }
-    } message: { _ in Text("Elle disparaît de tous vos appareils. Les messages déjà envoyés restent.") }
+    .confirmationDialog(tr("Supprimer « \(removing?.name ?? "") » ?"), isPresented: Binding { removing != nil } set: { if !$0 { removing = nil } }, titleVisibility: .visible, presenting: removing) { prompt in
+      Button(tr("Supprimer"), role: .destructive) { Task { await model.attempt { try await store.api.remove(prompt: prompt.id) }; await store.read(.prompts) } }
+    } message: { _ in Text(tr("Elle disparaît de tous vos appareils. Les messages déjà envoyés restent.")) }
   }
 }

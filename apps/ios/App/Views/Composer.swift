@@ -22,7 +22,7 @@ struct Composer: View {
   /// Il y a de quoi attendre : un travail en cours, une suite déjà commencée ou un compte à sa limite.
   private var follows: Bool { conversation.queue.map { isBusy || !$0.items.isEmpty || session.limited } ?? false }
   private var isBlocked: Bool { conversation.chat?.requests.isEmpty == false }
-  private var blockedHint: String { conversation.chat?.requests.first?.terminal == true ? "Répondez d’abord dans le terminal" : "Répondez d’abord à la demande" }
+  private var blockedHint: String { conversation.chat?.requests.first?.terminal == true ? tr("Répondez d’abord dans le terminal") : tr("Répondez d’abord à la demande") }
 
   var body: some View {
     VStack(spacing: 8) {
@@ -69,31 +69,31 @@ struct Composer: View {
         if !pictures.isEmpty { PictureRow(pictures: pictures) { conversation.detach($0) } }
         if !conversation.files.isEmpty { FileRow(files: conversation.files) { conversation.drop($0) } }
         HStack(alignment: .bottom, spacing: 0) {
-          TextField("Message", text: $conversation.draft, prompt: .hint(isBlocked ? blockedHint : "Écrire à \(session.toolName)"), axis: .vertical)
+          TextField(tr("Message"), text: $conversation.draft, prompt: .hint(isBlocked ? blockedHint : tr("Écrire à \(session.toolName)")), axis: .vertical)
             .lineLimit(1...7).focused($isWriting).disabled(isBlocked)
             .padding(.leading, 18).padding(.vertical, 13)
             .frame(minHeight: 50)
-            .accessibilityLabel("Message à \(session.toolName)")
+            .accessibilityLabel(tr("Message à \(session.toolName)"))
           // La suite s'ajoute quand il y a de quoi attendre ; le micro reste, et le texte dicté complète le brouillon.
           if follows, !isEmpty {
             Button { queue() } label: { Image(systemName: "text.append").font(.body.weight(.medium)).frame(width: 44, height: 50).contentShape(.rect) }
-              .buttonStyle(.plain).disabled(isBlocked || isUploading).accessibilityLabel("Mettre à la suite")
+              .buttonStyle(.plain).disabled(isBlocked || isUploading).accessibilityLabel(tr("Mettre à la suite"))
           }
           Button {
             isWriting = false
             dictation.start(store, write: add)
           } label: { Image(systemName: "mic").font(.body.weight(.medium)).frame(width: follows && !isEmpty ? 44 : 48, height: 50).contentShape(.rect) }
-            .buttonStyle(.plain).disabled(isBlocked).accessibilityLabel("Dicter un message")
+            .buttonStyle(.plain).disabled(isBlocked).accessibilityLabel(tr("Dicter un message"))
         }
       }
       .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 25))
       .glassEffectID("field", in: glass)
       if isBusy, isEmpty {
-        action("Arrêter", "stop.fill", nil) { stop() }
+        action(tr("Arrêter"), "stop.fill", nil) { stop() }
       } else if !isEmpty {
-        action("Envoyer", "arrow.up", Ink.accent) { send() }.disabled(isBlocked || isUploading)
+        action(tr("Envoyer"), "arrow.up", Ink.accent) { send() }.disabled(isBlocked || isUploading)
       } else {
-        action("Mains libres", "waveform", nil) {
+        action(tr("Mains libres"), "waveform", nil) {
           isWriting = false
           talk()
         }
@@ -125,7 +125,7 @@ struct Composer: View {
         } label: {
           VStack(alignment: .leading, spacing: 0) {
             Text("/\(command.name)").font(.subheadline.weight(.semibold))
-            if let description = command.description { Text(command.terminal ? "\(description), dans le terminal" : description).font(.caption).foregroundStyle(Ink.soft).lineLimit(1) }
+            if let description = command.description { Text(command.terminal ? tr("\(description), dans le terminal") : description).font(.caption).foregroundStyle(Ink.soft).lineLimit(1) }
           }
           .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).padding(.horizontal, 16).contentShape(.rect)
         }

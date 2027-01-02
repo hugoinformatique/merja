@@ -34,7 +34,7 @@ struct SettingsView: View {
   /// Le numéro de compilation distingue deux essais TestFlight d'une même version.
   private var version: String {
     let read = { (key: String) in Bundle.main.object(forInfoDictionaryKey: key) as? String }
-    guard let version = read("CFBundleShortVersionString") else { return "indisponible" }
+    guard let version = read("CFBundleShortVersionString") else { return tr("indisponible") }
     return read("CFBundleVersion").map { "\(version) (\($0))" } ?? version
   }
 
@@ -55,28 +55,28 @@ struct SettingsView: View {
               .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .swipeActions { Button("Retirer", systemImage: "trash") { removing = server }.tint(Ink.danger) }
+            .swipeActions { Button(tr("Retirer"), systemImage: "trash") { removing = server }.tint(Ink.danger) }
           }
-          Button("Relier un serveur", systemImage: "qrcode.viewfinder") { model.sheet = .scanner }
-          Button("Configurer un nouveau serveur", systemImage: "server.rack") { model.configure() }
-          if store?.server.isDemo == true { Button("Quitter la démonstration", systemImage: "arrow.uturn.backward") { Task { await model.remove(.demo) }; dismiss() } } else { Button("Ouvrir la démonstration", systemImage: "play.circle") { model.open(.demo); dismiss() } }
-        } header: { SectionTitle("Serveurs") }.listRowBackground(Ink.card)
+          Button(tr("Relier un serveur"), systemImage: "qrcode.viewfinder") { model.sheet = .scanner }
+          Button(tr("Configurer un nouveau serveur"), systemImage: "server.rack") { model.configure() }
+          if store?.server.isDemo == true { Button(tr("Quitter la démonstration"), systemImage: "arrow.uturn.backward") { Task { await model.remove(.demo) }; dismiss() } } else { Button(tr("Ouvrir la démonstration"), systemImage: "play.circle") { model.open(.demo); dismiss() } }
+        } header: { SectionTitle(tr("Serveurs")) }.listRowBackground(Ink.card)
 
         if let store {
           Section {
-            NavigationLink { ServerView() } label: { LabeledContent("État du serveur", value: store.desk.available.map { "Version \($0) disponible" } ?? "") }
-            NavigationLink("Outils IA") { ToolsView() }
-            if store.can("accounts") { NavigationLink("Comptes") { AccountsView() } }
-            NavigationLink("Skills") { LibraryView() }
-            NavigationLink("MCP et consignes") { ConfigView() }
-            NavigationLink("Dictée") { VoiceView() }
-            if store.can("prompts") { NavigationLink("Demandes enregistrées") { PromptSettingsView() } }
-            NavigationLink("Appareils autorisés") { DevicesView() }
+            NavigationLink { ServerView() } label: { LabeledContent(tr("État du serveur"), value: store.desk.available.map { tr("Version \($0) disponible") } ?? "") }
+            NavigationLink(tr("Outils IA")) { ToolsView() }
+            if store.can("accounts") { NavigationLink(tr("Comptes")) { AccountsView() } }
+            NavigationLink(tr("Skills")) { LibraryView() }
+            NavigationLink(tr("MCP et consignes")) { ConfigView() }
+            NavigationLink(tr("Dictée")) { VoiceView() }
+            if store.can("prompts") { NavigationLink(tr("Demandes enregistrées")) { PromptSettingsView() } }
+            NavigationLink(tr("Appareils autorisés")) { DevicesView() }
           } header: { SectionTitle(store.server.name) }.listRowBackground(Ink.card)
         }
 
         Section {
-          Picker("Mode", selection: Binding { mode } set: { chosen in
+          Picker(tr("Mode"), selection: Binding { mode } set: { chosen in
             mode = chosen
             Task { await IslandKeeper.shared.apply(chosen) }
           }) {
@@ -84,48 +84,48 @@ struct SettingsView: View {
           }
           .pickerStyle(.segmented)
           if permission == .denied {
-            Button("Autoriser dans les réglages d’iOS") { openNotificationSettings() }
-          } else if permission == .notDetermined { Button("Autoriser les notifications") { Task { _ = await AppDelegate.askPermission(); await look() } } }
+            Button(tr("Autoriser dans les réglages d’iOS")) { openNotificationSettings() }
+          } else if permission == .notDetermined { Button(tr("Autoriser les notifications")) { Task { _ = await AppDelegate.askPermission(); await look() } } }
           if mode != .never {
-            if isUrgencyOff { Button("Activer les notifications urgentes dans iOS") { openNotificationSettings() } }
-            if areActivitiesOff { Button("Activer les activités en direct dans iOS") { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } } }
-            Toggle("Île et écran verrouillé", isOn: $island).tint(Ink.action)
-            Toggle("Un agent vous attend", isOn: $asks).tint(Ink.action)
-            Toggle("Un agent a terminé", isOn: $done).tint(Ink.action)
-            Toggle("Un compte atteint sa limite", isOn: $limits).tint(Ink.action)
+            if isUrgencyOff { Button(tr("Activer les notifications urgentes dans iOS")) { openNotificationSettings() } }
+            if areActivitiesOff { Button(tr("Activer les activités en direct dans iOS")) { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } } }
+            Toggle(tr("Île et écran verrouillé"), isOn: $island).tint(Ink.action)
+            Toggle(tr("Un agent vous attend"), isOn: $asks).tint(Ink.action)
+            Toggle(tr("Un agent a terminé"), isOn: $done).tint(Ink.action)
+            Toggle(tr("Un compte atteint sa limite"), isOn: $limits).tint(Ink.action)
           }
-          NavigationLink("Sons") { SoundsView() }
-          if let store, !store.server.isDemo { NavigationLink { PushView() } label: { LabeledContent("Envois du serveur", value: Phone.pushEnvironment == nil ? "Indisponibles" : store.push.map(store.pushState) ?? "") } }
-        } header: { SectionTitle("Être prévenu") } footer: { Note(explanation) }
+          NavigationLink(tr("Sons")) { SoundsView() }
+          if let store, !store.server.isDemo { NavigationLink { PushView() } label: { LabeledContent(tr("Envois du serveur"), value: Phone.pushEnvironment == nil ? tr("Indisponibles") : store.push.map(store.pushState) ?? "") } }
+        } header: { SectionTitle(tr("Être prévenu")) } footer: { Note(explanation) }
           .listRowBackground(Ink.card)
 
         if store?.can("digest") == true || reminder {
           Section {
-            Toggle("Rappel quotidien", isOn: $reminder).tint(Ink.action)
-            if reminder { DatePicker("Heure", selection: reminderTime, displayedComponents: .hourAndMinute) }
-          } footer: { Note(permission == .denied ? "Autorisez les notifications dans les réglages d’iOS pour recevoir ce rappel." : "Une notification à l’heure choisie, pour relire la journée.") }
+            Toggle(tr("Rappel quotidien"), isOn: $reminder).tint(Ink.action)
+            if reminder { DatePicker(tr("Heure"), selection: reminderTime, displayedComponents: .hourAndMinute) }
+          } footer: { Note(permission == .denied ? tr("Autorisez les notifications dans les réglages d’iOS pour recevoir ce rappel.") : tr("Une notification à l’heure choisie, pour relire la journée.")) }
             .listRowBackground(Ink.card)
         }
 
         Section {
-          Toggle("Face ID avant d’autoriser", isOn: $face).tint(Ink.action)
-          Toggle("Verrouiller Merja", isOn: $lock).tint(Ink.action)
-        } header: { SectionTitle("Protection") } footer: { Note("Avec Face ID, une autorisation se donne dans l’app seulement, plus depuis l’île, un widget ou une notification. Sur un iPhone verrouillé, iOS demande toujours de déverrouiller avant d’envoyer une réponse.") }
+          Toggle(tr("Face ID avant d’autoriser"), isOn: $face).tint(Ink.action)
+          Toggle(tr("Verrouiller Merja"), isOn: $lock).tint(Ink.action)
+        } header: { SectionTitle(tr("Protection")) } footer: { Note(tr("Avec Face ID, une autorisation se donne dans l’app seulement, plus depuis l’île, un widget ou une notification. Sur un iPhone verrouillé, iOS demande toujours de déverrouiller avant d’envoyer une réponse.")) }
           .listRowBackground(Ink.card)
 
         Section {
-          LabeledContent("Version", value: version)
-          if let next = model.update.available { Button("Installer la version \(next.version)", systemImage: "arrow.down.circle") { Task { await model.update.open() } } }
-          NavigationLink("Nouveautés") { NewsView(releases: News.history).toolbarTitleDisplayMode(.inline) }
-          Link("Aide", destination: MerjaPage.help)
-          Link("Politique de confidentialité", destination: MerjaPage.privacy)
-          Link("Conditions d’utilisation", destination: MerjaPage.terms)
-          NavigationLink("Licences") { LicensesView() }
+          LabeledContent(tr("Version"), value: version)
+          if let next = model.update.available { Button(tr("Installer la version \(next.version)"), systemImage: "arrow.down.circle") { Task { await model.update.open() } } }
+          NavigationLink(tr("Nouveautés")) { NewsView(releases: News.history).toolbarTitleDisplayMode(.inline) }
+          Link(tr("Aide"), destination: MerjaPage.help)
+          Link(tr("Politique de confidentialité"), destination: MerjaPage.privacy)
+          Link(tr("Conditions d’utilisation"), destination: MerjaPage.terms)
+          NavigationLink(tr("Licences")) { LicensesView() }
         } header: { SectionTitle("Merja") }.listRowBackground(Ink.card)
       }
       .page()
-      .navigationTitle("Réglages").toolbarTitleDisplayMode(.inline)
-      .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fermer", systemImage: "xmark") { dismiss() } } }
+      .navigationTitle(tr("Réglages")).toolbarTitleDisplayMode(.inline)
+      .toolbar { ToolbarItem(placement: .cancellationAction) { Button(tr("Fermer"), systemImage: "xmark") { dismiss() } } }
     }
     .task {
       await look()
@@ -153,15 +153,15 @@ struct SettingsView: View {
       Task { for server in Vault.servers + [.demo] { await Island.note(nil, server.id) } }
     }
     .onChange(of: [asks, done, limits]) { Task { await IslandKeeper.shared.register() } }
-    .confirmationDialog("Retirer « \(removing?.name ?? "") » ?", isPresented: Binding { removing != nil } set: { if !$0 { removing = nil } }, titleVisibility: .visible, presenting: removing) { server in
-      Button("Retirer de cet iPhone", role: .destructive) { Task { await model.remove(server); if model.store == nil { dismiss() } } }
-    } message: { _ in Text("Les sessions continuent sur le serveur. Pour revenir, il faudra scanner un nouveau code.") }
+    .confirmationDialog(tr("Retirer « \(removing?.name ?? "") » ?"), isPresented: Binding { removing != nil } set: { if !$0 { removing = nil } }, titleVisibility: .visible, presenting: removing) { server in
+      Button(tr("Retirer de cet iPhone"), role: .destructive) { Task { await model.remove(server); if model.store == nil { dismiss() } } }
+    } message: { _ in Text(tr("Les sessions continuent sur le serveur. Pour revenir, il faudra scanner un nouveau code.")) }
   }
 
   private var explanation: String {
     // Un serveur d'avant ce mode ne sait pas réveiller l'app.
     if mode == .running, let store, !store.server.isDemo, store.health != nil, !store.can("push.when") {
-      return "\(store.server.name) a un agent plus ancien : il ne vous prévient que quand Merja est à l’écran."
+      return tr("\(store.server.name) a un agent plus ancien : il ne vous prévient que quand Merja est à l’écran.")
     }
     return mode.explanation
   }
@@ -186,20 +186,20 @@ private struct ServerView: View {
     List {
       Loaded(value: store.health, failure: store.failures[.health], retry: { await store.read(.health) }) { health in
         Section {
-          LabeledContent("Machine", value: health.host.hostname)
-          LabeledContent("Système", value: health.host.os)
-          LabeledContent("Allumé depuis", value: health.host.uptimeS.map(Self.lasting) ?? "indisponible")
+          LabeledContent(tr("Machine"), value: health.host.hostname)
+          LabeledContent(tr("Système"), value: health.host.os)
+          LabeledContent(tr("Allumé depuis"), value: health.host.uptimeS.map(Self.lasting) ?? tr("indisponible"))
         }.listRowBackground(Ink.card)
         Section {
-          Load(name: "Processeur", part: health.cpuPercent.map { $0 / 100 }, words: health.cpuPercent.map(Format.percent) ?? "indisponible")
-          Load(name: "Mémoire", capacity: health.memory)
-          Load(name: "Disque", capacity: health.disk)
+          Load(name: tr("Processeur"), part: health.cpuPercent.map { $0 / 100 }, words: health.cpuPercent.map(Format.percent) ?? tr("indisponible"))
+          Load(name: tr("Mémoire"), capacity: health.memory)
+          Load(name: tr("Disque"), capacity: health.disk)
         }.listRowBackground(Ink.card)
         AgentSection(health: health)
         NeedsNotice()
       }
     }
-    .page().navigationTitle("État du serveur").toolbarTitleDisplayMode(.inline)
+    .page().navigationTitle(tr("État du serveur")).toolbarTitleDisplayMode(.inline)
     .refreshable { await store.read(.health) }
     .task { await store.read(.needs) }
     .task {
@@ -224,7 +224,7 @@ private struct ServerView: View {
     init(name: String, capacity: Capacity?) {
       self.name = name
       part = capacity.map { 1 - Double($0.availableBytes) / Double(max($0.totalBytes, 1)) }
-      words = capacity.map { "\(Format.gigabytes($0.availableBytes)) libres sur \(Format.gigabytes($0.totalBytes))" } ?? "indisponible"
+      words = capacity.map { tr("\(Format.gigabytes($0.availableBytes)) libres sur \(Format.gigabytes($0.totalBytes))") } ?? tr("indisponible")
     }
 
     var body: some View {
@@ -255,17 +255,17 @@ private struct DevicesView: View {
           ForEach(devices) { device in
             VStack(alignment: .leading, spacing: 1) {
               Text(device.name)
-              Text(device.current ? "Cet iPhone" : device.lastSeenMs.map { "Vu \(Format.when(ms: $0))" } ?? "Jamais utilisé").font(.subheadline).foregroundStyle(Ink.soft)
+              Text(device.current ? tr("Cet iPhone") : device.lastSeenMs.map { tr("Vu \(Format.when(ms: $0))") } ?? tr("Jamais utilisé")).font(.subheadline).foregroundStyle(Ink.soft)
             }
-            .swipeActions { if !device.current { Button("Révoquer", systemImage: "xmark") { revoking = device }.tint(Ink.danger) } }
+            .swipeActions { if !device.current { Button(tr("Révoquer"), systemImage: "xmark") { revoking = device }.tint(Ink.danger) } }
           }
-        } footer: { Note("Un appareil révoqué perd l’accès immédiatement.") }.listRowBackground(Ink.card)
+        } footer: { Note(tr("Un appareil révoqué perd l’accès immédiatement.")) }.listRowBackground(Ink.card)
       }
     }
-    .page().navigationTitle("Appareils autorisés").toolbarTitleDisplayMode(.inline)
+    .page().navigationTitle(tr("Appareils autorisés")).toolbarTitleDisplayMode(.inline)
     .task { await store.read(.devices) }
-    .confirmationDialog("Révoquer « \(revoking?.name ?? "") » ?", isPresented: Binding { revoking != nil } set: { if !$0 { revoking = nil } }, titleVisibility: .visible, presenting: revoking) { device in
-      Button("Révoquer", role: .destructive) { Task { await model.attempt { try await store.api.revoke(device: device.id); await store.read(.devices) } } }
+    .confirmationDialog(tr("Révoquer « \(revoking?.name ?? "") » ?"), isPresented: Binding { revoking != nil } set: { if !$0 { revoking = nil } }, titleVisibility: .visible, presenting: revoking) { device in
+      Button(tr("Révoquer"), role: .destructive) { Task { await model.attempt { try await store.api.revoke(device: device.id); await store.read(.devices) } } }
     }
   }
 }
@@ -282,60 +282,60 @@ private struct PushView: View {
   @State private var tested: PushOutcome?
 
   private var sealTrail: String {
-    guard let trail = Vault.shared.string(forKey: Vault.sealTrailKey) else { return "Aucune pour l’instant" }
+    guard let trail = Vault.shared.string(forKey: Vault.sealTrailKey) else { return tr("Aucune pour l’instant") }
     return "\(trail), \(Format.when(ms: Vault.shared.integer(forKey: Vault.sealTrailAtKey) * 1000))"
   }
 
   var body: some View {
     List {
       if Phone.pushEnvironment == nil {
-        Section { Text("Cette copie de Merja a été signée sans le droit de recevoir des envois d’Apple, comme avec un compte Apple gratuit. L’île et les notifications ne vivent que lorsque l’app est ouverte.") }.listRowBackground(Ink.card)
+        Section { Text(tr("Cette copie de Merja a été signée sans le droit de recevoir des envois d’Apple, comme avec un compte Apple gratuit. L’île et les notifications ne vivent que lorsque l’app est ouverte.")) }.listRowBackground(Ink.card)
       } else if let push = store.push {
         switch store.pushPath(push) {
         case .key, .relay:
           Section {
             if let key = push.key {
-              LabeledContent("Clé", value: key.keyId)
-              LabeledContent("Équipe", value: key.teamId)
-            } else { LabeledContent("Passage", value: "Relais de Merja") }
-            LabeledContent("Cet iPhone", value: push.registered ? "Inscrit" : "Pas encore inscrit")
-            if let last = push.last { LabeledContent("Dernier envoi", value: last.accepted ? "Accepté \(Format.when(ms: last.atMs))" : "Refusé \(Format.when(ms: last.atMs))") }
-          } footer: { if push.key == nil { Note("Votre serveur chiffre chaque notification. Le relais la signe et la passe à Apple : il ne peut pas la lire et ne la garde pas.") } }.listRowBackground(Ink.card)
+              LabeledContent(tr("Clé"), value: key.keyId)
+              LabeledContent(tr("Équipe"), value: key.teamId)
+            } else { LabeledContent(tr("Passage"), value: tr("Relais de Merja")) }
+            LabeledContent(tr("Cet iPhone"), value: push.registered ? tr("Inscrit") : tr("Pas encore inscrit"))
+            if let last = push.last { LabeledContent(tr("Dernier envoi"), value: last.accepted ? tr("Accepté \(Format.when(ms: last.atMs))") : tr("Refusé \(Format.when(ms: last.atMs))")) }
+          } footer: { if push.key == nil { Note(tr("Votre serveur chiffre chaque notification. Le relais la signe et la passe à Apple : il ne peut pas la lire et ne la garde pas.")) } }.listRowBackground(Ink.card)
           Section {
-            Button("Envoyer une notification d’essai") { test() }.disabled(isWorking || !push.registered)
-            if let tested, !tested.accepted { Text("L’envoi a été refusé : \(tested.reason ?? "raison inconnue").").font(.subheadline).foregroundStyle(Ink.danger) }
+            Button(tr("Envoyer une notification d’essai")) { test() }.disabled(isWorking || !push.registered)
+            if let tested, !tested.accepted { Text(tr("L’envoi a été refusé : \(tested.reason ?? tr("raison inconnue")).")).font(.subheadline).foregroundStyle(Ink.danger) }
             if push.key != nil {
-              Button("Retirer la clé du serveur", role: .destructive) {
+              Button(tr("Retirer la clé du serveur"), role: .destructive) {
                 change {
                   try await store.api.removePushKey()
                   await IslandKeeper.shared.register()
                 }
               }.disabled(isWorking)
             }
-          } footer: { if !push.registered { Note("L’inscription se fait seule, dès qu’iOS a donné son jeton à Merja. Vérifiez que les notifications sont autorisées.") } }.listRowBackground(Ink.card)
+          } footer: { if !push.registered { Note(tr("L’inscription se fait seule, dès qu’iOS a donné son jeton à Merja. Vérifiez que les notifications sont autorisées.")) } }.listRowBackground(Ink.card)
         case .waiting:
           Section {
-            Text("Le relais de Merja n’a pas encore répondu. Vos notifications arriveront app fermée dès qu’il l’aura fait.")
-            Button { change { await IslandKeeper.shared.register() } } label: { if isWorking { ProgressView() } else { Text("Réessayer") } }.disabled(isWorking)
+            Text(tr("Le relais de Merja n’a pas encore répondu. Vos notifications arriveront app fermée dès qu’il l’aura fait."))
+            Button { change { await IslandKeeper.shared.register() } } label: { if isWorking { ProgressView() } else { Text(tr("Réessayer")) } }.disabled(isWorking)
           }.listRowBackground(Ink.card)
         case .outdated:
-          Section { Text("L’agent de ce serveur est trop ancien pour vous prévenir app fermée. Mettez-le à jour depuis les réglages.") }.listRowBackground(Ink.card)
+          Section { Text(tr("L’agent de ce serveur est trop ancien pour vous prévenir app fermée. Mettez-le à jour depuis les réglages.")) }.listRowBackground(Ink.card)
         case .keyless:
-          Section { Text("Votre serveur écrit lui-même à Apple pour tenir l’île à jour. Il lui faut une clé d’envoi, créée une fois dans votre compte développeur : Certificates, Identifiers & Profiles, Keys, Apple Push Notifications service.") }.listRowBackground(Ink.card)
+          Section { Text(tr("Votre serveur écrit lui-même à Apple pour tenir l’île à jour. Il lui faut une clé d’envoi, créée une fois dans votre compte développeur : Certificates, Identifiers & Profiles, Keys, Apple Push Notifications service.")) }.listRowBackground(Ink.card)
           Section {
-            Button(pem == nil ? "Choisir le fichier AuthKey.p8" : "Fichier choisi", systemImage: pem == nil ? "doc.badge.plus" : "checkmark") { isPicking = true }
-            TextField("Identifiant de la clé (Key ID)", text: $keyId).textInputAutocapitalization(.characters).autocorrectionDisabled()
-            TextField("Identifiant de l’équipe (Team ID)", text: $teamId).textInputAutocapitalization(.characters).autocorrectionDisabled()
-          } footer: { Note("La clé part vers votre serveur par la connexion chiffrée et n’est pas gardée sur l’iPhone. Elle donne le droit d’envoyer des notifications à toutes vos apps : gardez-la sur un serveur de confiance.") }.listRowBackground(Ink.card)
+            Button(pem == nil ? tr("Choisir le fichier AuthKey.p8") : tr("Fichier choisi"), systemImage: pem == nil ? "doc.badge.plus" : "checkmark") { isPicking = true } // fr : « plus » est un nom de symbole
+            TextField(tr("Identifiant de la clé (Key ID)"), text: $keyId).textInputAutocapitalization(.characters).autocorrectionDisabled()
+            TextField(tr("Identifiant de l’équipe (Team ID)"), text: $teamId).textInputAutocapitalization(.characters).autocorrectionDisabled()
+          } footer: { Note(tr("La clé part vers votre serveur par la connexion chiffrée et n’est pas gardée sur l’iPhone. Elle donne le droit d’envoyer des notifications à toutes vos apps : gardez-la sur un serveur de confiance.")) }.listRowBackground(Ink.card)
           Section {
-            Button { save() } label: { if isWorking { ProgressView() } else { Text("Enregistrer la clé") } }
+            Button { save() } label: { if isWorking { ProgressView() } else { Text(tr("Enregistrer la clé")) } }
               .disabled(isWorking || pem == nil || keyId.count != 10 || teamId.count != 10)
           }.listRowBackground(Ink.card)
         }
       } else if let failure = store.failures[.push] { FailureView(failure: failure) { await store.read(.push) }.bare() } else { ProgressView().bare() }
-      Section { Text(sealTrail).font(.subheadline) } header: { SectionTitle("Dernière lecture par l’île ou une notification") }.listRowBackground(Ink.card)
+      Section { Text(sealTrail).font(.subheadline) } header: { SectionTitle(tr("Dernière lecture par l’île ou une notification")) }.listRowBackground(Ink.card)
     }
-    .page().navigationTitle("Envois du serveur").toolbarTitleDisplayMode(.inline)
+    .page().navigationTitle(tr("Envois du serveur")).toolbarTitleDisplayMode(.inline)
     .refreshable { await store.read(.push) }
     .fileImporter(isPresented: $isPicking, allowedContentTypes: [.init(filenameExtension: "p8") ?? .data, .data]) { result in
       guard let url = try? result.get() else { return }
@@ -378,9 +378,9 @@ private struct PushView: View {
 private struct LicensesView: View {
   var body: some View {
     ScrollView {
-      Text((Bundle.main.url(forResource: "Licenses", withExtension: "txt").flatMap { try? String(contentsOf: $0, encoding: .utf8) }) ?? "indisponible")
+      Text((Bundle.main.url(forResource: "Licenses", withExtension: "txt").flatMap { try? String(contentsOf: $0, encoding: .utf8) }) ?? tr("indisponible"))
         .font(.footnote.monospaced()).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding(20)
     }
-    .background(Ink.page).navigationTitle("Licences").toolbarTitleDisplayMode(.inline)
+    .background(Ink.page).navigationTitle(tr("Licences")).toolbarTitleDisplayMode(.inline)
   }
 }

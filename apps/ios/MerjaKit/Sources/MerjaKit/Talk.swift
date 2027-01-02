@@ -240,7 +240,7 @@ import Observation
 
   private func tell(_ speech: Spoken.Speech) async throws {
     rest = speech.rest
-    try await say(speech.rest.isEmpty ? speech.text : "\(speech.text)\nDites « suite » pour la suite.")
+    try await say(speech.rest.isEmpty ? speech.text : "\(speech.text)\n\(tr("Dites « suite » pour la suite."))")
   }
 
   /// Quelques échecs de suite passent : au retour de l'arrière-plan, la liaison met un instant à revenir.
@@ -276,7 +276,7 @@ import Observation
         if let trouble = chat.trouble(after: order) { return try await say(trouble) }
         if quiet >= Self.lost {
           if let reply = chat.reply(after: order) { return try await tell(Spoken.summary(reply)) }
-          return try await say("Pas de réponse pour l’instant.")
+          return try await say(tr("Pas de réponse pour l’instant."))
         }
       }
       try await Task.sleep(for: pace)
@@ -322,9 +322,9 @@ extension Chat {
   fileprivate func trouble(after order: Int) -> String? {
     for item in items.reversed() where item.order > order {
       guard case .notice(let notice) = item.content else { continue }
-      if notice.kind == .error { return "L’outil a signalé une erreur." }
-      if notice.kind == .interrupted { return "Le travail a été arrêté." }
+      if notice.kind == .error { return tr("L’outil a signalé une erreur.") }
+      if notice.kind == .interrupted { return tr("Le travail a été arrêté.") }
     }
-    return state == .closed ? "L’outil est fermé dans cette session." : nil
+    return state == .closed ? tr("L’outil est fermé dans cette session.") : nil
   }
 }

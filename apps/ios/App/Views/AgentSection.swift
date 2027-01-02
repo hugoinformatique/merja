@@ -14,13 +14,13 @@ struct AgentSection: View {
 
   var body: some View {
     Section {
-      LabeledContent("Version", value: health.version)
+      LabeledContent(tr("Version"), value: health.version)
       if let doing = desk.doing {
         HStack(spacing: 12) {
           ProgressView()
           VStack(alignment: .leading, spacing: 2) {
             Text(doing.doing)
-            Text("Vos sessions continuent. L’agent se tait quelques secondes.").font(.subheadline).foregroundStyle(Ink.soft)
+            Text(tr("Vos sessions continuent. L’agent se tait quelques secondes.")).font(.subheadline).foregroundStyle(Ink.soft)
           }
         }
         .padding(.vertical, 4)
@@ -29,42 +29,42 @@ struct AgentSection: View {
         if let outcome = desk.outcome { said(outcome) }
         if let failure = desk.failure { FailureView(failure: failure) }
         if let version = desk.available {
-          Button { asking = .install(version) } label: { Text("Installer la version \(version)").frame(maxWidth: .infinity) }
+          Button { asking = .install(version) } label: { Text(tr("Installer la version \(version)")).frame(maxWidth: .infinity) }
             .listButton().padding(.vertical, 4)
         }
         if canGoBack, let previous = desk.versions?.previous?.version {
-          Button("Revenir à la version \(previous)") { asking = .goBack(previous) }
+          Button(tr("Revenir à la version \(previous)")) { asking = .goBack(previous) }
         }
       }
-    } header: { SectionTitle("Agent Merja") } footer: { if desk.doing == nil, let footer { Note(footer) } }
+    } header: { SectionTitle(tr("Agent Merja")) } footer: { if desk.doing == nil, let footer { Note(footer) } }
     .listRowBackground(Ink.card)
     .task { await desk.look(canFetch: canFetch, canGoBack: canGoBack) }
     .confirmationDialog(title, isPresented: Binding { asking != nil } set: { if !$0 { asking = nil } }, titleVisibility: .visible, presenting: asking) { change in
-      Button(change.isInstall ? "Installer" : "Revenir") {
+      Button(change.isInstall ? tr("Installer") : tr("Revenir")) {
         desk.carry(change) {
           await store.read(.health)
           await desk.look(canFetch: canFetch, canGoBack: canGoBack, always: true)
         }
       }
-      Button("Annuler", role: .cancel) {}
+      Button(tr("Annuler"), role: .cancel) {}
     } message: { _ in
-      Text("L’agent redémarre en quelques secondes et vos sessions continuent. S’il ne repart pas bien, la version actuelle revient seule.")
+      Text(tr("L’agent redémarre en quelques secondes et vos sessions continuent. S’il ne repart pas bien, la version actuelle revient seule."))
     }
   }
 
-  private var title: String { asking.map { $0.isInstall ? "Installer la version \($0.version) ?" : "Revenir à la version \($0.version) ?" } ?? "" }
+  private var title: String { asking.map { $0.isInstall ? tr("Installer la version \($0.version) ?") : tr("Revenir à la version \($0.version) ?") } ?? "" }
 
   private var footer: String? {
-    if !canFetch { return "Cet agent ne sait pas encore se mettre à jour seul. Mettez-le à jour une dernière fois depuis l’app Mac : ensuite, ce téléphone suffira." }
+    if !canFetch { return tr("Cet agent ne sait pas encore se mettre à jour seul. Mettez-le à jour une dernière fois depuis l’app Mac : ensuite, ce téléphone suffira.") }
     guard desk.hasLooked, desk.available == nil else { return nil }
-    return desk.release?.updateAvailable == false ? "À jour." : "La dernière version publiée n’a pas pu être lue. Le serveur a besoin d’Internet."
+    return desk.release?.updateAvailable == false ? tr("À jour.") : tr("La dernière version publiée n’a pas pu être lue. Le serveur a besoin d’Internet.")
   }
 
   @ViewBuilder private func said(_ outcome: AgentOutcome) -> some View {
     switch outcome {
-    case .done(let version): Label("La version \(version) est en service", systemImage: "checkmark.circle.fill").foregroundStyle(Ink.ok)
-    case .restored(let reason): trouble("La version choisie n’a pas tenu, l’ancienne est revenue", reason)
-    case .failed(let reason): trouble("La mise à jour a échoué", reason)
+    case .done(let version): Label(tr("La version \(version) est en service"), systemImage: "checkmark.circle.fill").foregroundStyle(Ink.ok)
+    case .restored(let reason): trouble(tr("La version choisie n’a pas tenu, l’ancienne est revenue"), reason)
+    case .failed(let reason): trouble(tr("La mise à jour a échoué"), reason)
     }
   }
 

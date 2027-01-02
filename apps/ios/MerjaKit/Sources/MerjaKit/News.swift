@@ -17,10 +17,33 @@ public struct ReleaseNotes: Decodable, Hashable, Sendable {
   public var date: String
   public var title: String
   public var items: [Item]
+  /// L'anglais, au même rang que les éléments. Absent des annonces faites avant la 1.4, ignoré s'il ne répond pas au français.
+  var en: English?
+
+  struct English: Decodable, Hashable, Sendable {
+    struct Item: Decodable, Hashable, Sendable {
+      var title: String
+      var body: String
+    }
+
+    var title: String
+    var items: [Item]
+  }
 
   /// Vide si le fichier est illisible : l'app s'ouvre sans rien annoncer.
   public static func list(_ file: Data) -> [ReleaseNotes] {
-    (try? JSONDecoder().decode([ReleaseNotes].self, from: file)) ?? []
+    ((try? JSONDecoder().decode([ReleaseNotes].self, from: file)) ?? []).map(\.spoken)
+  }
+
+  /// La version dans la langue affichée. Une langue sans notes lit l'anglais.
+  private var spoken: ReleaseNotes {
+    guard Tongue.current != .fr, let en, en.items.count == items.count, Self.isLine(en.title, 100),
+      en.items.allSatisfy({ Self.isLine($0.title, 60) && Self.isLine($0.body, 160) })
+    else { return self }
+    var copy = self
+    copy.title = en.title
+    for (at, item) in en.items.enumerated() { (copy.items[at].title, copy.items[at].body) = (item.title, item.body) }
+    return copy
   }
 
   /// Les seuls éléments de l'iPhone.
@@ -59,7 +82,7 @@ public struct ReleaseNotes: Decodable, Hashable, Sendable {
       isLine(release.title, 100), (1...30).contains(release.items.count),
       release.items.allSatisfy({ (1...2).contains($0.on.count) && isLine($0.title, 60) && isLine($0.body, 160) })
     else { return nil }
-    return release
+    return release.spoken
   }
 
   /// Texte seul, borné, sans caractère de commande ni sens d'écriture forcé.

@@ -131,7 +131,7 @@ private final class CarScreen {
       _ = try? await controller.dismissTemplate(animated: true)
     }
     guard let notice else { return }
-    let close = CPAlertAction(title: "Fermer", style: .cancel) { [weak self] _ in self?.controller.dismissTemplate(animated: true, completion: nil) }
+    let close = CPAlertAction(title: tr("Fermer"), style: .cancel) { [weak self] _ in self?.controller.dismissTemplate(animated: true, completion: nil) }
     let alert = CPAlertTemplate(titleVariants: ["\(notice.title). \(notice.hint)", notice.title], actions: [close])
     _ = try? await controller.presentTemplate(alert, animated: true)
   }
@@ -148,7 +148,7 @@ private final class CarScreen {
     let shown = CPVoiceControlState(identifier: state.rawValue, titleVariants: [state.title(tool: tool)], image: image, repeats: false)
     // Avant iOS 26.4, cette catégorie d'app n'existe pas dans CarPlay.
     if #available(iOS 26.4, *) {
-      var buttons = [button("Arrêter", "xmark") { [weak self] in self?.hands?.stop() }]
+      var buttons = [button(tr("Arrêter"), "xmark") { [weak self] in self?.hands?.stop() }]
       if let action = state.action {
         buttons.insert(button(action, state == .speaking ? "hand.raised.fill" : state == .paused ? "mic.fill" : "checkmark") { [weak self] in self?.hands?.talk.tap() }, at: 0)
       }

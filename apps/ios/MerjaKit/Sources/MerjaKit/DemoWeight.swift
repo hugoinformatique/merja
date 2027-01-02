@@ -5,7 +5,9 @@ struct DemoWeight {
   private var skills: Set<String> = []
 
   private static let servers = [("github", 5200, 9), ("figma", 3400, 0), ("notes", 410, 2)]
-  private static let listed = [("deploiement", 260), ("maquette", 190), ("relecture", 170), ("traduction", 120), ("accessibilite", 110), ("images", 95), ("tableaux", 90), ("courriels", 85), ("statistiques", 80), ("notes-de-version", 70)]
+  private static var listed: [(String, Int)] {
+    [(tr("deploiement"), 260), (tr("maquette"), 190), (tr("relecture"), 170), (tr("traduction"), 120), (tr("accessibilite"), 110), (tr("images"), 95), (tr("tableaux"), 90), (tr("courriels"), 85), (tr("statistiques"), 80), (tr("notes-de-version"), 70)]
+  }
   private static let sessions = 12
 
   mutating func cut(_ cuts: SetCuts, _ now: Int) { (mcp, skills, measured) = (Set(cuts.mcp), Set(cuts.skills), now) }

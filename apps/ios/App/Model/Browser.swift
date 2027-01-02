@@ -103,7 +103,7 @@ extension Browser: WKUIDelegate {
   }
 
   func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo) async -> Bool {
-    await ask(message, [("Annuler", .cancel, false), ("OK", .default, true)], otherwise: false)
+    await ask(message, [(tr("Annuler"), .cancel, false), ("OK", .default, true)], otherwise: false)
   }
 
   private func ask(_ message: String, _ answers: [(String, UIAlertAction.Style, Bool)], otherwise: Bool) async -> Bool {

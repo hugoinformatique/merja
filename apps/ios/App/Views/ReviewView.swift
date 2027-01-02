@@ -27,28 +27,28 @@ struct ReviewView: View {
         if let saved {
           Section {
             VStack(alignment: .leading, spacing: 2) {
-              Text("Enregistré dans le commit \(saved.shortHash)").font(.body.weight(.semibold))
+              Text(tr("Enregistré dans le commit \(saved.shortHash)")).font(.body.weight(.semibold))
               Text(saved.subject).font(.subheadline).foregroundStyle(Ink.soft)
             }
             .accessibilityElement(children: .combine).rowCard().id(Self.top)
           }
         }
         if let session, let open = store.session(session), open.mood == .working, !open.resumesAlone {
-          Quiet(title: "L’agent travaille encore", message: "Ses prochaines modifications n’apparaîtront ici qu’après une nouvelle lecture. Tirez la page vers le bas pour relire.").bare()
+          Quiet(title: tr("L’agent travaille encore"), message: tr("Ses prochaines modifications n’apparaîtront ici qu’après une nouvelle lecture. Tirez la page vers le bas pour relire.")).bare()
         }
         Loaded(value: changes, failure: failure, retry: read) { changes in
-          if changes.unfinished { Quiet(title: "Une fusion est à terminer", message: "Terminez-la dans le terminal, ou demandez-le à l’agent. Vous pourrez ensuite enregistrer d’ici.").bare() }
-          if changes.files.isEmpty { Quiet(title: "Tout est enregistré", message: "Les prochaines modifications apparaîtront ici.").bare() } else {
+          if changes.unfinished { Quiet(title: tr("Une fusion est à terminer"), message: tr("Terminez-la dans le terminal, ou demandez-le à l’agent. Vous pourrez ensuite enregistrer d’ici.")).bare() }
+          if changes.files.isEmpty { Quiet(title: tr("Tout est enregistré"), message: tr("Les prochaines modifications apparaîtront ici.")).bare() } else {
             Section {
               ForEach(changes.files, id: \.path) { row($0, canChoose: !changes.unfinished).rowCard() }
             } header: { heading(changes) } footer: {
-              if changes.truncated { Note("La liste est trop longue pour être affichée en entier. Le reste se relira après ce premier commit.") }
+              if changes.truncated { Note(tr("La liste est trop longue pour être affichée en entier. Le reste se relira après ce premier commit.")) }
             }
           }
         }
       }
       .listStyle(.insetGrouped).page()
-      .navigationTitle("Relire").navigationSubtitle(subtitle)
+      .navigationTitle(tr("Relire")).navigationSubtitle(subtitle)
       .toolbarTitleDisplayMode(.inline)
       .toolbarVisibility(.hidden, for: .tabBar)
       .scrollDismissesKeyboard(.interactively)
@@ -64,7 +64,7 @@ struct ReviewView: View {
     }
   }
 
-  private static let top = "enregistré"
+  private static let top = tr("enregistré")
 
   /// On y enregistre un commit : la branche reste lisible à côté du nom.
   private var subtitle: String {
@@ -77,12 +77,12 @@ struct ReviewView: View {
   private func heading(_ changes: Changes) -> some View {
     let count = changes.files.count - left.count
     return HStack {
-      SectionTitle(left.isEmpty ? Format.plural(count, "fichier", "fichiers") : "\(Format.plural(count, "fichier", "fichiers")) sur \(changes.files.count)")
+      SectionTitle(left.isEmpty ? Format.plural(count, "fichier", "fichiers") : tr("\(Format.plural(count, "fichier", "fichiers")) sur \(changes.files.count)"))
       Spacer()
       if changes.files.count > 1, !changes.unfinished {
-        Button(left.isEmpty ? "Aucun" : "Tous") { left = left.isEmpty ? Set(changes.files.map(\.path)) : [] }
+        Button(left.isEmpty ? tr("Aucun") : tr("Tous")) { left = left.isEmpty ? Set(changes.files.map(\.path)) : [] }
           .font(.subheadline.weight(.medium)).textCase(nil)
-          .accessibilityLabel(left.isEmpty ? "Ne choisir aucun fichier" : "Choisir tous les fichiers")
+          .accessibilityLabel(left.isEmpty ? tr("Ne choisir aucun fichier") : tr("Choisir tous les fichiers"))
       }
     }
   }
@@ -98,19 +98,19 @@ struct ReviewView: View {
           } label: {
             Image(systemName: isChosen ? "checkmark.circle.fill" : "circle").font(.title3).foregroundStyle(isChosen ? Ink.accent : Ink.soft).frame(width: 32, height: 44).contentShape(.rect)
           }
-          .accessibilityLabel("Enregistrer \(Format.name(of: file.path))")
+          .accessibilityLabel(tr("Enregistrer \(Format.name(of: file.path))"))
           .accessibilityAddTraits(isChosen ? .isSelected : [])
         }
         Button { withAnimation(.snappy) { open.formSymmetricDifference([file.path]) } } label: { title(file) }
       }
       .buttonStyle(.plain)
       if open.contains(file.path) {
-        if let from = file.from { Text("Avant : \(from)").font(.caption).foregroundStyle(Ink.soft) }
+        if let from = file.from { Text(tr("Avant : \(from)")).font(.caption).foregroundStyle(Ink.soft) }
         if !file.patch.isEmpty { DiffView(patch: file.patch) } else {
-          Text(file.truncated ? "Trop long pour être affiché ici. Ouvrez-le sur le serveur." : "Aucun texte à montrer : fichier vide, binaire ou simplement renommé.").font(.caption).foregroundStyle(Ink.soft)
+          Text(file.truncated ? tr("Trop long pour être affiché ici. Ouvrez-le sur le serveur.") : tr("Aucun texte à montrer : fichier vide, binaire ou simplement renommé.")).font(.caption).foregroundStyle(Ink.soft)
         }
         if session != nil {
-          Button("Demander une correction") { ask("Dans \(file.path) : ") }.font(.subheadline.weight(.medium)).buttonStyle(.borderless)
+          Button(tr("Demander une correction")) { ask(tr("Dans \(file.path) : ")) }.font(.subheadline.weight(.medium)).buttonStyle(.borderless)
         }
       }
     }
@@ -143,13 +143,13 @@ struct ReviewView: View {
     let chosen = changes.files.filter { !left.contains($0.path) }
     return VStack(alignment: .leading, spacing: 12) {
       if let refusal { Refusal(failure: refusal, ask: session == nil ? nil : { ask($0) }) { Task { await read() } } }
-      TextField("Message du commit", text: $message, prompt: .hint("Ce que ces modifications changent"), axis: .vertical)
+      TextField(tr("Message du commit"), text: $message, prompt: .hint(tr("Ce que ces modifications changent")), axis: .vertical)
         .lineLimit(1...4).focused($isWriting)
         .padding(.horizontal, 16).padding(.vertical, 12)
         .background(Ink.sunken, in: .rect(cornerRadius: 18))
-        .accessibilityLabel("Message du commit")
+        .accessibilityLabel(tr("Message du commit"))
       Button { save(changes, chosen) } label: {
-        if isSaving { ProgressView().frame(maxWidth: .infinity) } else { Text("Enregistrer \(Format.plural(chosen.count, "fichier", "fichiers"))").frame(maxWidth: .infinity) }
+        if isSaving { ProgressView().frame(maxWidth: .infinity) } else { Text(tr("Enregistrer \(Format.plural(chosen.count, "fichier", "fichiers"))")).frame(maxWidth: .infinity) }
       }
       .prominent().controlSize(.large)
       .disabled(isSaving || chosen.isEmpty || message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -203,11 +203,11 @@ private struct Refusal: View {
         ScrollView { Text(detail).font(.caption.monospaced()).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }
           .frame(maxHeight: 110).fixedSize(horizontal: false, vertical: true)
         if let ask {
-          Button("Demander à l’agent") { ask("Le commit est refusé par les contrôles du projet. Corrige ce qui bloque, sans enregistrer :\n\n\(detail)") }
+          Button(tr("Demander à l’agent")) { ask(tr("Le commit est refusé par les contrôles du projet. Corrige ce qui bloque, sans enregistrer :\n\n\(detail)")) }
             .font(.subheadline.weight(.medium))
         }
       }
-      if failure.code == "changes_moved" { Button("Relire les fichiers", action: again).font(.subheadline.weight(.medium)) }
+      if failure.code == "changes_moved" { Button(tr("Relire les fichiers"), action: again).font(.subheadline.weight(.medium)) }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding(12)

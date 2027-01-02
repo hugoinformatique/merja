@@ -30,9 +30,9 @@ nonisolated enum Stall {
           guard taken < 4 else { continue }
           taken += 1
           let count = stack(of: thread, from: low, to: high, into: room)
-          note("bloqué depuis \(spent()) ms\n" + (0..<count).map { "    \(name(room[$0]))" }.joined(separator: "\n"))
+          note("bloqué depuis \(spent()) ms\n" + (0..<count).map { "    \(name(room[$0]))" }.joined(separator: "\n")) // fr : journal d'essai
         }
-        if taken > 0 { note("libre après \(spent()) ms") }
+        if taken > 0 { note("libre après \(spent()) ms") } // fr : journal d'essai
         Thread.sleep(forTimeInterval: 0.2)
       }
     }

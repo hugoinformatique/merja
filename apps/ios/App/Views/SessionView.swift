@@ -38,13 +38,13 @@ struct SessionView: View {
         .fullScreenCover(item: $hands) { HandsFreeView(hands: $0).environment(store).environment(model).tint(Ink.accent) }
         .navigationTitle(session.name)
         .navigationSubtitle(subtitle(session))
-        .alert("Renommer la session", isPresented: $isRenaming) {
-          TextField("Nom", text: $name)
-          Button("Annuler", role: .cancel) {}
-          Button("Renommer") { rename(to: name) }
-          if store.can("sessions.title") { Button("Titre automatique") { rename(to: nil) } }
+        .alert(tr("Renommer la session"), isPresented: $isRenaming) {
+          TextField(tr("Nom"), text: $name)
+          Button(tr("Annuler"), role: .cancel) {}
+          Button(tr("Renommer")) { rename(to: name) }
+          if store.can("sessions.title") { Button(tr("Titre automatique")) { rename(to: nil) } }
         }
-        .confirmationDialog("Terminer cette session ?", isPresented: $isClosing, titleVisibility: .visible) {
+        .confirmationDialog(tr("Terminer cette session ?"), isPresented: $isClosing, titleVisibility: .visible) {
           ClosingChoices(session: session) { copy in
             Task { if await model.attempt({ try await store.close(session, withCopy: copy) }) != nil { dismiss() } }
           }
@@ -72,9 +72,9 @@ struct SessionView: View {
     let line = store.line(id)
     if session.resumesAlone { return Session.resuming }
     return switch session.mood {
-    case .working: line?.step?.sentence ?? "Au travail"
-    case .asking: "Vous attend"
-    case .limited: "Limite du compte atteinte"
+    case .working: line?.step?.sentence ?? tr("Au travail")
+    case .asking: tr("Vous attend")
+    case .limited: tr("Limite du compte atteinte")
     default: "\(store.place(of: session)), \(session.toolAndAccount(store.assistants, store.accounts))"
     }
   }
@@ -98,14 +98,14 @@ struct SessionView: View {
     if case .blocked(let access) = store.conversing(session) {
       Menu {
         Button {} label: {
-          Text("Conversation")
+          Text(tr("Conversation"))
           if let why = access.why { Text(why) }
         }
         .disabled(true)
-      } label: { Label("Conversation", systemImage: "bubble.left.and.text.bubble.right").foregroundStyle(Ink.soft) }
+      } label: { Label(tr("Conversation"), systemImage: "bubble.left.and.text.bubble.right").foregroundStyle(Ink.soft) }
     } else {
       let terminal = showsTerminal(session)
-      Button(terminal ? "Conversation" : "Terminal", systemImage: terminal ? "bubble.left.and.text.bubble.right" : "terminal") { flip(session) }
+      Button(terminal ? tr("Conversation") : tr("Terminal"), systemImage: terminal ? "bubble.left.and.text.bubble.right" : "terminal") { flip(session) }
         .contentTransition(.symbolEffect(.replace))
     }
   }
@@ -115,7 +115,7 @@ struct SessionView: View {
   @ToolbarContentBuilder private func toolbar(_ session: Session) -> some ToolbarContent {
     if let site = store.sites(of: session).first, site.page {
       ToolbarItem(placement: .topBarTrailing) {
-        Button("Voir l’app", systemImage: "macwindow") { visit = SiteVisit(site, session: store.conversing(session) == .open ? session : nil, store: store) }
+        Button(tr("Voir l’app"), systemImage: "macwindow") { visit = SiteVisit(site, session: store.conversing(session) == .open ? session : nil, store: store) }
       }
     }
     if store.conversing(session) != .never, session.state != .interrupted {
@@ -124,8 +124,8 @@ struct SessionView: View {
     ToolbarItem(placement: .topBarTrailing) {
       Menu {
         // Pendant que l'agent travaille, le bouton du champ sert à l'arrêter : les mains libres restent ici.
-        if store.conversing(session) == .open, session.state != .interrupted { Button("Mains libres", systemImage: "waveform") { talk(session) } }
-        if session.kind.talks { Button("Changer de compte", systemImage: "person.crop.circle") { isMoving = true } }
+        if store.conversing(session) == .open, session.state != .interrupted { Button(tr("Mains libres"), systemImage: "waveform") { talk(session) } }
+        if session.kind.talks { Button(tr("Changer de compte"), systemImage: "person.crop.circle") { isMoving = true } }
         if Carryover.offered(session, capable: store.can("sessions.recap")) {
           Button(Carryover.offer, systemImage: "arrow.turn.up.right") { model.sheet = .carry(session.id) }
         }
@@ -137,19 +137,19 @@ struct SessionView: View {
           }
         }
         if store.can("projects.commit"), let project = store.project(of: session), project.git != nil {
-          Button("Relire et enregistrer", systemImage: "checklist") {
+          Button(tr("Relire et enregistrer"), systemImage: "checklist") {
             model.paths[model.tab, default: []].append(.review(project: project.id, folder: session.projectPath == nil ? nil : session.cwd, session: store.conversing(session) == .open ? id : nil))
           }
         }
         if session.kind == .claude || session.kind == .codex, store.can("sessions.points") {
-          Button("Retour en arrière", systemImage: "arrow.uturn.backward") { rewinding = Rewinding() }
+          Button(tr("Retour en arrière"), systemImage: "arrow.uturn.backward") { rewinding = Rewinding() }
         }
-        Button("Renommer", systemImage: "pencil") { (name, isRenaming) = (session.name, true) }
-        Button("Nouvelle session ici", systemImage: "plus") { model.sheet = .newSession(folder: session.cwd, draft: "") }
-        if let conversation = session.conversationId { Button("Copier l’identifiant", systemImage: "doc.on.doc") { UIPasteboard.general.string = conversation } }
+        Button(tr("Renommer"), systemImage: "pencil") { (name, isRenaming) = (session.name, true) }
+        Button(tr("Nouvelle session ici"), systemImage: "plus") { model.sheet = .newSession(folder: session.cwd, draft: "") } // fr : « plus » est un nom de symbole
+        if let conversation = session.conversationId { Button(tr("Copier l’identifiant"), systemImage: "doc.on.doc") { UIPasteboard.general.string = conversation } }
         Divider()
-        Button("Terminer la session", systemImage: "xmark", role: .destructive) { isClosing = true }.tint(.red)
-      } label: { Label("Plus", systemImage: "ellipsis") }
+        Button(tr("Terminer la session"), systemImage: "xmark", role: .destructive) { isClosing = true }.tint(.red)
+      } label: { Label(tr("Plus"), systemImage: "ellipsis") }
     }
   }
 }
@@ -164,8 +164,8 @@ private struct Interrupted: View {
     VStack(spacing: 0) {
       if store.conversing(session) == .open { ChatThread(conversation: store.conversation(session.id), session: session, tail: AnyView(EmptyView())) } else { Spacer() }
       VStack(alignment: .leading, spacing: 12) {
-        Text("Session interrompue").font(.headline)
-        Text("Le serveur a redémarré, ou l’outil s’est arrêté. Rouvrez-la pour reprendre où elle en était.").font(.subheadline).foregroundStyle(Ink.soft)
+        Text(tr("Session interrompue")).font(.headline)
+        Text(tr("Le serveur a redémarré, ou l’outil s’est arrêté. Rouvrez-la pour reprendre où elle en était.")).font(.subheadline).foregroundStyle(Ink.soft)
         if store.can("sessions.effort"), session.assistant == "vibe" { Text(Effort.reopened).font(.subheadline).foregroundStyle(Ink.soft) }
         Button {
           Task {
@@ -173,7 +173,7 @@ private struct Interrupted: View {
             await model.attempt { _ = try await store.api.reopen(session.id); await store.read(.sessions) }
             isOpening = false
           }
-        } label: { if isOpening { ProgressView().frame(maxWidth: .infinity) } else { Text("Rouvrir").frame(maxWidth: .infinity) } }
+        } label: { if isOpening { ProgressView().frame(maxWidth: .infinity) } else { Text(tr("Rouvrir")).frame(maxWidth: .infinity) } }
           .prominent().controlSize(.large).disabled(isOpening)
       }
       .padding(18).card(28).padding(16)
@@ -201,26 +201,26 @@ struct AccountSheet: View {
     NavigationStack {
       List {
         if let current {
-          Section { AccountRow(account: current, windows: store.windows(of: current), note: "Compte de cette session").rowCard() }
+          Section { AccountRow(account: current, windows: store.windows(of: current), note: tr("Compte de cette session")).rowCard() }
         }
         Section {
-          if ranked.isEmpty { Text("Aucun autre compte \(tool.name) n’est connecté sur ce serveur. Ajoutez-en un dans les réglages, à la ligne Comptes.").foregroundStyle(Ink.soft).rowCard() }
+          if ranked.isEmpty { Text(tr("Aucun autre compte \(tool.name) n’est connecté sur ce serveur. Ajoutez-en un dans les réglages, à la ligne Comptes.")).foregroundStyle(Ink.soft).rowCard() }
           ForEach(ranked, id: \.accountId) { advice in
             if let account = store.accounts?.accounts.first(where: { $0.id == advice.accountId }) {
               Button { move(to: account) } label: {
                 HStack {
-                  AccountRow(account: account, windows: store.windows(of: account), note: advice == advised && advice.informed ? "Conseillé. \(advice.words())" : advice.words())
+                  AccountRow(account: account, windows: store.windows(of: account), note: advice == advised && advice.informed ? tr("Conseillé. \(advice.words())") : advice.words())
                   if moving == account.id { ProgressView() }
                 }
               }
               .buttonStyle(.plain).disabled(moving != nil).rowCard()
             }
           }
-        } header: { SectionTitle("Continuer avec") } footer: { Note("La conversation est recopiée dans l’autre compte. L’original reste en place.") }
+        } header: { SectionTitle(tr("Continuer avec")) } footer: { Note(tr("La conversation est recopiée dans l’autre compte. L’original reste en place.")) }
       }
       .page()
-      .navigationTitle("Changer de compte").toolbarTitleDisplayMode(.inline)
-      .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fermer", systemImage: "xmark") { dismiss() } } }
+      .navigationTitle(tr("Changer de compte")).toolbarTitleDisplayMode(.inline)
+      .toolbar { ToolbarItem(placement: .cancellationAction) { Button(tr("Fermer"), systemImage: "xmark") { dismiss() } } }
     }
     .presentationDetents([.medium, .large])
     .task { await store.read(.accounts); await store.read(.usage) }
@@ -268,7 +268,7 @@ struct AccountRow: View {
           Capsule().fill(Ink.sunken).overlay(alignment: .leading) { GeometryReader { box in Capsule().fill(window.rest < 10 ? Ink.danger : Ink.water).frame(width: box.size.width * window.rest / 100) } }
             .frame(width: 54, height: 6)
         }
-        Text(window.map { "reste \(Format.percent($0.rest))" } ?? "reste inconnu").monospacedDigit()
+        Text(window.map { tr("reste \(Format.percent($0.rest))") } ?? tr("reste inconnu")).monospacedDigit()
       }
       if let window { Text(Format.opening(Advisor.renewal(resetsAtMs: window.resetsAtMs, renewed: window.renewed))).foregroundStyle(Ink.soft) }
     }

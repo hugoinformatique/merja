@@ -42,7 +42,7 @@ extension Failure {
     case .signatureRefused(let refusal): self.init("setup_signature", detail: "\(refusal)")
     case .pairFailed(let detail): self.init("setup_pair", detail: Self.said(detail))
     case .versionDiffers(let installed, let proposed):
-      self.init("setup_version", detail: "installée : \(installed ?? "inconnue"), proposée : \(proposed ?? "inconnue")")
+      self.init("setup_version", detail: tr("installée : \(installed ?? tr("inconnue")), proposée : \(proposed ?? tr("inconnue"))"))
     case .installFailed(let detail): self.init("setup_install", detail: Self.said(detail))
     case .cancelled: self.init("setup_cancelled")
     }

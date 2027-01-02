@@ -56,7 +56,7 @@ extension DemoServer {
     guard !read.levels.isEmpty else { return LaunchOptions(model: read.model, models: read.models) }
     let text = (wanted.text ?? "").lowercased()
     let advice: EffortAdvice? =
-      if text.contains("renomm") || text.contains("faute") { EffortAdvice(level: "low", reason: .smallChange) }
+      if text.contains(tr("renomm")) || text.contains(tr("faute")) { EffortAdvice(level: "low", reason: .smallChange) }
       else if text.contains("bug") { EffortAdvice(level: "high", reason: .bug) }
       else { nil }
     let chosen =

@@ -70,7 +70,7 @@ nonisolated extension Live {
     guard let line = leading else { return headline }
     if ask != nil { return [line.toolName, line.folder].compactMap(\.self).joined(separator: ", ") }
     if line.mood == .working { return line.step?.sentence ?? line.folder ?? line.toolName }
-    return line.mood == .limited ? "Limite du compte atteinte" : line.workedMs.map { "Terminé en \(Format.lasting(ms: $0))" } ?? "Terminé"
+    return line.mood == .limited ? tr("Limite du compte atteinte") : line.workedMs.map { tr("Terminé en \(Format.lasting(ms: $0))") } ?? tr("Terminé")
   }
 
   func place(_ link: String) -> Place { leading.map { .session(server: link, id: $0.session) } ?? .server(link) }
@@ -122,7 +122,7 @@ private struct Gauge: View {
       }
       .frame(width: 32, height: 32)
       .accessibilityElement(children: .ignore)
-      .accessibilityLabel("\(tasks.done) tâches faites sur \(tasks.total)")
+      .accessibilityLabel(tr("\(tasks.done) tâches faites sur \(tasks.total)"))
     } else if line.mood == .working || line.mood == .asking {
       Elapsed(since: line.sinceMs).font(.subheadline.weight(.semibold)).foregroundStyle(line.mood.tint).frame(maxWidth: 62, alignment: .trailing)
     }
@@ -154,7 +154,7 @@ private struct AskPanel: View {
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       if case .sending(let label) = reply {
-        Label("\(label), envoi en cours", systemImage: "arrow.up").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+        Label(tr("\(label), envoi en cours"), systemImage: "arrow.up").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
           .frame(maxWidth: .infinity, minHeight: 34).transition(.blurReplace)
       } else { footer(answers) }
     }
@@ -170,7 +170,7 @@ private struct AskPanel: View {
         Button(intent: AnswerIntent(link: link, ask: ask, reply: reply)) { Pill(text: reply.label, strong: reply.allows) }.buttonStyle(.plain)
       }
       if answers.mustRead {
-        Link(destination: Place.session(server: link, id: ask.session).url) { Pill(text: "Lire et répondre", strong: true) }
+        Link(destination: Place.session(server: link, id: ask.session).url) { Pill(text: tr("Lire et répondre"), strong: true) }
       }
     }
   }
@@ -206,7 +206,7 @@ private struct Lines: View {
         Link(destination: Place.session(server: link, id: line.session).url) { Row(line: line) }
       }
       let hidden = max(0, live.lines.count - 1 - limit) + live.more
-      if hidden > 0, countsRest { Text("Et \(Format.plural(hidden, "autre session", "autres sessions"))").font(.caption2).foregroundStyle(.secondary) }
+      if hidden > 0, countsRest { Text(tr(hidden, one: "Et \(hidden)\u{a0}autre session", many: "Et \(hidden)\u{a0}autres sessions")).font(.caption2).foregroundStyle(.secondary) }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
   }
@@ -254,7 +254,7 @@ private struct LockScreen: View {
           DropMark(mood: live?.mood ?? .unknown, count: live?.working ?? 0, size: 30)
           VStack(alignment: .leading, spacing: 1) {
             Text(live?.leading?.name ?? "Merja").font(.headline).lineLimit(1)
-            Text(state.trouble ?? (isStale ? "Dernier état connu, \(Format.when(ms: state.at * 1000))" : live?.caption ?? ""))
+            Text(state.trouble ?? (isStale ? tr("Dernier état connu, \(Format.when(ms: state.at * 1000))") : live?.caption ?? ""))
               .font(.caption).foregroundStyle(.secondary).lineLimit(state.trouble == nil ? 1 : 2)
           }
           Spacer(minLength: 4)
@@ -293,11 +293,11 @@ private struct Small: View {
 nonisolated enum Sample {
   static let working = AgentsAttributes.ContentState(
     Live(atMs: Format.ms(.now), lines: [
-      LiveLine(agents: 1, folder: "atelier-velo", kind: .claude, mood: .working, name: "Page d’accueil", session: "a", sinceMs: Format.ms(.now) - 252_000, step: LiveStep(action: .edit, text: "src/components/Horaires.astro"), tasks: LiveTasks(current: "Ajouter les horaires", done: 2, total: 5)),
-      LiveLine(agents: 0, folder: "facturation", kind: .codex, mood: .working, name: "Totaux de facture", session: "b", sinceMs: Format.ms(.now) - 40_000, step: LiveStep(action: .command, text: "cargo test")),
+      LiveLine(agents: 1, folder: "atelier-velo", kind: .claude, mood: .working, name: "Page d’accueil", session: "a", sinceMs: Format.ms(.now) - 252_000, step: LiveStep(action: .edit, text: "src/components/Horaires.astro"), tasks: LiveTasks(current: "Ajouter les horaires", done: 2, total: 5)), // fr : aperçu Xcode seulement
+      LiveLine(agents: 0, folder: "facturation", kind: .codex, mood: .working, name: "Totaux de facture", session: "b", sinceMs: Format.ms(.now) - 40_000, step: LiveStep(action: .command, text: "cargo test")), // fr : aperçu Xcode seulement
     ], more: 0, server: "atelier", waiting: 0, working: 2), link: "demo")!
   static let asking = AgentsAttributes.ContentState(
-    Live(ask: LiveAsk(atMs: Format.ms(.now), content: .approval(.init(action: .command, choices: [ApprovalChoice(effect: .allowOnce, id: "a"), ApprovalChoice(effect: .deny, id: "d")], partial: false, subject: "npm run build && npm test", tool: "Bash")), others: 0, request: "r", session: "a"),
-      atMs: Format.ms(.now), lines: [LiveLine(agents: 0, folder: "atelier-velo", kind: .claude, mood: .asking, name: "Page d’accueil", session: "a", sinceMs: Format.ms(.now) - 12_000)], more: 0, server: "atelier", waiting: 1, working: 0), link: "demo")!
+    Live(ask: LiveAsk(atMs: Format.ms(.now), content: .approval(.init(action: .command, choices: [ApprovalChoice(effect: .allowOnce, id: "a"), ApprovalChoice(effect: .deny, id: "d")], partial: false, subject: "npm run build && npm test", tool: "Bash")), others: 0, request: "r", session: "a"), // fr : aperçu Xcode seulement
+      atMs: Format.ms(.now), lines: [LiveLine(agents: 0, folder: "atelier-velo", kind: .claude, mood: .asking, name: "Page d’accueil", session: "a", sinceMs: Format.ms(.now) - 12_000)], more: 0, server: "atelier", waiting: 1, working: 0), link: "demo")! // fr : aperçu Xcode seulement
 }
 #endif

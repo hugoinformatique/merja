@@ -15,14 +15,14 @@ struct PictureRow: View {
           Image(uiImage: picture.thumb).resizable().scaledToFill().frame(width: 64, height: 64).clipShape(.rect(cornerRadius: 14))
             .opacity(picture.saved == nil ? 0.5 : 1)
             .overlay { if picture.saved == nil { ProgressView() } }
-            .accessibilityLabel(picture.saved == nil ? "Image \(index + 1), envoi en cours" : "Image \(index + 1)")
+            .accessibilityLabel(picture.saved == nil ? tr("Image \(index + 1), envoi en cours") : tr("Image \(index + 1)"))
             .overlay(alignment: .topTrailing) {
               Button { remove(picture.id) } label: {
                 Image(systemName: "xmark").font(.caption2.weight(.bold)).foregroundStyle(.white)
                   .frame(width: 22, height: 22).background(.black.opacity(0.6), in: .circle)
                   .padding(4).frame(width: 44, height: 44, alignment: .topTrailing).contentShape(.rect)
               }
-              .buttonStyle(.plain).accessibilityLabel("Retirer l’image \(index + 1)")
+              .buttonStyle(.plain).accessibilityLabel(tr("Retirer l’image \(index + 1)"))
             }
             .transition(.scale(scale: 0.8).combined(with: .opacity))
         }
@@ -54,7 +54,7 @@ struct FileRow: View {
             Button { remove(file.id) } label: {
               Image(systemName: "xmark").font(.caption2.weight(.bold)).foregroundStyle(Ink.soft).frame(width: 32, height: 44).contentShape(.rect)
             }
-            .buttonStyle(.plain).accessibilityLabel("Retirer \(file.name)")
+            .buttonStyle(.plain).accessibilityLabel(tr("Retirer \(file.name)"))
           }
           .padding(.leading, 12)
           .background(Ink.sunken, in: .capsule)
@@ -86,20 +86,20 @@ struct PictureMenu: View {
 
   var body: some View {
     Menu {
-      if let prompts { Button("Demandes enregistrées", systemImage: "bookmark") { prompts() } }
+      if let prompts { Button(tr("Demandes enregistrées"), systemImage: "bookmark") { prompts() } }
       Group {
-        Button("Choisir des photos", systemImage: "photo.on.rectangle") { isChoosing = true }
-        if UIImagePickerController.isSourceTypeAvailable(.camera) { Button("Prendre une photo", systemImage: "camera") { isShooting = true } }
-        if hasCopied { Button("Coller l’image", systemImage: "doc.on.clipboard") { paste() } }
+        Button(tr("Choisir des photos"), systemImage: "photo.on.rectangle") { isChoosing = true }
+        if UIImagePickerController.isSourceTypeAvailable(.camera) { Button(tr("Prendre une photo"), systemImage: "camera") { isShooting = true } }
+        if hasCopied { Button(tr("Coller l’image"), systemImage: "doc.on.clipboard") { paste() } }
       }
       .disabled(room <= 0)
       // Un agent plus ancien ne garde que les images.
-      if store.can("sessions.files") { Button("Choisir des fichiers", systemImage: "doc") { isBrowsing = true } }
+      if store.can("sessions.files") { Button(tr("Choisir des fichiers"), systemImage: "doc") { isBrowsing = true } }
     } label: {
-      Image(systemName: "plus").font(.body.weight(.semibold)).frame(width: 50, height: 50).contentShape(.circle)
+      Image(systemName: "plus").font(.body.weight(.semibold)).frame(width: 50, height: 50).contentShape(.circle) // fr : « plus » est un nom de symbole
     }
     .buttonStyle(.plain)
-    .accessibilityLabel("Ajouter")
+    .accessibilityLabel(tr("Ajouter"))
     .photosPicker(isPresented: $isChoosing, selection: $chosen, maxSelectionCount: max(1, room), selectionBehavior: .ordered, matching: .images)
     .onChange(of: chosen) { _, items in
       guard !items.isEmpty else { return }

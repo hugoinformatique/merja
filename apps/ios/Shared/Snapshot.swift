@@ -29,8 +29,8 @@ nonisolated struct Quota: Codable, Hashable, Sendable, Identifiable {
     var minutes: Int
     var used: Double
     var resetsAtMs: Int?
-    var name: String { minutes == Advisor.fiveHours ? "5 heures" : "7 jours" }
-    var short: String { minutes == Advisor.fiveHours ? "5 h" : "7 j" }
+    var name: String { minutes == Advisor.fiveHours ? tr("5 heures") : tr("7 jours") }
+    var short: String { minutes == Advisor.fiveHours ? tr("5 h") : tr("7 j") }
     var rest: Double { max(0, 100 - used) }
   }
 

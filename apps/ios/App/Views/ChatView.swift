@@ -89,7 +89,7 @@ struct ChatView: View {
         AskCard(ask: Ask(session: session, request: request), showsSession: false).id(request.id)
           .transition(.scale(scale: 0.95, anchor: .bottom).combined(with: .opacity))
       }
-      if chat.requests.count > 1 { Text("Puis \(Format.plural(chat.requests.count - 1, "autre demande", "autres demandes"))").font(.footnote).foregroundStyle(Ink.soft) }
+      if chat.requests.count > 1 { Text(tr("Puis \(Format.plural(chat.requests.count - 1, "autre demande", "autres demandes"))")).font(.footnote).foregroundStyle(Ink.soft) }
       // À la place d'une question : une demande d'autorisation passe devant.
       if session.topic, chat.requests.isEmpty, let topic = conversation.topic {
         TopicCard(conversation: conversation, topic: topic).id(topic.createdAtMs)
@@ -99,7 +99,7 @@ struct ChatView: View {
         VStack(alignment: .leading, spacing: 10) {
           Text(notice.0).font(.headline)
           Text(notice.1).font(.subheadline).foregroundStyle(Ink.soft)
-          Button("Ouvrir le terminal", action: openTerminal).buttonStyle(.bordered)
+          Button(tr("Ouvrir le terminal"), action: openTerminal).buttonStyle(.bordered)
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading).card()
       }
@@ -109,10 +109,10 @@ struct ChatView: View {
   private func notice(_ chat: Chat) -> (String, String)? {
     let tool = session.toolName
     return switch chat.state {
-    case .starting: ("\(tool) n’est pas encore prêt", "Il attend peut-être une réponse dans le terminal : dossier à approuver ou connexion au compte.")
-    case .readOnly: ("Questions et autorisations dans le terminal", "Cette session a été ouverte avant l’arrivée du chat. Les prochaines y répondront ici.")
-    case .toolTooOld: ("Cette version de \(tool) ne permet pas le chat", "Mettez l’outil à jour dans les réglages, ou continuez dans le terminal.")
-    case .closed: ("\(tool) est fermé", "La conversation reste lisible. Relancez l’outil depuis le terminal pour la continuer.")
+    case .starting: (tr("\(tool) n’est pas encore prêt"), tr("Il attend peut-être une réponse dans le terminal : dossier à approuver ou connexion au compte."))
+    case .readOnly: (tr("Questions et autorisations dans le terminal"), tr("Cette session a été ouverte avant l’arrivée du chat. Les prochaines y répondront ici."))
+    case .toolTooOld: (tr("Cette version de \(tool) ne permet pas le chat"), tr("Mettez l’outil à jour dans les réglages, ou continuez dans le terminal."))
+    case .closed: (tr("\(tool) est fermé"), tr("La conversation reste lisible. Relancez l’outil depuis le terminal pour la continuer."))
     case .ready, .interrupted, .unknown: nil
     }
   }
@@ -149,7 +149,7 @@ struct ChatThread: View {
         if let chat = conversation.chat {
           CarryLinks(session: session)
           if chat.hasEarlier {
-            Button { earlier() } label: { if isLoading { ProgressView() } else { Text("Afficher la suite plus ancienne") } }
+            Button { earlier() } label: { if isLoading { ProgressView() } else { Text(tr("Afficher la suite plus ancienne")) } }
               .font(.subheadline).buttonStyle(.bordered).frame(maxWidth: .infinity)
           }
           if chat.items.isEmpty, conversation.outgoing.isEmpty, chat.requests.isEmpty, chat.state == .ready { Welcome(tool: session.toolName) }
@@ -192,7 +192,7 @@ struct ChatThread: View {
     }
     .overlay(alignment: .bottomTrailing) {
       if !isAtEnd, !follows {
-        Button("Revenir en bas", systemImage: "arrow.down") { follow() }
+        Button(tr("Revenir en bas"), systemImage: "arrow.down") { follow() }
           .labelStyle(.iconOnly).buttonStyle(.glass).buttonBorderShape(.circle).controlSize(.large)
           .padding(16).transition(.scale(scale: 0.8).combined(with: .opacity))
       }
@@ -223,8 +223,8 @@ private struct Welcome: View {
   var tool: String
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
-      Text("\(tool) vous écoute").font(.title2.weight(.semibold))
-      Text("Décrivez ce que vous voulez faire. Tapez / pour ses commandes.").foregroundStyle(Ink.soft)
+      Text(tr("\(tool) vous écoute")).font(.title2.weight(.semibold))
+      Text(tr("Décrivez ce que vous voulez faire. Tapez / pour ses commandes.")).foregroundStyle(Ink.soft)
     }
     .padding(.top, 40)
   }
@@ -235,7 +235,7 @@ private struct Working: View {
   var body: some View {
     HStack(spacing: 8) {
       LivingDrop(size: 24)
-      Text("\(tool) travaille").font(.subheadline).foregroundStyle(Ink.soft)
+      Text(tr("\(tool) travaille")).font(.subheadline).foregroundStyle(Ink.soft)
     }
     .accessibilityElement(children: .combine)
   }
@@ -257,15 +257,15 @@ struct PassageView: View {
         let sent = Attached.sent(said.text)
         UserBubble(text: sent.text, images: said.images, files: sent.files, isWaiting: false)
           .contextMenu {
-            Button("Copier", systemImage: "doc.on.doc") { UIPasteboard.general.string = said.text }
-            ShareLink(item: said.text) { Label("Partager", systemImage: "square.and.arrow.up") }
-            if let rewind { Button("Revenir avant cette demande", systemImage: "arrow.uturn.backward") { rewind() } }
+            Button(tr("Copier"), systemImage: "doc.on.doc") { UIPasteboard.general.string = said.text }
+            ShareLink(item: said.text) { Label(tr("Partager"), systemImage: "square.and.arrow.up") }
+            if let rewind { Button(tr("Revenir avant cette demande"), systemImage: "arrow.uturn.backward") { rewind() } }
           }
       case .assistant(let said):
         MarkdownView(text: said.text).frame(maxWidth: .infinity, alignment: .leading)
           .contextMenu {
-            Button("Copier", systemImage: "doc.on.doc") { UIPasteboard.general.string = said.text }
-            ShareLink(item: said.text) { Label("Partager", systemImage: "square.and.arrow.up") }
+            Button(tr("Copier"), systemImage: "doc.on.doc") { UIPasteboard.general.string = said.text }
+            ShareLink(item: said.text) { Label(tr("Partager"), systemImage: "square.and.arrow.up") }
           }
       case .notice(let notice): NoticeRow(notice: notice)
       case .tool, .reasoning, .unknown: EmptyView()
@@ -281,8 +281,8 @@ private struct UserBubble: View {
   var isWaiting: Bool
 
   private var spoken: String {
-    let joined = (images > 0 ? [Format.plural(images, "image jointe", "images jointes")] : []) + files.map { $0.extracted ? "fichier \($0.name), texte extrait" : "fichier \($0.name)" }
-    return (["Vous : \(text)"] + joined).joined(separator: ", ")
+    let joined = (images > 0 ? [Format.plural(images, "image jointe", "images jointes")] : []) + files.map { $0.extracted ? tr("fichier \($0.name), texte extrait") : tr("fichier \($0.name)") }
+    return ([tr("Vous : \(text)")] + joined).joined(separator: ", ")
   }
 
   var body: some View {
@@ -297,9 +297,9 @@ private struct UserBubble: View {
       if images > 0 { Text(Format.plural(images, "image jointe", "images jointes")).font(.caption).foregroundStyle(Ink.soft) }
       ForEach(Array(files.enumerated()), id: \.offset) { _, file in
         Label(file.name, systemImage: "doc").font(.caption).foregroundStyle(Ink.soft).lineLimit(1).truncationMode(.middle)
-        if file.extracted { Text("Texte extrait").font(.caption2).foregroundStyle(Ink.soft) }
+        if file.extracted { Text(tr("Texte extrait")).font(.caption2).foregroundStyle(Ink.soft) }
       }
-      if isWaiting { Text("Envoyé, sera lu à la prochaine étape").font(.caption).foregroundStyle(Ink.soft) }
+      if isWaiting { Text(tr("Envoyé, sera lu à la prochaine étape")).font(.caption).foregroundStyle(Ink.soft) }
     }
     .frame(maxWidth: .infinity, alignment: .trailing)
     .padding(.leading, 44)
@@ -313,11 +313,11 @@ private struct NoticeRow: View {
 
   var body: some View {
     let title = switch notice.kind {
-    case .command: "Commande"
-    case .output: "Réponse de la commande"
-    case .compacted: "Conversation résumée pour libérer du contexte"
-    case .interrupted: "Arrêté à votre demande"
-    case .error: "L’outil a signalé une erreur"
+    case .command: tr("Commande")
+    case .output: tr("Réponse de la commande")
+    case .compacted: tr("Conversation résumée pour libérer du contexte")
+    case .interrupted: tr("Arrêté à votre demande")
+    case .error: tr("L’outil a signalé une erreur")
     case .unknown: ""
     }
     VStack(alignment: .leading, spacing: 4) {
@@ -336,16 +336,16 @@ private struct Subagents: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       ForEach(agents) { agent in
-        NavigationLink(value: Route.subagent(session: session, id: agent.id, name: agent.title ?? "Sous-agent")) {
+        NavigationLink(value: Route.subagent(session: session, id: agent.id, name: agent.title ?? tr("Sous-agent"))) {
           HStack(spacing: 10) {
             LivingDrop(size: 22)
             VStack(alignment: .leading, spacing: 0) {
-              Text(agent.title ?? "Sous-agent").font(.subheadline.weight(.medium)).lineLimit(1)
+              Text(agent.title ?? tr("Sous-agent")).font(.subheadline.weight(.medium)).lineLimit(1)
               if let activity = agent.activity { Text(activity).font(.caption).foregroundStyle(Ink.soft).lineLimit(1) }
             }
             Spacer(minLength: 8)
             if let since = agent.startedAtMs { Text(Format.date(ms: since), style: .timer).font(.caption).monospacedDigit().foregroundStyle(Ink.soft) }
-            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
+            Image(systemName: "chevron.forward").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
           }
           .padding(12).contentShape(.rect)
         }
@@ -369,7 +369,7 @@ struct SubagentView: View {
     ScrollView {
       LazyVStack(alignment: .leading, spacing: 18) {
         if let chat {
-          if chat.items.isEmpty { Text("Ce sous-agent n’a encore rien écrit").foregroundStyle(Ink.soft) }
+          if chat.items.isEmpty { Text(tr("Ce sous-agent n’a encore rien écrit")).foregroundStyle(Ink.soft) }
           if let owner = store.session(session) { ForEach(Passage.group(chat.items)) { PassageView(passage: $0, session: owner, agents: []) } }
         } else if let failure { FailureView(failure: failure) { await read() } } else { ProgressView().controlSize(.large).frame(maxWidth: .infinity).padding(.vertical, 80) }
       }

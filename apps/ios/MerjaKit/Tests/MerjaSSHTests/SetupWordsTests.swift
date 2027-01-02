@@ -11,7 +11,7 @@ struct SetupWordsTests {
   ]
 
   private func expectWords(_ failure: Failure) {
-    #expect(Failure.words[failure.code] != nil, "\(failure.code)")
+    #expect(Failure.words(failure.code) != nil, "\(failure.code)")
   }
 
   @Test func everyFailureHasItsWords() {

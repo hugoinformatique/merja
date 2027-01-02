@@ -16,7 +16,7 @@ struct WaitsList: View {
       .padding(.vertical, 6)
       .glassEffect(.regular, in: .rect(cornerRadius: 24))
       .transition(.move(edge: .bottom).combined(with: .opacity))
-      .accessibilityElement(children: .contain).accessibilityLabel("Attentes")
+      .accessibilityElement(children: .contain).accessibilityLabel(tr("Attentes"))
     }
   }
 
@@ -31,9 +31,9 @@ struct WaitsList: View {
             Haptics.tick()
             Task { await model.attempt { try await conversation.stopWaiting(wait) } }
           } label: {
-            Text("Ne plus attendre").font(.footnote.weight(.semibold)).frame(minWidth: 44, minHeight: 44).contentShape(.rect)
+            Text(tr("Ne plus attendre")).font(.footnote.weight(.semibold)).frame(minWidth: 44, minHeight: 44).contentShape(.rect)
           }
-          .accessibilityLabel("Ne plus attendre")
+          .accessibilityLabel(tr("Ne plus attendre"))
         }
         .padding(.horizontal, 18)
         .transition(.opacity)

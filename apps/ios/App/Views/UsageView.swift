@@ -11,7 +11,7 @@ struct UsageView: View {
       List {
         Loaded(value: both, failure: store.failures[.usage] ?? store.failures[.accounts], retry: read) { accounts, usage in
           let quotas = Quota.read(accounts, usage, advised: Set([ToolId.claude, .codex].compactMap { store.advice(for: $0)?.accountId }), nowMs: Format.ms(.now))
-          if quotas.isEmpty { Quiet(title: "Aucun compte connecté", message: "Connectez Claude Code ou Codex dans les réglages, à la ligne Comptes.").bare() }
+          if quotas.isEmpty { Quiet(title: tr("Aucun compte connecté"), message: tr("Connectez Claude Code ou Codex dans les réglages, à la ligne Comptes.")).bare() }
           ForEach([ToolId.claude, .codex], id: \.self) { tool in
             let mine = quotas.filter { $0.tool == tool }
             if !mine.isEmpty {
@@ -19,18 +19,18 @@ struct UsageView: View {
             }
           }
           let days = Day.read(usage)
-          if days.contains(where: { $0.tokens > 0 }) { Section { Spending(days: days).padding(.vertical, 6).rowCard() } header: { SectionTitle("30 derniers jours") } }
+          if days.contains(where: { $0.tokens > 0 }) { Section { Spending(days: days).padding(.vertical, 6).rowCard() } header: { SectionTitle(tr("30 derniers jours")) } }
           let projects = usage.projects.filter { $0.name != nil && $0.tokens.fresh > 0 }.sorted { $0.tokens.fresh > $1.tokens.fresh }.prefix(6)
           if let most = projects.first?.tokens.fresh, projects.count > 1 {
-            Section { ForEach(Array(projects.enumerated()), id: \.offset) { _, project in Share(name: project.name ?? "", tokens: project.tokens.fresh, most: most).rowCard() } } header: { SectionTitle("Par projet") }
+            Section { ForEach(Array(projects.enumerated()), id: \.offset) { _, project in Share(name: project.name ?? "", tokens: project.tokens.fresh, most: most).rowCard() } } header: { SectionTitle(tr("Par projet")) }
           }
           SavingsSection()
-          if usage.indexing { Text("Le serveur relit encore l’historique : ces chiffres vont monter.").font(.footnote).foregroundStyle(Ink.soft).bare() }
+          if usage.indexing { Text(tr("Le serveur relit encore l’historique : ces chiffres vont monter.")).font(.footnote).foregroundStyle(Ink.soft).bare() }
         }
       }
       .listStyle(.insetGrouped).page()
       .refreshable { await read() }
-      .navigationTitle("Consommation")
+      .navigationTitle(tr("Consommation"))
     }
     .task { await read() }
   }
@@ -63,9 +63,9 @@ private struct AccountGauge: View {
           Spacer(minLength: 8)
           if let plan = account?.plan { Text(plan.capitalized).font(.subheadline).foregroundStyle(Ink.soft) }
         }
-        if let why { Text("À utiliser maintenant. \(why).").font(.subheadline).foregroundStyle(Ink.accent) }
+        if let why { Text(tr("À utiliser maintenant. \(why).")).font(.subheadline).foregroundStyle(Ink.accent) }
       }
-      if quota.windows.isEmpty { Text("Limites encore inconnues. Elles arrivent à la prochaine réponse de l’outil.").font(.subheadline).foregroundStyle(Ink.soft) }
+      if quota.windows.isEmpty { Text(tr("Limites encore inconnues. Elles arrivent à la prochaine réponse de l’outil.")).font(.subheadline).foregroundStyle(Ink.soft) }
       ForEach(quota.windows, id: \.minutes) { Level(window: $0) }
     }
     .padding(.vertical, 8)
@@ -110,12 +110,12 @@ private struct Spending: View {
     VStack(alignment: .leading, spacing: 12) {
       VStack(alignment: .leading, spacing: 0) {
         let shown = chosen.isEmpty ? days : chosen
-        Text("\(Format.count(shown.reduce(0) { $0 + $1.tokens })) jetons").font(.title2.weight(.bold)).monospacedDigit().contentTransition(.numericText())
-        Text(chosen.first.map { $0.date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "fr_FR"))) } ?? "Lecture du cache non comptée").font(.subheadline).foregroundStyle(Ink.soft)
+        Text(tr("\(Format.count(shown.reduce(0) { $0 + $1.tokens })) jetons")).font(.title2.weight(.bold)).monospacedDigit().contentTransition(.numericText())
+        Text(chosen.first.map { $0.date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Tongue.current.locale)) } ?? tr("Lecture du cache non comptée")).font(.subheadline).foregroundStyle(Ink.soft)
       }
       Chart(days) { day in
-        BarMark(x: .value("Jour", day.date, unit: .day), y: .value("Jetons", day.tokens), width: .ratio(0.7))
-          .foregroundStyle(by: .value("Outil", day.tool))
+        BarMark(x: .value(tr("Jour"), day.date, unit: .day), y: .value(tr("Jetons"), day.tokens), width: .ratio(0.7))
+          .foregroundStyle(by: .value(tr("Outil"), day.tool))
           .cornerRadius(2)
           .opacity(chosen.isEmpty || chosen.contains { $0.date == day.date } ? 1 : 0.35)
       }
@@ -123,7 +123,7 @@ private struct Spending: View {
       .chartXSelection(value: $picked)
       .chartXAxis {
         // Compté depuis aujourd'hui, et ancré à droite : la dernière date ne se coupe pas au bord.
-        AxisMarks(values: ticks) { _ in AxisValueLabel(format: .dateTime.day().month(.abbreviated).locale(Locale(identifier: "fr_FR")), anchor: .topTrailing).foregroundStyle(Ink.soft) }
+        AxisMarks(values: ticks) { _ in AxisValueLabel(format: .dateTime.day().month(.abbreviated).locale(Tongue.current.locale), anchor: .topTrailing).foregroundStyle(Ink.soft) }
       }
       .chartYAxis {
         AxisMarks(values: .automatic(desiredCount: 3)) { value in

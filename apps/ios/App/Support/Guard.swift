@@ -12,6 +12,6 @@ enum Guard {
   /// Avant une réponse qui laisse agir l'agent.
   static func allows(_ approving: Bool) async -> Bool {
     guard approving, Choice.asksFace else { return true }
-    return await confirm("Autoriser l’agent à continuer")
+    return await confirm(tr("Autoriser l’agent à continuer"))
   }
 }

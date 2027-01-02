@@ -40,8 +40,8 @@ nonisolated struct AgentsProvider: TimelineProvider {
 struct AgentsWidget: Widget {
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: "agents", provider: AgentsProvider()) { AgentsWidgetView(entry: $0) }
-      .configurationDisplayName("Agents")
-      .description("Qui travaille, et ce qui attend votre réponse.")
+      .configurationDisplayName("Agents") // fr : lu par iOS, traduit dans Localizable.xcstrings
+      .description("Qui travaille, et ce qui attend votre réponse.") // fr : lu par iOS, traduit dans Localizable.xcstrings
       .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular, .accessoryInline])
   }
 }
@@ -60,7 +60,7 @@ struct AgentsWidgetView: View {
 
   @ViewBuilder private var content: some View {
     switch family {
-    case .accessoryInline: Label(live?.headline ?? "Serveur injoignable", image: "merja.drops")
+    case .accessoryInline: Label(live?.headline ?? tr("Serveur injoignable"), image: "merja.drops")
     case .accessoryCircular:
       ZStack {
         AccessoryWidgetBackground()
@@ -71,10 +71,10 @@ struct AgentsWidgetView: View {
       }
       .widgetAccentable()
       .accessibilityElement(children: .ignore)
-      .accessibilityLabel(live?.headline ?? "Serveur injoignable")
+      .accessibilityLabel(live?.headline ?? tr("Serveur injoignable"))
     case .accessoryRectangular:
       VStack(alignment: .leading, spacing: 1) {
-        Text(live?.headline ?? "Serveur injoignable").font(.headline).lineLimit(1).widgetAccentable()
+        Text(live?.headline ?? tr("Serveur injoignable")).font(.headline).lineLimit(1).widgetAccentable()
         if let line = live?.leading {
           Text(line.name).lineLimit(1)
           Text(live?.ask?.content.title ?? line.step?.sentence ?? line.mood.words).foregroundStyle(.secondary).lineLimit(1)
@@ -135,7 +135,7 @@ private struct Medium: View {
       DropMark(mood: live.mood, size: 18)
       Text(line.name).lineLimit(1)
       Spacer(minLength: 0)
-      if live.waiting > 1 { Text("et \(Format.plural(live.waiting - 1, "autre", "autres"))").fixedSize() }
+      if live.waiting > 1 { Text(tr(live.waiting - 1, one: "et \(live.waiting - 1)\u{a0}autre", many: "et \(live.waiting - 1)\u{a0}autres")).fixedSize() }
     }
     .font(.footnote).foregroundStyle(Ink.soft)
     VStack(alignment: .leading, spacing: 3) {
@@ -148,7 +148,7 @@ private struct Medium: View {
         Button(intent: AnswerIntent(link: entry.link, ask: ask, reply: reply)) { Pill(text: reply.label, strong: reply.allows) }.buttonStyle(.plain)
       }
       if answers.mustRead {
-        Link(destination: Place.session(server: entry.link, id: ask.session).url) { Pill(text: "Lire et répondre", strong: true) }
+        Link(destination: Place.session(server: entry.link, id: ask.session).url) { Pill(text: tr("Lire et répondre"), strong: true) }
       }
     }
   }
@@ -158,8 +158,8 @@ nonisolated extension AgentsEntry.State {
   var words: String {
     switch self {
     case .live(let live): live.headline
-    case .offline: "Serveur injoignable"
-    case .none: "Reliez un serveur dans Merja"
+    case .offline: tr("Serveur injoignable")
+    case .none: tr("Reliez un serveur dans Merja")
     }
   }
 }

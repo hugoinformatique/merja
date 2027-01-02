@@ -14,15 +14,16 @@ extension RoutineRun {
 extension Routine {
   /// « tous les jours à 09:00 », puis le prochain passage.
   var summary: [String] {
-    let zone = timezone == TimeZone.current.identifier ? "" : " (fuseau \(timezone))"
-    let next = !enabled ? "arrêtée" : nextAtMs.map { "prochain passage \(Planning.moment(ms: $0))" } ?? "aucun passage à venir"
-    return ["\(Planning.text(rhythm))\(zone)", next]
+    let rhythmText = Planning.text(rhythm)
+    let when = timezone == TimeZone.current.identifier ? rhythmText : tr("\(rhythmText) (fuseau \(timezone))")
+    let next = !enabled ? tr("arrêtée") : nextAtMs.map { tr("prochain passage \(Planning.moment(ms: $0))") } ?? tr("aucun passage à venir")
+    return [when, next]
   }
 
   /// Le nom du projet, sinon le dossier.
   func place(_ projects: [Project]?) -> String {
     let path = projectPath ?? cwd
-    if path == "~" { return "Dossier personnel" }
+    if path == "~" { return tr("Dossier personnel") }
     return projects?.first { $0.path == path }?.name ?? Format.name(of: path)
   }
 }
@@ -37,22 +38,22 @@ struct RoutinesView: View {
     List {
       Loaded(value: store.routines, failure: store.failures[.routines], retry: { await store.read(.routines) }) { routines in
         if routines.isEmpty {
-          Quiet(title: "Aucune tâche programmée", message: "Confiez à un agent une demande qui revient : le serveur la lance à l’heure dite, même iPhone éteint.").bare()
-          Button("Programmer une tâche") { isAdding = true }.prominent().controlSize(.large).frame(maxWidth: .infinity).bare()
+          Quiet(title: tr("Aucune tâche programmée"), message: tr("Confiez à un agent une demande qui revient : le serveur la lance à l’heure dite, même iPhone éteint.")).bare()
+          Button(tr("Programmer une tâche")) { isAdding = true }.prominent().controlSize(.large).frame(maxWidth: .infinity).bare()
         }
         ForEach(routines) { routine in
           NavigationLink(value: Route.routine(routine.id)) { row(routine) }
             .rowCard()
             .swipeActions(edge: .leading) {
-              Button(routine.enabled ? "Arrêter" : "Reprendre", systemImage: routine.enabled ? "pause" : "play") { Task { await model.toggle(routine, in: store) } }.tint(Ink.action)
+              Button(routine.enabled ? tr("Arrêter") : tr("Reprendre"), systemImage: routine.enabled ? "pause" : "play") { Task { await model.toggle(routine, in: store) } }.tint(Ink.action)
             }
         }
       }
     }
     .listStyle(.insetGrouped).page()
-    .navigationTitle("Tâches programmées").toolbarTitleDisplayMode(.inline)
+    .navigationTitle(tr("Tâches programmées")).toolbarTitleDisplayMode(.inline)
     .toolbarVisibility(.hidden, for: .tabBar)
-    .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Programmer une tâche", systemImage: "plus") { isAdding = true }.disabled(store.link != .online) } }
+    .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(tr("Programmer une tâche"), systemImage: "plus") { isAdding = true }.disabled(store.link != .online) } } // fr : « plus » est un nom de symbole
     .refreshable { await store.read(.routines) }
     // Les dates vieillissent : « demain » devient « aujourd'hui ».
     .task {
@@ -90,21 +91,21 @@ struct RoutineView: View {
   var body: some View {
     List {
       Loaded(value: store.routines, failure: store.failures[.routines], retry: { await store.read(.routines) }) { _ in
-        if let routine { content(routine) } else { Quiet(title: "Cette tâche n’existe plus", message: "Elle a été supprimée, peut-être depuis un autre appareil.").bare() }
+        if let routine { content(routine) } else { Quiet(title: tr("Cette tâche n’existe plus"), message: tr("Elle a été supprimée, peut-être depuis un autre appareil.")).bare() }
       }
     }
     .listStyle(.insetGrouped).page()
-    .navigationTitle(routine?.name ?? "Tâche").toolbarTitleDisplayMode(.inline)
+    .navigationTitle(routine?.name ?? tr("Tâche")).toolbarTitleDisplayMode(.inline)
     .toolbarVisibility(.hidden, for: .tabBar)
-    .toolbar { if routine != nil { ToolbarItem(placement: .topBarTrailing) { Button("Modifier") { isEditing = true } } } }
+    .toolbar { if routine != nil { ToolbarItem(placement: .topBarTrailing) { Button(tr("Modifier")) { isEditing = true } } } }
     .refreshable { await store.read(.routines) }
     .task {
       await store.read(.routines)
       if store.projects == nil { await store.read(.projects) }
     }
     .sheet(isPresented: $isEditing) { if let routine { RoutineForm(routine: routine).environment(store).environment(model).tint(Ink.accent) } }
-    .confirmationDialog("Supprimer « \(routine?.name ?? "") » ?", isPresented: $isRemoving, titleVisibility: .visible) {
-      Button("Supprimer", role: .destructive) {
+    .confirmationDialog(tr("Supprimer « \(routine?.name ?? "") » ?"), isPresented: $isRemoving, titleVisibility: .visible) {
+      Button(tr("Supprimer"), role: .destructive) {
         Task {
           if await model.attempt({ try await store.api.remove(routine: id) }) != nil {
             await store.read(.routines)
@@ -112,13 +113,13 @@ struct RoutineView: View {
           }
         }
       }
-    } message: { Text("La tâche et la liste de ses passages disparaissent. Les sessions qu’elle a ouvertes et sa copie de travail restent sur le serveur.") }
+    } message: { Text(tr("La tâche et la liste de ses passages disparaissent. Les sessions qu’elle a ouvertes et sa copie de travail restent sur le serveur.")) }
   }
 
   @ViewBuilder private func content(_ routine: Routine) -> some View {
     Section {
       VStack(alignment: .leading, spacing: 6) {
-        Text(Format.opening((routine.summary + [store.worktrees.name(at: routine.cwd) ?? routine.place(store.projects), routine.kind.toolName] + (routine.copy ? ["dans une copie"] : [])).joined(separator: ", ")))
+        Text(Format.opening((routine.summary + [store.worktrees.name(at: routine.cwd) ?? routine.place(store.projects), routine.kind.toolName] + (routine.copy ? [tr("dans une copie")] : [])).joined(separator: ", ")))
           .font(.subheadline).foregroundStyle(Ink.soft)
       }
       .bare(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
@@ -133,16 +134,16 @@ struct RoutineView: View {
           await store.read(.sessions)
           isRunning = false
         }
-      } label: { if isRunning { ProgressView().frame(maxWidth: .infinity) } else { Text("Lancer maintenant").fontWeight(.semibold).frame(maxWidth: .infinity) } }
+      } label: { if isRunning { ProgressView().frame(maxWidth: .infinity) } else { Text(tr("Lancer maintenant")).fontWeight(.semibold).frame(maxWidth: .infinity) } }
         .listButton().disabled(isRunning || store.link != .online).bare()
     }
     Section {
-      Toggle("Activée", isOn: Binding { routine.enabled } set: { _ in Task { await model.toggle(routine, in: store) } })
+      Toggle(tr("Activée"), isOn: Binding { routine.enabled } set: { _ in Task { await model.toggle(routine, in: store) } })
         .tint(Ink.action).rowCard()
     }
-    Section { Text(routine.text).textSelection(.enabled).rowCard() } header: { SectionTitle("La demande") }
+    Section { Text(routine.text).textSelection(.enabled).rowCard() } header: { SectionTitle(tr("La demande")) }
     Section {
-      if routine.runs.isEmpty { Text("Aucun passage pour l’instant").foregroundStyle(Ink.soft).rowCard() }
+      if routine.runs.isEmpty { Text(tr("Aucun passage pour l’instant")).foregroundStyle(Ink.soft).rowCard() }
       ForEach(routine.runs) { run in
         VStack(alignment: .leading, spacing: 4) {
           Text(Format.opening(Planning.moment(ms: run.atMs))).font(.body.weight(.semibold))
@@ -150,15 +151,15 @@ struct RoutineView: View {
           if let summary = run.summary { Text(summary).font(.subheadline).foregroundStyle(Ink.soft).lineLimit(4) }
           // L'agent retire la session d'un passage quand elle n'existe plus.
           if let session = run.sessionId {
-            Button("Ouvrir la session") { model.paths[model.tab, default: []].append(.session(session)) }.buttonStyle(.borderless).frame(minHeight: 44, alignment: .leading)
+            Button(tr("Ouvrir la session")) { model.paths[model.tab, default: []].append(.session(session)) }.buttonStyle(.borderless).frame(minHeight: 44, alignment: .leading)
           }
         }
         .padding(.vertical, 3)
         .rowCard()
       }
-    } header: { SectionTitle("Derniers passages") }
+    } header: { SectionTitle(tr("Derniers passages")) }
     Section {
-      Button("Supprimer la tâche", role: .destructive) { isRemoving = true }.tint(.red).rowCard()
+      Button(tr("Supprimer la tâche"), role: .destructive) { isRemoving = true }.tint(.red).rowCard()
     }
   }
 }
@@ -170,9 +171,17 @@ struct RoutineForm: View {
   @Environment(\.dismiss) private var dismiss
 
   enum Pace: String, CaseIterable {
-    case once = "Une fois"
-    case weekly = "Certains jours"
-    case monthly = "Chaque mois"
+    case once = "Une fois" // fr : valeur interne, le libellé est dans label
+    case weekly = "Certains jours" // fr : valeur interne, le libellé est dans label
+    case monthly = "Chaque mois" // fr : valeur interne, le libellé est dans label
+
+    var label: String {
+      switch self {
+      case .once: tr("Une fois")
+      case .weekly: tr("Certains jours")
+      case .monthly: tr("Chaque mois")
+      }
+    }
   }
 
   private var routine: Routine?
@@ -239,69 +248,69 @@ struct RoutineForm: View {
   }
 
   private var preview: String {
-    guard let rhythm else { return "Choisissez au moins un jour" }
-    if let next = Planning.next(rhythm) { return "Prochain passage \(Planning.moment(ms: next))" }
-    return pace == .once ? "Cette heure est passée" : "Prochain passage indisponible"
+    guard let rhythm else { return tr("Choisissez au moins un jour") }
+    if let next = Planning.next(rhythm) { return tr("Prochain passage \(Planning.moment(ms: next))") }
+    return pace == .once ? tr("Cette heure est passée") : tr("Prochain passage indisponible")
   }
 
   var body: some View {
     NavigationStack {
       Form {
         Section {
-          TextField("Nom", text: $name, prompt: .hint("Nom")).accessibilityLabel("Nom")
-          TextField("Demande", text: $text, prompt: .hint("Que faut-il demander ?"), axis: .vertical).lineLimit(3...10).accessibilityLabel("La demande")
+          TextField(tr("Nom"), text: $name, prompt: .hint(tr("Nom"))).accessibilityLabel(tr("Nom"))
+          TextField(tr("Demande"), text: $text, prompt: .hint(tr("Que faut-il demander ?")), axis: .vertical).lineLimit(3...10).accessibilityLabel(tr("La demande"))
         } footer: {
-          if isChecked, trimmed(name).isEmpty { Text("Donnez un nom à cette tâche").foregroundStyle(Ink.danger) }
-          else if isChecked, trimmed(text).isEmpty { Text("Écrivez la demande à envoyer").foregroundStyle(Ink.danger) }
+          if isChecked, trimmed(name).isEmpty { Text(tr("Donnez un nom à cette tâche")).foregroundStyle(Ink.danger) }
+          else if isChecked, trimmed(text).isEmpty { Text(tr("Écrivez la demande à envoyer")).foregroundStyle(Ink.danger) }
         }
         .listRowBackground(Ink.card)
         Section {
-          Picker("Outil", selection: $tool) {
+          Picker(tr("Outil"), selection: $tool) {
             Text("Claude Code").tag(SessionKind.claude)
             Text("Codex").tag(SessionKind.codex)
           }
           if accounts.count > 1 {
-            Picker("Compte", selection: $account) {
-              Text("Principal").tag(String?.none)
+            Picker(tr("Compte"), selection: $account) {
+              Text(tr("Principal")).tag(String?.none)
               ForEach(accounts.filter { !$0.default }) { Text($0.label).tag(String?.some($0.id)) }
             }
           }
-          Picker("Dossier", selection: Binding { folder } set: { cwd = $0 }) {
+          Picker(tr("Dossier"), selection: Binding { folder } set: { cwd = $0 }) {
             ForEach(store.projects ?? []) { Text($0.name).tag($0.path) }
             if project == nil, folder != "~" { Text(store.worktrees.name(at: folder) ?? Format.name(of: folder)).tag(folder) }
-            Text("Dossier personnel").tag("~")
+            Text(tr("Dossier personnel")).tag("~")
           }
           .pickerStyle(.navigationLink)
           if copyable {
-            Picker("Travailler", selection: $copy) {
-              Text("Dans le dossier").tag(false)
-              Text("Dans une copie").tag(true)
+            Picker(tr("Travailler"), selection: $copy) {
+              Text(tr("Dans le dossier")).tag(false)
+              Text(tr("Dans une copie")).tag(true)
             }
           }
-        } footer: { if copy, copyable { Note("Toujours la même copie, avec sa branche. Vos fichiers ne sont pas touchés.") } }
+        } footer: { if copy, copyable { Note(tr("Toujours la même copie, avec sa branche. Vos fichiers ne sont pas touchés.")) } }
           .listRowBackground(Ink.card)
         EffortPicker(pick: $pick, tool: tool.toolName)
         Section {
-          Picker("Quand", selection: $pace) { ForEach(Pace.allCases, id: \.self) { Text($0.rawValue).tag($0) } }
+          Picker(tr("Quand"), selection: $pace) { ForEach(Pace.allCases, id: \.self) { Text($0.label).tag($0) } }
             .pickerStyle(.segmented)
           if pace == .weekly { week }
-          if pace == .once { DatePicker("Date", selection: $when, in: Calendar.current.startOfDay(for: .now)..., displayedComponents: .date) }
+          if pace == .once { DatePicker(tr("Date"), selection: $when, in: Calendar.current.startOfDay(for: .now)..., displayedComponents: .date) }
           if pace == .monthly {
-            Picker("Jour du mois", selection: $monthDay) { ForEach(1...31, id: \.self) { Text($0 == 1 ? "1er" : "\($0)").tag($0) } }
+            Picker(tr("Jour du mois"), selection: $monthDay) { ForEach(1...31, id: \.self) { Text($0 == 1 ? tr("1er") : "\($0)").tag($0) } }
           }
-          DatePicker("Heure", selection: $when, displayedComponents: .hourAndMinute)
+          DatePicker(tr("Heure"), selection: $when, displayedComponents: .hourAndMinute)
         } footer: { Note(footer) }
           .listRowBackground(Ink.card)
         if let failure { Section { FailureView(failure: failure) }.listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
       }
-      .environment(\.locale, Locale(identifier: "fr_FR"))
+      .environment(\.locale, Tongue.current.locale)
       .page()
       .scrollDismissesKeyboard(.immediately)
-      .navigationTitle(routine == nil ? "Nouvelle tâche" : "La tâche").toolbarTitleDisplayMode(.inline)
+      .navigationTitle(routine == nil ? tr("Nouvelle tâche") : tr("La tâche")).toolbarTitleDisplayMode(.inline)
       .toolbar {
-        ToolbarItem(placement: .cancellationAction) { Button("Fermer", systemImage: "xmark") { dismiss() } }
+        ToolbarItem(placement: .cancellationAction) { Button(tr("Fermer"), systemImage: "xmark") { dismiss() } }
         ToolbarItem(placement: .confirmationAction) {
-          Button { save() } label: { if isSaving { ProgressView() } else { Text(routine == nil ? "Programmer" : "Enregistrer").foregroundStyle(.white) } }
+          Button { save() } label: { if isSaving { ProgressView() } else { Text(routine == nil ? tr("Programmer") : tr("Enregistrer")).foregroundStyle(.white) } }
             .prominent().disabled(isSaving || store.link != .online)
         }
       }
@@ -325,11 +334,11 @@ struct RoutineForm: View {
 
   private var footer: String {
     var lines = [preview]
-    if pace == .monthly, monthDay >= 29 { lines.append("Un mois plus court passe son dernier jour.") }
+    if pace == .monthly, monthDay >= 29 { lines.append(tr("Un mois plus court passe son dernier jour.")) }
     if let routine, routine.timezone != TimeZone.current.identifier {
-      lines.append("Cette tâche suit le fuseau \(routine.timezone). En enregistrant, ses heures seront celles de cet appareil, \(TimeZone.current.identifier).")
+      lines.append(tr("Cette tâche suit le fuseau \(routine.timezone). En enregistrant, ses heures seront celles de cet appareil, \(TimeZone.current.identifier)."))
     }
-    if routine == nil { lines.append("Comme dans une session ordinaire, les autorisations de l’outil attendront votre réponse.") }
+    if routine == nil { lines.append(tr("Comme dans une session ordinaire, les autorisations de l’outil attendront votre réponse.")) }
     return lines.joined(separator: "\n\n")
   }
 

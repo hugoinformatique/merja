@@ -7,11 +7,11 @@ public enum SoundStyle: String, CaseIterable, Sendable {
 
   public var label: String {
     switch self {
-    case .felt: "Bois feutré"
-    case .hush: "Murmure"
-    case .water: "Goutte"
-    case .velvet: "Velours"
-    case .paper: "Papier"
+    case .felt: tr("Bois feutré")
+    case .hush: tr("Murmure")
+    case .water: tr("Goutte")
+    case .velvet: tr("Velours")
+    case .paper: tr("Papier")
     }
   }
 }
@@ -40,10 +40,10 @@ public enum SoundMoment: String, CaseIterable, Comparable, Sendable {
 
   public var label: String {
     switch self {
-    case .asks: "Un agent attend votre réponse"
-    case .done: "Un agent a terminé"
-    case .error: "Erreur ou limite atteinte"
-    case .sent: "Message envoyé"
+    case .asks: tr("Un agent attend votre réponse")
+    case .done: tr("Un agent a terminé")
+    case .error: tr("Erreur ou limite atteinte")
+    case .sent: tr("Message envoyé")
     }
   }
 

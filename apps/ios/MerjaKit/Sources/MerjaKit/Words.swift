@@ -5,8 +5,8 @@ extension SessionKind {
     switch self {
     case .claude: "Claude Code"
     case .codex: "Codex"
-    case .shell: "Terminal"
-    case .assistant, .unknown: "Outil IA"
+    case .shell: tr("Terminal")
+    case .assistant, .unknown: tr("Outil IA")
     }
   }
   /// Claude Code et Codex se suivent en conversation ; le reste, dans un terminal.
@@ -21,50 +21,67 @@ extension ToolAction {
   /// Ce que fait l'agent, au présent. Suivi du fichier ou de la commande quand il est connu.
   public var doing: String {
     switch self {
-    case .command: "Lance une commande"
-    case .read: "Lit"
-    case .edit: "Modifie"
-    case .search: "Cherche"
-    case .web: "Consulte le web"
-    case .agent: "Confie à un sous-agent"
-    case .tasks: "Met sa liste à jour"
-    case .question: "Pose une question"
-    case .plan: "Propose un plan"
-    case .mcp: "Utilise un outil MCP"
-    case .other, .unknown: "Utilise un outil"
+    case .command: tr("Lance une commande")
+    case .read: tr("Lit")
+    case .edit: tr("Modifie")
+    case .search: tr("Cherche")
+    case .web: tr("Consulte le web")
+    case .agent: tr("Confie à un sous-agent")
+    case .tasks: tr("Met sa liste à jour")
+    case .question: tr("Pose une question")
+    case .plan: tr("Propose un plan")
+    case .mcp: tr("Utilise un outil MCP")
+    case .other, .unknown: tr("Utilise un outil")
+    }
+  }
+
+  /// Le geste et son objet, en une phrase entière.
+  func doing(to subject: String) -> String {
+    switch self {
+    case .command: tr("Lance une commande \(subject)")
+    case .read: tr("Lit \(subject)")
+    case .edit: tr("Modifie \(subject)")
+    case .search: tr("Cherche \(subject)")
+    case .web: tr("Consulte le web \(subject)")
+    case .agent: tr("Confie à un sous-agent \(subject)")
+    case .tasks: tr("Met sa liste à jour \(subject)")
+    case .question: tr("Pose une question \(subject)")
+    case .plan: tr("Propose un plan \(subject)")
+    case .mcp: tr("Utilise un outil MCP \(subject)")
+    case .other, .unknown: tr("Utilise un outil \(subject)")
     }
   }
 
   /// Un seul mot, pour une étape déjà faite.
   public var noun: String {
     switch self {
-    case .command: "Commande"
-    case .read: "Lecture"
-    case .edit: "Modification"
-    case .search: "Recherche"
-    case .web: "Page web"
-    case .agent: "Sous-agent"
-    case .tasks: "Liste de tâches"
-    case .question: "Question"
-    case .plan: "Plan"
-    case .mcp: "Outil MCP"
-    case .other, .unknown: "Outil"
+    case .command: tr("Commande")
+    case .read: tr("Lecture")
+    case .edit: tr("Modification")
+    case .search: tr("Recherche")
+    case .web: tr("Page web")
+    case .agent: tr("Sous-agent")
+    case .tasks: tr("Liste de tâches")
+    case .question: tr("Question")
+    case .plan: tr("Plan")
+    case .mcp: tr("Outil MCP")
+    case .other, .unknown: tr("Outil")
     }
   }
 
   public var ask: String {
     switch self {
-    case .command: "Lancer cette commande ?"
-    case .read: "Lire ce fichier ?"
-    case .edit: "Appliquer cette modification ?"
-    case .search: "Lancer cette recherche ?"
-    case .web: "Ouvrir cette page ?"
-    case .agent: "Lancer ce sous-agent ?"
-    case .tasks: "Modifier la liste de tâches ?"
-    case .question: "Autoriser cette question ?"
-    case .plan: "Suivre ce plan ?"
-    case .mcp: "Utiliser cet outil MCP ?"
-    case .other, .unknown: "Utiliser cet outil ?"
+    case .command: tr("Lancer cette commande ?")
+    case .read: tr("Lire ce fichier ?")
+    case .edit: tr("Appliquer cette modification ?")
+    case .search: tr("Lancer cette recherche ?")
+    case .web: tr("Ouvrir cette page ?")
+    case .agent: tr("Lancer ce sous-agent ?")
+    case .tasks: tr("Modifier la liste de tâches ?")
+    case .question: tr("Autoriser cette question ?")
+    case .plan: tr("Suivre ce plan ?")
+    case .mcp: tr("Utiliser cet outil MCP ?")
+    case .other, .unknown: tr("Utiliser cet outil ?")
     }
   }
 
@@ -91,29 +108,29 @@ public enum Matter: Sendable { case action, plan, folder }
 extension ChoiceEffect {
   public func label(_ matter: Matter = .action) -> String {
     switch (matter, self) {
-    case (_, .unknown): "Choisir"
-    case (.action, .allowOnce): "Autoriser"
-    case (.action, .allowSession): "Autoriser pour cette session"
-    case (.action, .allowAlways): "Toujours autoriser"
-    case (.action, .acceptEdits): "Autoriser toutes les modifications"
-    case (.action, .deny): "Refuser"
-    case (.plan, .acceptEdits): "Suivre sans redemander"
-    case (.plan, .deny): "Continuer à en discuter"
-    case (.plan, _): "Suivre ce plan"
-    case (.folder, .allowAlways): "Approuver tous les dossiers"
-    case (.folder, .deny): "Ne pas ouvrir"
-    case (.folder, _): "Approuver ce dossier"
+    case (_, .unknown): tr("Choisir")
+    case (.action, .allowOnce): tr("Autoriser")
+    case (.action, .allowSession): tr("Autoriser pour cette session")
+    case (.action, .allowAlways): tr("Toujours autoriser")
+    case (.action, .acceptEdits): tr("Autoriser toutes les modifications")
+    case (.action, .deny): tr("Refuser")
+    case (.plan, .acceptEdits): tr("Suivre sans redemander")
+    case (.plan, .deny): tr("Continuer à en discuter")
+    case (.plan, _): tr("Suivre ce plan")
+    case (.folder, .allowAlways): tr("Approuver tous les dossiers")
+    case (.folder, .deny): tr("Ne pas ouvrir")
+    case (.folder, _): tr("Approuver ce dossier")
     }
   }
 
   /// Deux mots au plus, pour un bouton de la Dynamic Island.
   public func short(_ matter: Matter = .action) -> String {
     switch (matter, self) {
-    case (.action, .allowOnce): "Autoriser"
-    case (.plan, .allowOnce), (.plan, .allowSession), (.plan, .allowAlways): "Suivre"
-    case (.folder, .allowOnce), (.folder, .allowSession): "Approuver"
-    case (.plan, .deny): "En discuter"
-    case (_, .deny): "Refuser"
+    case (.action, .allowOnce): tr("Autoriser")
+    case (.plan, .allowOnce), (.plan, .allowSession), (.plan, .allowAlways): tr("Suivre")
+    case (.folder, .allowOnce), (.folder, .allowSession): tr("Approuver")
+    case (.plan, .deny): tr("En discuter")
+    case (_, .deny): tr("Refuser")
     default: label(matter)
     }
   }
@@ -130,7 +147,7 @@ extension [ApprovalChoice] {
 }
 
 extension LiveStep {
-  public var sentence: String { text.map { "\(action.doing) \($0)" } ?? action.doing }
+  public var sentence: String { text.map { action.doing(to: $0) } ?? action.doing }
 }
 
 extension LiveLine {
@@ -151,9 +168,9 @@ extension LiveAskContent {
     switch self {
     case .approval(let ask): ask.title ?? ask.action.ask
     case .question(let ask): ask.text
-    case .folder: "Travailler dans ce dossier ?"
-    case .plan: "Suivre ce plan ?"
-    case .unknown: "Une réponse est attendue"
+    case .folder: tr("Travailler dans ce dossier ?")
+    case .plan: tr("Suivre ce plan ?")
+    case .unknown: tr("Une réponse est attendue")
     }
   }
 
@@ -273,10 +290,10 @@ extension Live {
 
   /// L'état du serveur en quelques mots.
   public var headline: String {
-    if waiting > 0 { return waiting == 1 ? "Une réponse est attendue" : "\(waiting) réponses sont attendues" }
-    if working > 0 { return working == 1 ? "Un agent au travail" : "\(working) agents au travail" }
-    if lines.contains(where: { $0.mood == .limited }) { return "Une limite est atteinte" }
-    return lines.contains { $0.mood == .done } ? "Travail terminé" : "Aucun agent au travail"
+    if waiting > 0 { return tr(waiting, one: "Une réponse est attendue", many: "\(waiting) réponses sont attendues") }
+    if working > 0 { return tr(working, one: "Un agent au travail", many: "\(working) agents au travail") }
+    if lines.contains(where: { $0.mood == .limited }) { return tr("Une limite est atteinte") }
+    return lines.contains { $0.mood == .done } ? tr("Travail terminé") : tr("Aucun agent au travail")
   }
 
   public var isQuiet: Bool { waiting == 0 && working == 0 }

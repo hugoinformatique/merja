@@ -203,7 +203,7 @@ private final class DemoEar: TalkEar {
       try await Task.sleep(for: .milliseconds(80))
     }
     meter.show(0)
-    answer = isAsked ? "La première" : nil
+    answer = isAsked ? tr("La première") : nil
     return speaks && !isDropped
   }
 
@@ -223,11 +223,15 @@ private final class Speaker: NSObject, TalkMouth, AVSpeechSynthesizerDelegate {
   private let synthesizer = AVSpeechSynthesizer()
   private var current: (id: ObjectIdentifier, done: CheckedContinuation<Void, Never>)?
 
-  /// La meilleure voix française installée : « premium », puis « améliorée », celle de France d'abord.
-  private static let voice = AVSpeechSynthesisVoice.speechVoices()
-    .filter { $0.language.hasPrefix("fr") && !$0.voiceTraits.contains(.isNoveltyVoice) && !$0.voiceTraits.contains(.isPersonalVoice) }
-    .max { ($0.quality.rawValue, $0.language == "fr-FR" ? 1 : 0) < ($1.quality.rawValue, $1.language == "fr-FR" ? 1 : 0) }
-    ?? AVSpeechSynthesisVoice(language: "fr-FR")
+  /// La meilleure voix installée dans la langue affichée : « premium », puis « améliorée », celle de la région d'abord.
+  private static let voice: AVSpeechSynthesisVoice? = {
+    let language = Tongue.current.rawValue
+    let home = Tongue.current.locale.identifier.replacingOccurrences(of: "_", with: "-")
+    return AVSpeechSynthesisVoice.speechVoices()
+      .filter { $0.language.hasPrefix(language) && !$0.voiceTraits.contains(.isNoveltyVoice) && !$0.voiceTraits.contains(.isPersonalVoice) }
+      .max { ($0.quality.rawValue, $0.language == home ? 1 : 0) < ($1.quality.rawValue, $1.language == home ? 1 : 0) }
+      ?? AVSpeechSynthesisVoice(language: Tongue.current == .fr ? "fr-FR" : "en-US")
+  }()
 
   override init() {
     super.init()

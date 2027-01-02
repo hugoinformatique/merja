@@ -3,34 +3,31 @@ import Foundation
 /// Les tâches programmées dites avec les mots de l'app Mac, et le calcul de leur prochain passage.
 public enum Planning {
   public static let week: [Weekday] = [.monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday]
-  public static let dayNames = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+  public static var dayNames: [String] { [tr("lundi"), tr("mardi"), tr("mercredi"), tr("jeudi"), tr("vendredi"), tr("samedi"), tr("dimanche")] }
 
-  public static func hour(ms: Int, zone: TimeZone = .current) -> String {
-    let parts = Format.calendar(zone).dateComponents([.hour, .minute], from: Format.date(ms: ms))
-    let two = { (value: Int) in value < 10 ? "0\(value)" : "\(value)" }
-    return "\(two(parts.hour ?? 0)):\(two(parts.minute ?? 0))"
-  }
+  public static func hour(ms: Int, zone: TimeZone = .current) -> String { Format.clock(Format.date(ms: ms), zone) }
 
   /// « 3 janvier », « 1er mars 2028 ».
   public static func day(ms: Int, now: Date = .now, zone: TimeZone = .current) -> String {
     let calendar = Format.calendar(zone)
-    let parts = calendar.dateComponents([.day, .month, .year], from: Format.date(ms: ms))
-    let number = parts.day == 1 ? "1er" : "\(parts.day ?? 0)"
-    let year = parts.year == calendar.component(.year, from: now) ? "" : " \(parts.year ?? 0)"
-    return "\(number) \(DayReport.months[(parts.month ?? 1) - 1])\(year)"
+    let date = Format.date(ms: ms)
+    let parts = calendar.dateComponents([.day, .month, .year], from: date)
+    let sameYear = parts.year == calendar.component(.year, from: now)
+    if Tongue.current != .fr { return Format.text(date, fr: "", en: sameYear ? "MMMMd" : "yMMMMd", zone) }
+    let year = sameYear ? "" : " \(parts.year ?? 0)"
+    return "\(Format.ordinal(parts.day ?? 0)) \(DayReport.months[(parts.month ?? 1) - 1])\(year)"
   }
 
   /// « aujourd’hui à 09:00 », « demain à 09:00 », « le vendredi 1er janvier à 09:00 ».
   public static func moment(ms: Int, now: Date = .now, zone: TimeZone = .current) -> String {
     let calendar = Format.calendar(zone)
     let date = Format.date(ms: ms)
-    let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date)).day ?? 0
     let at = hour(ms: ms, zone: zone)
-    return switch days {
-    case 0: "aujourd’hui à \(at)"
-    case 1: "demain à \(at)"
-    case -1: "hier à \(at)"
-    default: "le \(DayReport.weekdays[calendar.component(.weekday, from: date) - 1]) \(day(ms: ms, now: now, zone: zone)) à \(at)"
+    return switch Format.days(from: now, to: date, calendar) {
+    case 0: tr("aujourd’hui à \(at)")
+    case 1: tr("demain à \(at)")
+    case -1: tr("hier à \(at)")
+    default: tr("le \(DayReport.weekdays[calendar.component(.weekday, from: date) - 1]) \(day(ms: ms, now: now, zone: zone)) à \(at)")
     }
   }
 
@@ -38,16 +35,16 @@ public enum Planning {
   public static func text(_ rhythm: Rhythm, now: Date = .now, zone: TimeZone = .current) -> String {
     switch rhythm {
     case .once(let once):
-      return "une fois le \(day(ms: once.atMs, now: now, zone: zone)) à \(hour(ms: once.atMs, zone: zone))"
+      return tr("une fois le \(day(ms: once.atMs, now: now, zone: zone)) à \(hour(ms: once.atMs, zone: zone))")
     case .monthly(let monthly):
-      return "le \(monthly.day == 1 ? "1er" : "\(monthly.day)") du mois à \(monthly.at)"
+      return tr("le \(Format.ordinal(monthly.day)) du mois à \(Format.clock(monthly.at))")
     case .weekly(let weekly):
       let chosen = week.filter(weekly.days.contains)
-      let at = weekly.at
-      if chosen.count == 7 { return "tous les jours à \(at)" }
-      if chosen.count == 5, chosen.last == .friday { return "du lundi au vendredi à \(at)" }
-      return "\(Format.list(chosen.map { "le \(dayNames[week.firstIndex(of: $0) ?? 0])" })) à \(at)"
-    case .unknown: return "rythme indisponible"
+      let at = Format.clock(weekly.at)
+      if chosen.count == 7 { return tr("tous les jours à \(at)") }
+      if chosen.count == 5, chosen.last == .friday { return tr("du lundi au vendredi à \(at)") }
+      return tr("\(Format.list(chosen.map { tr("le \(dayNames[week.firstIndex(of: $0) ?? 0])") })) à \(at)")
+    case .unknown: return tr("rythme indisponible")
     }
   }
 
@@ -81,39 +78,43 @@ public enum Planning {
     return nil
   }
 
-  private static let outcomes: [RoutineOutcome: String] = [
-    .running: "En cours", .waiting: "Attend votre réponse", .done: "Terminé", .failed: "Échec",
-    .limited: "Limite du compte atteinte, la demande repartira à son retour", .skipped: "Passage manqué",
-  ]
+  private static var outcomes: [RoutineOutcome: String] {
+    [
+    .running: tr("En cours"), .waiting: tr("Attend votre réponse"), .done: tr("Terminé"), .failed: tr("Échec"),
+    .limited: tr("Limite du compte atteinte, la demande repartira à son retour"), .skipped: tr("Passage manqué"),
+    ]
+  }
 
-  private static let reasons = [
-    "server_off": "le serveur était éteint",
-    "still_running": "le passage précédent durait encore",
-    "agent_restarted": "l’agent a redémarré pendant le lancement",
-    "session_closed": "la session a été fermée avant la fin",
-    "session_interrupted": "la session a été interrompue",
-    "tool_closed": "l’outil s’est fermé avant la fin",
-    "tool_too_old": "l’outil est trop ancien",
-    "send_failed": "la demande n’a pas pu être envoyée",
-    "stopped": "l’outil a été arrêté à la main",
-    "not_sent": "l’outil n’a rien reçu",
-    "tool_error": "le tour s’est terminé sur une erreur",
-    "tool_not_installed": "l’outil n’est pas installé",
-    "tool_updating": "l’outil était en cours de mise à jour",
-    "account_not_found": "le compte a été retiré",
-    "folder_not_found": "le dossier n’existe plus",
-    "branch_in_use": "la branche de la copie est ouverte ailleurs",
-  ]
+  private static var reasons: [String: String] {
+    [
+    "server_off": tr("le serveur était éteint"),
+    "still_running": tr("le passage précédent durait encore"),
+    "agent_restarted": tr("l’agent a redémarré pendant le lancement"),
+    "session_closed": tr("la session a été fermée avant la fin"),
+    "session_interrupted": tr("la session a été interrompue"),
+    "tool_closed": tr("l’outil s’est fermé avant la fin"),
+    "tool_too_old": tr("l’outil est trop ancien"),
+    "send_failed": tr("la demande n’a pas pu être envoyée"),
+    "stopped": tr("l’outil a été arrêté à la main"),
+    "not_sent": tr("l’outil n’a rien reçu"),
+    "tool_error": tr("le tour s’est terminé sur une erreur"),
+    "tool_not_installed": tr("l’outil n’est pas installé"),
+    "tool_updating": tr("l’outil était en cours de mise à jour"),
+    "account_not_found": tr("le compte a été retiré"),
+    "folder_not_found": tr("le dossier n’existe plus"),
+    "branch_in_use": tr("la branche de la copie est ouverte ailleurs"),
+    ]
+  }
 
   /// La raison d'un passage, même pour un code que cette app ne connaît pas.
   public static func reason(_ code: String) -> String {
-    reasons[code] ?? Failure.words[code]?.0 ?? "cause non précisée, code \(code)"
+    reasons[code] ?? Failure.words(code)?.0 ?? tr("cause non précisée, code \(code)")
   }
 
   /// Ce qu'un passage a donné, avec sa raison.
   public static func outcome(_ run: RoutineRun) -> String {
-    let said = outcomes[run.outcome] ?? "État indisponible"
-    return run.reason.map { "\(said) : \(reason($0))" } ?? said
+    let said = outcomes[run.outcome] ?? tr("État indisponible")
+    return run.reason.map { tr("\(said) : \(reason($0))") } ?? said
   }
 }
 

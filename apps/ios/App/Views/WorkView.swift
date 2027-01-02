@@ -32,7 +32,7 @@ struct WorkView: View {
         .contentShape(.rect)
       }
       .buttonStyle(.plain)
-      .accessibilityHint(isOpen ? "Replie les étapes" : "Montre les étapes")
+      .accessibilityHint(isOpen ? tr("Replie les étapes") : tr("Montre les étapes"))
       if isOpen {
         VStack(alignment: .leading, spacing: 0) {
           ForEach(Array(steps.enumerated()), id: \.element.id) { index, step in
@@ -107,15 +107,15 @@ private struct StepRow: View {
   }
 
   private var title: String {
-    guard case .tool(let tool) = step.content else { return "Réflexion" }
+    guard case .tool(let tool) = step.content else { return tr("Réflexion") }
     return tool.title ?? tool.action.noun
   }
 
   private func words(_ state: ToolState) -> String? {
     switch state {
-    case .running: "en cours"
-    case .failed: "échec"
-    case .denied: "refusé"
+    case .running: tr("en cours")
+    case .failed: tr("échec")
+    case .denied: tr("refusé")
     case .stopped: "interrompu"
     case .done, .unknown: nil
     }
@@ -134,7 +134,7 @@ private struct StepRow: View {
     case .reasoning(let thought): MarkdownView(text: thought.text, size: .note).foregroundStyle(Ink.soft)
     case .tool(let tool):
       if let agent = tool.agentId {
-        NavigationLink("Voir sa conversation", value: Route.subagent(session: session, id: agent, name: agents.first { $0.id == agent }?.title ?? tool.title ?? "Sous-agent")).font(.subheadline)
+        NavigationLink(tr("Voir sa conversation"), value: Route.subagent(session: session, id: agent, name: agents.first { $0.id == agent }?.title ?? tool.title ?? tr("Sous-agent"))).font(.subheadline)
       }
       ForEach(tool.files, id: \.path) { file in
         VStack(alignment: .leading, spacing: 6) {
@@ -149,13 +149,13 @@ private struct StepRow: View {
       ForEach(Array(tool.answers.enumerated()), id: \.offset) { _, given in
         VStack(alignment: .leading, spacing: 1) {
           Text(given.question).font(.footnote).foregroundStyle(Ink.soft)
-          Text(given.answers.isEmpty ? "Sans réponse" : given.answers.joined(separator: ", ")).font(.footnote.weight(.medium))
+          Text(given.answers.isEmpty ? tr("Sans réponse") : given.answers.joined(separator: ", ")).font(.footnote.weight(.medium))
         }
       }
       if let output = tool.output, !output.isEmpty {
         ScrollView(.horizontal, showsIndicators: false) { Text(output).font(.caption.monospaced()).textSelection(.enabled).padding(10) }
           .frame(maxHeight: 260).background(Ink.sunken, in: .rect(cornerRadius: 12))
-        if tool.outputTruncated { Text("Suite visible dans le terminal").font(.caption).foregroundStyle(Ink.soft) }
+        if tool.outputTruncated { Text(tr("Suite visible dans le terminal")).font(.caption).foregroundStyle(Ink.soft) }
       }
     default: EmptyView()
     }

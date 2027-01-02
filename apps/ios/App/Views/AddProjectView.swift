@@ -12,7 +12,7 @@ struct AddProjectView: View {
   @State private var name = ""
   @State private var roots: [String]?
   @State private var root = ""
-  @State private var newRoot = "~/projets"
+  @State private var newRoot = "~/projets" // fr : nom de dossier proposé sur le serveur
   @State private var failure: Failure?
   @State private var job: Job?
   @State private var isWorking = false
@@ -28,11 +28,11 @@ struct AddProjectView: View {
       }
       .page()
       .disabled(isWorking)
-      .navigationTitle("Ajouter un projet").toolbarTitleDisplayMode(.inline)
+      .navigationTitle(tr("Ajouter un projet")).toolbarTitleDisplayMode(.inline)
       .toolbar {
-        ToolbarItem(placement: .cancellationAction) { Button("Fermer", systemImage: "xmark") { dismiss() } }
+        ToolbarItem(placement: .cancellationAction) { Button(tr("Fermer"), systemImage: "xmark") { dismiss() } }
         ToolbarItem(placement: .confirmationAction) {
-          if isWorking { ProgressView() } else { Button(way == .clone ? "Copier" : "Créer", action: add).disabled(root.isEmpty || (way == .clone ? address : name).trimmed.isEmpty) }
+          if isWorking { ProgressView() } else { Button(way == .clone ? tr("Copier") : tr("Créer"), action: add).disabled(root.isEmpty || (way == .clone ? address : name).trimmed.isEmpty) }
         }
       }
     }
@@ -41,20 +41,20 @@ struct AddProjectView: View {
 
   @ViewBuilder private func fields(_ roots: [String]) -> some View {
     Section {
-      Picker("Origine", selection: $way) {
-        Text("Depuis une adresse").tag(Way.clone)
-        Text("Nouveau").tag(Way.create)
+      Picker(tr("Origine"), selection: $way) {
+        Text(tr("Depuis une adresse")).tag(Way.clone)
+        Text(tr("Nouveau")).tag(Way.create)
       }
       .pickerStyle(.segmented).listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
     }
     Section {
       if way == .clone {
-        TextField("Adresse du dépôt", text: $address, prompt: .hint("https://github.com/nom/projet")).keyboardType(.URL).textContentType(.URL).accessibilityLabel("Adresse du dépôt")
+        TextField(tr("Adresse du dépôt"), text: $address, prompt: .hint("https://github.com/nom/projet")).keyboardType(.URL).textContentType(.URL).accessibilityLabel(tr("Adresse du dépôt"))
       }
-      TextField("Nom du dossier", text: $name, prompt: .hint(way == .clone ? "Nom du dossier, facultatif" : "Nom du projet")).accessibilityLabel("Nom du dossier")
-      if roots.count > 1 { Picker("Emplacement", selection: $root) { ForEach(roots, id: \.self) { Text($0).tag($0) } } } else { LabeledContent("Emplacement", value: root) }
+      TextField(tr("Nom du dossier"), text: $name, prompt: .hint(way == .clone ? tr("Nom du dossier, facultatif") : tr("Nom du projet"))).accessibilityLabel(tr("Nom du dossier"))
+      if roots.count > 1 { Picker(tr("Emplacement"), selection: $root) { ForEach(roots, id: \.self) { Text($0).tag($0) } } } else { LabeledContent(tr("Emplacement"), value: root) }
     } footer: {
-      Note(way == .clone ? "Pour un dépôt privé, connectez d’abord GitHub dans l’onglet Relectures." : "Un dossier vide, suivi par Git.")
+      Note(way == .clone ? tr("Pour un dépôt privé, connectez d’abord GitHub dans l’onglet Relectures.") : tr("Un dossier vide, suivi par Git."))
     }
     .textInputAutocapitalization(.never).autocorrectionDisabled()
     .listRowBackground(Ink.card)
@@ -62,8 +62,8 @@ struct AddProjectView: View {
 
   private var firstRoot: some View {
     Section {
-      TextField("Dossier", text: $newRoot).textInputAutocapitalization(.never).autocorrectionDisabled()
-      Button("Utiliser ce dossier") {
+      TextField(tr("Dossier"), text: $newRoot).textInputAutocapitalization(.never).autocorrectionDisabled()
+      Button(tr("Utiliser ce dossier")) {
         Task {
           await run {
             let kept = try await store.api.set(roots: [newRoot.trimmed])
@@ -71,7 +71,7 @@ struct AddProjectView: View {
           }
         }
       }
-    } header: { SectionTitle("Où sont vos projets ?") } footer: { Note("Merja y range les nouveaux projets et cherche ceux qui existent déjà.") }
+    } header: { SectionTitle(tr("Où sont vos projets ?")) } footer: { Note(tr("Merja y range les nouveaux projets et cherche ceux qui existent déjà.")) }
       .listRowBackground(Ink.card)
   }
 

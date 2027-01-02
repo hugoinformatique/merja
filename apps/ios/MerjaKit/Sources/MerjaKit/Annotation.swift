@@ -76,8 +76,8 @@ public enum Annotation {
 
   /// Ce que l'agent reçoit avec la capture, écrit comme le ferait la personne.
   public static func message(note: String, page: String, screen: CGSize, isDrawn: Bool) -> String {
-    let context = "Capture de la page \(page), affichée sur un écran de \(Int(screen.width.rounded())) × \(Int(screen.height.rounded())) points."
-      + (isDrawn ? " Les traits rouges sont de moi, dessinés par-dessus pour montrer les endroits." : "")
+    let context = tr("Capture de la page \(page), affichée sur un écran de \(Int(screen.width.rounded())) × \(Int(screen.height.rounded())) points.")
+      + (isDrawn ? " " + tr("Les traits rouges sont de moi, dessinés par-dessus pour montrer les endroits.") : "")
     let note = note.trimmingCharacters(in: .whitespacesAndNewlines)
     return note.isEmpty ? context : "\(note)\n\n\(context)"
   }

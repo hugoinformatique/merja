@@ -229,7 +229,7 @@ import SwiftUI
 
   private func files(of item: QueuedMessage) -> [Joined] {
     // Joint depuis un autre appareil, son nom n'est pas connu ici.
-    item.files.map { keptFiles[$0] ?? Joined(name: "Fichier", saved: $0) }
+    item.files.map { keptFiles[$0] ?? Joined(name: tr("Fichier"), saved: $0) }
   }
 
   /// Les noms s'affichent tout de suite, les envois suivent un à un : un seul fichier en mémoire à la fois.

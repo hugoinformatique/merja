@@ -1,18 +1,18 @@
 /// Continuer dans une session neuve, et le changement de sujet : les phrases, les seuils et les choix.
 /// Les mêmes mots que sur le Mac.
 public enum Carryover {
-  public static let offer = "Continuer dans une nouvelle session"
-  public static let offerBody = "L’agent résume le travail, vous relisez, puis une session neuve reprend."
-  public static let writing = "L’agent écrit la reprise…"
-  public static let waiting = "L’agent écrira la reprise dès qu’il aura fini."
-  public static let ready = "Reprise prête à relire"
-  public static let failed = "La reprise n’a pas pu être écrite"
-  public static let review = "Relisez la reprise"
-  public static let prepared = "Reprise préparée par Merja à partir de la conversation, sans l’agent. Complétez-la si besoin."
-  public static let kept = "L’ancienne conversation reste telle quelle."
-  public static let open = "Ouvrir la session"
+  public static var offer: String { tr("Continuer dans une nouvelle session") }
+  public static var offerBody: String { tr("L’agent résume le travail, vous relisez, puis une session neuve reprend.") }
+  public static var writing: String { tr("L’agent écrit la reprise…") }
+  public static var waiting: String { tr("L’agent écrira la reprise dès qu’il aura fini.") }
+  public static var ready: String { tr("Reprise prête à relire") }
+  public static var failed: String { tr("La reprise n’a pas pu être écrite") }
+  public static var review: String { tr("Relisez la reprise") }
+  public static var prepared: String { tr("Reprise préparée par Merja à partir de la conversation, sans l’agent. Complétez-la si besoin.") }
+  public static var kept: String { tr("L’ancienne conversation reste telle quelle.") }
+  public static var open: String { tr("Ouvrir la session") }
   /// La demande de reprise, dans la liste « À la suite » : la retirer annule la reprise.
-  public static let queued = "Écrire la reprise"
+  public static var queued: String { tr("Écrire la reprise") }
 
   /// Ni un terminal ni un outil sans chat, et rien avec un agent qui ne sait pas le faire.
   public static func offered(_ session: Session, capable: Bool) -> Bool { capable && session.kind.talks }
@@ -46,12 +46,12 @@ public enum Carryover {
     }
   }
 
-  public static func folder(_ path: String) -> String { "Elle s’ouvrira dans le même dossier\u{a0}: \(path)" }
+  public static func folder(_ path: String) -> String { tr("Elle s’ouvrira dans le même dossier\u{a0}: \(path)") }
 
   /// Une conversation part chez un autre outil ou un autre compte : il faut le dire avant.
   public static func sending(tool: String, sameTool: Bool, account: String?, sameAccount: Bool) -> String? {
-    if !sameTool { return "Ce texte sera envoyé à \(tool)." }
-    if let account, !sameAccount { return "Ce texte sera envoyé à \(account)." }
+    if !sameTool { return tr("Ce texte sera envoyé à \(tool).") }
+    if let account, !sameAccount { return tr("Ce texte sera envoyé à \(account).") }
     return nil
   }
 
@@ -111,13 +111,13 @@ public enum Carryover {
   /// « Suite de « nom » », tant que l'origine est ouverte.
   public static func origin(of session: Session, in sessions: [Session]) -> (words: String, id: String)? {
     guard let found = sessions.first(where: { $0.id == session.continues }) else { return nil }
-    return ("Suite de «\u{a0}\(found.name)\u{a0}»", found.id)
+    return (tr("Suite de «\u{a0}\(found.name)\u{a0}»"), found.id)
   }
 
   /// La plus récente de celles qui la continuent.
   public static func followUp(of session: Session, in sessions: [Session]) -> (words: String, id: String)? {
     guard let found = sessions.filter({ $0.continues == session.id }).max(by: { $0.createdAtMs < $1.createdAtMs }) else { return nil }
-    return ("Continuée dans «\u{a0}\(found.name)\u{a0}»", found.id)
+    return (tr("Continuée dans «\u{a0}\(found.name)\u{a0}»"), found.id)
   }
 }
 
@@ -125,16 +125,16 @@ public enum Carryover {
 public struct LongTalk: Hashable, Sendable {
   /// Seuil propre à Merja, le même que sur le Mac.
   public static let threshold = 150_000
-  public static let title = "Poids de la conversation"
-  public static let busy = "Disponible dès que l’agent aura fini."
+  public static var title: String { tr("Poids de la conversation") }
+  public static var busy: String { tr("Disponible dès que l’agent aura fini.") }
 
   public enum Command: String, CaseIterable, Sendable {
     case clear = "/clear"
     case compact = "/compact"
 
-    public var title: String { self == .clear ? "Repartir à neuf" : "Résumer et continuer" }
+    public var title: String { self == .clear ? tr("Repartir à neuf") : tr("Résumer et continuer") }
     public var body: String {
-      self == .clear ? "Pour un nouveau sujet. L’ancienne conversation se retrouve avec /resume." : "Pour le même sujet. L’agent garde l’essentiel."
+      self == .clear ? tr("Pour un nouveau sujet. L’ancienne conversation se retrouve avec /resume.") : tr("Pour le même sujet. L’agent garde l’essentiel.")
     }
   }
 
@@ -148,12 +148,12 @@ public struct LongTalk: Hashable, Sendable {
     isCold = usage.cacheExpiresAtMs.map { $0 < nowMs } ?? false
   }
 
-  public var pill: String { "\(Format.count(tokens)) tokens par message" }
+  public var pill: String { tr("\(Format.count(tokens)) tokens par message") }
 
   public var explanation: String {
     isCold
-      ? "Le cache s’est effacé pendant la pause : le prochain message fera relire \(Format.count(tokens)) tokens au plein tarif."
-      : "La conversation est longue : chaque message fait relire \(Format.count(tokens)) tokens à l’agent."
+      ? tr("Le cache s’est effacé pendant la pause : le prochain message fera relire \(Format.count(tokens)) tokens au plein tarif.")
+      : tr("La conversation est longue : chaque message fait relire \(Format.count(tokens)) tokens à l’agent.")
   }
 }
 
@@ -164,7 +164,7 @@ extension QueuedMessage {
 }
 
 extension SessionTopic {
-  public static let heading = "Cette demande porte sur autre chose"
+  public static var heading: String { tr("Cette demande porte sur autre chose") }
   /// Assez long pour dépasser trois lignes d'un iPhone : de quoi proposer de tout lire.
   public var isLong: Bool { request.count > 110 || request.split(separator: "\n", omittingEmptySubsequences: false).count > 3 }
 }

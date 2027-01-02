@@ -39,9 +39,9 @@ private struct SetupMachines: View {
       if !flow.isPhoneConnected {
         Section {
           VStack(alignment: .leading, spacing: 8) {
-            Text("Connectez Tailscale sur cet iPhone").font(.headline)
-            Text("Merja joint le serveur par lui.").foregroundStyle(Ink.soft)
-            Button("Ouvrir Tailscale") { Task { await openTailscale() } }.buttonStyle(.bordered).controlSize(.large)
+            Text(tr("Connectez Tailscale sur cet iPhone")).font(.headline)
+            Text(tr("Merja joint le serveur par lui.")).foregroundStyle(Ink.soft)
+            Button(tr("Ouvrir Tailscale")) { Task { await openTailscale() } }.buttonStyle(.bordered).controlSize(.large)
           }
         }
         .listRowBackground(Ink.card)
@@ -51,36 +51,36 @@ private struct SetupMachines: View {
         if flow.isSearching {
           HStack(spacing: 12) {
             ProgressView()
-            Text("Merja regarde votre Wi-Fi et Tailscale").foregroundStyle(Ink.soft)
+            Text(tr("Merja regarde votre Wi-Fi et Tailscale")).foregroundStyle(Ink.soft)
           }
           .accessibilityElement(children: .combine)
         } else {
-          if flow.list.machines.isEmpty { Text("Rien trouvé").foregroundStyle(Ink.soft) }
-          Button("Chercher encore") { round += 1 }.frame(minHeight: 44)
+          if flow.list.machines.isEmpty { Text(tr("Rien trouvé")).foregroundStyle(Ink.soft) }
+          Button(tr("Chercher encore")) { round += 1 }.frame(minHeight: 44)
         }
       }
       .listRowBackground(Ink.card)
       Section {
-        TextField("Nom ou adresse IP", text: $typed, prompt: .hint("Nom ou adresse IP"))
+        TextField(tr("Nom ou adresse IP"), text: $typed, prompt: .hint(tr("Nom ou adresse IP")))
           .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
           .submitLabel(.continue).onSubmit(submit)
           .onChange(of: typed) { isRefused = false }
           .frame(minHeight: 44)
-          .accessibilityLabel("Nom ou adresse IP")
-        Button("Continuer", action: submit).frame(minHeight: 44).disabled(typed.trimmingCharacters(in: .whitespaces).isEmpty)
+          .accessibilityLabel(tr("Nom ou adresse IP"))
+        Button(tr("Continuer"), action: submit).frame(minHeight: 44).disabled(typed.trimmingCharacters(in: .whitespaces).isEmpty)
       } footer: {
-        Note(isRefused ? "Cette adresse n’est pas lisible. Par exemple 192.168.1.20, mon-serveur ou ubuntu@mon-serveur:22." : "Vous pouvez écrire utilisateur@adresse, ou ajouter :port.")
+        Note(isRefused ? tr("Cette adresse n’est pas lisible. Par exemple 192.168.1.20, mon-serveur ou ubuntu@mon-serveur:22.") : tr("Vous pouvez écrire utilisateur@adresse, ou ajouter :port."))
       }
       .listRowBackground(Ink.card)
       Section {
-        NavigationLink("Voir toutes mes machines Tailscale", value: SetupPage.tailscaleKey)
+        NavigationLink(tr("Voir toutes mes machines Tailscale"), value: SetupPage.tailscaleKey)
       }
       .listRowBackground(Ink.card)
     }
     .page()
     .scrollDismissesKeyboard(.interactively)
-    .navigationTitle("Quel serveur configurer ?").toolbarTitleDisplayMode(.inline)
-    .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fermer", systemImage: "xmark") { model.sheet = nil } } }
+    .navigationTitle(tr("Quel serveur configurer ?")).toolbarTitleDisplayMode(.inline)
+    .toolbar { ToolbarItem(placement: .cancellationAction) { Button(tr("Fermer"), systemImage: "xmark") { model.sheet = nil } } }
     .task(id: round) { await flow.search() }
     .task { await flow.watchPhone() }
   }
@@ -94,11 +94,11 @@ private struct SetupMachines: View {
       HStack {
         VStack(alignment: .leading, spacing: 2) {
           Text(machine.name ?? machine.address).foregroundStyle(.primary)
-          Text("\(machine.systemName), \(machine.isOnTailscale ? "sur Tailscale" : "sur le Wi-Fi")").font(.caption).foregroundStyle(Ink.soft)
+          Text("\(machine.systemName), \(machine.isOnTailscale ? tr("sur Tailscale") : tr("sur le Wi-Fi"))").font(.caption).foregroundStyle(Ink.soft)
           if machine.name != nil { Text(machine.address).font(.caption.monospaced()).foregroundStyle(Ink.soft) }
         }
         Spacer()
-        Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Ink.soft).accessibilityHidden(true)
+        Image(systemName: "chevron.forward").font(.caption.weight(.semibold)).foregroundStyle(Ink.soft).accessibilityHidden(true)
       }
       .frame(minHeight: 44).contentShape(.rect)
     }
@@ -123,15 +123,15 @@ private struct SetupTailscaleKey: View {
   var body: some View {
     List {
       Section {
-        Text("iOS ne laisse pas une app lire la liste de vos machines. Une clé en lecture seule permet à Merja de la demander à Tailscale.")
+        Text(tr("iOS ne laisse pas une app lire la liste de vos machines. Une clé en lecture seule permet à Merja de la demander à Tailscale."))
       }
       .listRowBackground(Ink.card)
       Section {
-        Text("1. Ouvrez la console Tailscale, à la page Trust credentials.")
-        Text("2. Créez un client OAuth.")
-        Text("3. Donnez-lui le seul droit Devices : Core, Read.")
-        Text("4. Copiez le secret, puis collez-le ici.")
-        Button("Ouvrir la console Tailscale") { if let url = Self.console { openURL(url) } }.frame(minHeight: 44)
+        Text(tr("1. Ouvrez la console Tailscale, à la page Trust credentials."))
+        Text(tr("2. Créez un client OAuth."))
+        Text(tr("3. Donnez-lui le seul droit Devices : Core, Read."))
+        Text(tr("4. Copiez le secret, puis collez-le ici."))
+        Button(tr("Ouvrir la console Tailscale")) { if let url = Self.console { openURL(url) } }.frame(minHeight: 44)
       }
       .listRowBackground(Ink.card)
       Section {
@@ -142,15 +142,15 @@ private struct SetupTailscaleKey: View {
           }
           .buttonBorderShape(.capsule).controlSize(.large).frame(maxWidth: .infinity)
         }
-      } footer: { Note("La clé sert une fois. Merja ne l’enregistre pas.") }
+      } footer: { Note(tr("La clé sert une fois. Merja ne l’enregistre pas.")) }
       .listRowBackground(Color.clear)
       if isEmpty {
-        Section { Text("Tailscale ne connaît aucun serveur Linux sur votre réseau.") }.listRowBackground(Ink.card)
+        Section { Text(tr("Tailscale ne connaît aucun serveur Linux sur votre réseau.")) }.listRowBackground(Ink.card)
       }
       if let failure { Section { FailureView(failure: failure) }.listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
     }
     .page()
-    .navigationTitle("Vos machines Tailscale").toolbarTitleDisplayMode(.inline)
+    .navigationTitle(tr("Vos machines Tailscale")).toolbarTitleDisplayMode(.inline)
   }
 
   private func ask(_ key: String) async {

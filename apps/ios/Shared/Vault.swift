@@ -10,7 +10,7 @@ nonisolated struct Server: Codable, Hashable, Sendable, Identifiable {
   var port: Int
   var fingerprint: String
 
-  static let demo = Server(id: "demo", name: "Démonstration", host: "", port: 0, fingerprint: "")
+  static let demo = Server(id: "demo", name: tr("Démonstration"), host: "", port: 0, fingerprint: "")
   var isDemo: Bool { id == Self.demo.id }
 }
 
@@ -118,12 +118,12 @@ nonisolated enum Vault {
     var keys: [(source: String, seal: Seal)] = []
     var status = errSecSuccess
     if id == Server.demo.id {
-      if let seal = Seal(base64: demoKey) { keys.append(("Démonstration", seal)) }
+      if let seal = Seal(base64: demoKey) { keys.append((tr("Démonstration"), seal)) }
     } else {
       let found = lookup(id)
       status = found.status
-      if let seal = found.secrets.flatMap({ Seal(base64: $0.sealKey) }) { keys.append(("Clé lue dans le Trousseau", seal)) }
-      if let seal = copiedSeal(id) { keys.append(("Clé lue dans la copie de secours (Trousseau : \(status))", seal)) }
+      if let seal = found.secrets.flatMap({ Seal(base64: $0.sealKey) }) { keys.append((tr("Clé lue dans le Trousseau"), seal)) }
+      if let seal = copiedSeal(id) { keys.append((tr("Clé lue dans la copie de secours (Trousseau : \(status))"), seal)) }
     }
     func told(_ trail: String, _ result: Result<Live, Unreadable>) -> Result<Live, Unreadable> {
       if Bundle.main.bundlePath.hasSuffix(".appex") {
@@ -171,7 +171,7 @@ nonisolated enum Vault {
     // L'île et les notifications se lisent téléphone verrouillé, une fois déverrouillé depuis son démarrage.
     item[kSecAttrAccessible] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
     let status = SecItemAdd(item as CFDictionary, nil)
-    guard status == errSecSuccess else { throw Failure("vault_failed", detail: "Trousseau : \(status)") }
+    guard status == errSecSuccess else { throw Failure("vault_failed", detail: tr("Trousseau : \(status)")) }
     #endif
   }
 }
@@ -186,16 +186,16 @@ nonisolated enum Unreadable: Error, Equatable {
   /// Sur l'île et sous une notification : quoi faire, puis la raison.
   var words: String {
     switch self {
-    case .noKey(let status): "Ouvrez Merja : clé absente (\(status))"
-    case .otherKey: "Ouvrez Merja : clé périmée"
-    case .badFormat: "Mettez Merja à jour : contenu illisible"
+    case .noKey(let status): tr("Ouvrez Merja : clé absente (\(status))")
+    case .otherKey: tr("Ouvrez Merja : clé périmée")
+    case .badFormat: tr("Mettez Merja à jour : contenu illisible")
     }
   }
 
   var trail: String {
     switch self {
-    case .noKey(let status): "Clé introuvable (Trousseau : \(status))"
-    case .otherKey: "Contenu scellé avec une autre clé"
+    case .noKey(let status): tr("Clé introuvable (Trousseau : \(status))")
+    case .otherKey: tr("Contenu scellé avec une autre clé")
     case .badFormat: "Contenu au format illisible"
     }
   }

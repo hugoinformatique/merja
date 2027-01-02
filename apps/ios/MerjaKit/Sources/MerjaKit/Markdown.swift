@@ -213,7 +213,7 @@ extension MarkdownBlock {
     text.replacing(/(`+[^`]*`+)|!\[([^\]]*)\]\((https?:\/\/[^\s)]+)(?:\s+"[^"]*")?\)/) { match -> String in
       if let code = match.output.1 { return String(code) }
       let name = (match.output.2 ?? "").trimmingCharacters(in: .whitespaces)
-      return "[\(name.isEmpty || name.lowercased() == "image" ? "Image" : "Image : \(name)")](\(match.output.3 ?? ""))"
+      return "[\(name.isEmpty || name.lowercased() == "image" ? tr("Image") : tr("Image : \(name)"))](\(match.output.3 ?? ""))"
     }
   }
 }

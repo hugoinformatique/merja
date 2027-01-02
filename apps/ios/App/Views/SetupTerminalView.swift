@@ -24,7 +24,7 @@ struct SetupTerminal: View {
       }
     }
     .background(Ink.page)
-    .navigationTitle("Terminal").toolbarTitleDisplayMode(.inline)
+    .navigationTitle(tr("Terminal")).toolbarTitleDisplayMode(.inline)
     .task {
       let shell = link ?? ShellLink(flow.link, command: command)
       link = shell
@@ -38,12 +38,12 @@ struct SetupTerminal: View {
       case .lost(let failure)?:
         FailureView(failure: failure)
       case .ended?:
-        Text("Le terminal est fermé. Revenez en arrière.").font(.subheadline.weight(.semibold))
+        Text(tr("Le terminal est fermé. Revenez en arrière.")).font(.subheadline.weight(.semibold))
       default:
-        Text("La commande est écrite. Appuyez sur Entrée, puis tapez votre mot de passe du serveur s’il le demande. Rien ne s’affiche pendant la saisie. Revenez ensuite en arrière.")
+        Text(tr("La commande est écrite. Appuyez sur Entrée, puis tapez votre mot de passe du serveur s’il le demande. Rien ne s’affiche pendant la saisie. Revenez ensuite en arrière."))
           .font(.subheadline).foregroundStyle(Ink.soft).fixedSize(horizontal: false, vertical: true)
       }
-      if let page = link?.authPage { Button("Ouvrir la page de Tailscale") { openURL(page) }.listButton() }
+      if let page = link?.authPage { Button(tr("Ouvrir la page de Tailscale")) { openURL(page) }.listButton() }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding(.horizontal, 20).padding(.vertical, 12)

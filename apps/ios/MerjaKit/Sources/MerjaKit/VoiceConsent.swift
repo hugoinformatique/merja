@@ -26,7 +26,7 @@ extension Voice {
       // Une adresse illisible reste montrée telle quelle : ne jamais la croire locale.
       guard let host = URLComponents(string: url)?.host, !host.isEmpty else { return url }
       return ["127.0.0.1", "localhost", "[::1]", "::1"].contains(host.lowercased()) ? nil : host
-    case .unknown: return URLComponents(string: url)?.host ?? "un autre service"
+    case .unknown: return URLComponents(string: url)?.host ?? tr("un autre service")
     }
   }
 }

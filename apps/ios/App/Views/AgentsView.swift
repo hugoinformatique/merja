@@ -28,59 +28,59 @@ struct AgentsView: View {
         .listSectionMargins(.horizontal, 0)
         if store.can("digest") || store.can("routines") {
           Section {
-            if store.can("digest") { NavigationLink(value: Route.today) { Label("Aujourd’hui", systemImage: "calendar") }.rowCard() }
-            if store.can("routines") { NavigationLink(value: Route.routines) { Label("Tâches programmées", systemImage: "clock.arrow.circlepath") }.rowCard() }
+            if store.can("digest") { NavigationLink(value: Route.today) { Label(tr("Aujourd’hui"), systemImage: "calendar") }.rowCard() }
+            if store.can("routines") { NavigationLink(value: Route.routines) { Label(tr("Tâches programmées"), systemImage: "clock.arrow.circlepath") }.rowCard() }
           }
         }
         Loaded(value: store.sessions, failure: store.failures[.sessions] ?? offline, retry: { store.resume() }) { sessions in
           if sessions.isEmpty {
-            Quiet(title: "Aucune session", message: "Touchez + pour confier une première tâche à Claude Code ou à Codex, ou pour ouvrir un terminal.").bare()
+            Quiet(title: tr("Aucune session"), message: tr("Touchez + pour confier une première tâche à Claude Code ou à Codex, ou pour ouvrir un terminal.")).bare()
           }
-          section("Au travail", sessions.filter { mood($0) == .working })
+          section(tr("Au travail"), sessions.filter { mood($0) == .working })
           // La première est déjà en haut, avec sa demande.
           let shown = store.asks.first?.session.id
-          section(shown == nil ? "Vous attendent" : "Vous attendent aussi", sessions.filter { mood($0) == .asking && $0.id != shown })
-          section("Au repos", sessions.filter { [.done, .limited, .unknown].contains(mood($0)) && $0.state != .interrupted })
-          section("Interrompues", sessions.filter { $0.state == .interrupted })
+          section(shown == nil ? tr("Vous attendent") : tr("Vous attendent aussi"), sessions.filter { mood($0) == .asking && $0.id != shown })
+          section(tr("Au repos"), sessions.filter { [.done, .limited, .unknown].contains(mood($0)) && $0.state != .interrupted })
+          section(tr("Interrompues"), sessions.filter { $0.state == .interrupted })
         }
         }
       }
       .listStyle(.insetGrouped)
       .listSectionSpacing(18)
       .page()
-      .searchable(text: $typed, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Sessions et conversations")
+      .searchable(text: $typed, placement: .navigationBarDrawer(displayMode: .automatic), prompt: tr("Sessions et conversations"))
       .modifier(ConversationSearch(typed: typed, answer: $answer))
       .refreshable { await refresh() }
-      .navigationTitle("Agents")
+      .navigationTitle(tr("Agents"))
       .toolbarTitleDisplayMode(.inline)
       .toolbar {
-        ToolbarItem(placement: .topBarLeading) { Button("Réglages", systemImage: "gearshape") { model.sheet = .settings } }
+        ToolbarItem(placement: .topBarLeading) { Button(tr("Réglages"), systemImage: "gearshape") { model.sheet = .settings } }
         ToolbarItem(placement: .principal) { ServerTitle() }
         ToolbarItem(placement: .topBarTrailing) {
-          Button("Nouvelle session", systemImage: "plus") { model.sheet = .newSession(folder: nil, draft: "") }.prominent()
+          Button(tr("Nouvelle session"), systemImage: "plus") { model.sheet = .newSession(folder: nil, draft: "") }.prominent() // fr : « plus » est un nom de symbole
         }
       }
       .navigationDestination(for: Route.self) { Destination(route: $0) }
     }
-    .alert("Renommer la session", isPresented: Binding { renaming != nil } set: { if !$0 { renaming = nil } }, presenting: renaming) { session in
-      TextField("Nom", text: $name)
-      Button("Annuler", role: .cancel) {}
-      Button("Renommer") { Task { await model.attempt { _ = try await store.api.rename(session.id, to: name); await store.read(.sessions) } } }
+    .alert(tr("Renommer la session"), isPresented: Binding { renaming != nil } set: { if !$0 { renaming = nil } }, presenting: renaming) { session in
+      TextField(tr("Nom"), text: $name)
+      Button(tr("Annuler"), role: .cancel) {}
+      Button(tr("Renommer")) { Task { await model.attempt { _ = try await store.api.rename(session.id, to: name); await store.read(.sessions) } } }
     }
-    .confirmationDialog("Terminer « \(closing?.name ?? "") » ?", isPresented: Binding { closing != nil } set: { if !$0 { closing = nil } }, titleVisibility: .visible, presenting: closing) { session in
+    .confirmationDialog(tr("Terminer « \(closing?.name ?? "") » ?"), isPresented: Binding { closing != nil } set: { if !$0 { closing = nil } }, titleVisibility: .visible, presenting: closing) { session in
       ClosingChoices(session: session) { copy in Task { await model.attempt { try await store.close(session, withCopy: copy) } } }
     } message: { ClosingChoices.message($0) }
   }
 
   private var refused: some View {
     HStack(spacing: 4) {
-      Text("Notifications refusées").font(.subheadline).frame(maxWidth: .infinity, alignment: .leading)
-      Button("Réglages d’iOS") { if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) } }
+      Text(tr("Notifications refusées")).font(.subheadline).frame(maxWidth: .infinity, alignment: .leading)
+      Button(tr("Réglages d’iOS")) { if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) } }
         .font(.subheadline.weight(.semibold)).frame(minHeight: 44).buttonStyle(.borderless)
       Button { withAnimation(.snappy) { isBannerClosed = true } } label: {
         Image(systemName: "xmark").font(.caption.weight(.bold)).foregroundStyle(Ink.soft).frame(width: 44, height: 44).contentShape(.rect)
       }
-      .buttonStyle(.borderless).accessibilityLabel("Fermer l’avertissement")
+      .buttonStyle(.borderless).accessibilityLabel(tr("Fermer l’avertissement"))
     }
     .padding(.leading, 16).padding(.trailing, 4).padding(.vertical, 2)
     .card(18)
@@ -104,19 +104,19 @@ struct AgentsView: View {
           NavigationLink(value: Route.session(session.id)) { SessionRow(session: session, line: store.line(session.id)) }
             .rowCard()
             .swipeActions(edge: .trailing) {
-              Button("Terminer", systemImage: "xmark") { closing = session }.tint(Ink.danger)
-              Button("Renommer", systemImage: "pencil") { rename(session) }.tint(Ink.action)
+              Button(tr("Terminer"), systemImage: "xmark") { closing = session }.tint(Ink.danger)
+              Button(tr("Renommer"), systemImage: "pencil") { rename(session) }.tint(Ink.action)
             }
             .swipeActions(edge: .leading) {
-              if session.mood == .working, !session.resumesAlone { Button("Arrêter", systemImage: "stop.fill") { stop(session) }.tint(Ink.action) }
-              if session.state == .interrupted { Button("Rouvrir", systemImage: "arrow.clockwise") { reopen(session) }.tint(Ink.ok) }
+              if session.mood == .working, !session.resumesAlone { Button(tr("Arrêter"), systemImage: "stop.fill") { stop(session) }.tint(Ink.action) }
+              if session.state == .interrupted { Button(tr("Rouvrir"), systemImage: "arrow.clockwise") { reopen(session) }.tint(Ink.ok) }
             }
             .contextMenu {
-              if session.state == .interrupted { Button("Rouvrir", systemImage: "arrow.clockwise") { reopen(session) } }
-              if session.mood == .working, !session.resumesAlone { Button("Arrêter", systemImage: "stop.fill") { stop(session) } }
-              Button("Renommer", systemImage: "pencil") { rename(session) }
-              Button("Nouvelle session ici", systemImage: "plus") { model.sheet = .newSession(folder: session.cwd, draft: "") }
-              Button("Terminer", systemImage: "xmark", role: .destructive) { closing = session }
+              if session.state == .interrupted { Button(tr("Rouvrir"), systemImage: "arrow.clockwise") { reopen(session) } }
+              if session.mood == .working, !session.resumesAlone { Button(tr("Arrêter"), systemImage: "stop.fill") { stop(session) } }
+              Button(tr("Renommer"), systemImage: "pencil") { rename(session) }
+              Button(tr("Nouvelle session ici"), systemImage: "plus") { model.sheet = .newSession(folder: session.cwd, draft: "") } // fr : « plus » est un nom de symbole
+              Button(tr("Terminer"), systemImage: "xmark", role: .destructive) { closing = session }
             } preview: { SessionPreview(session: session).environment(store) }
         }
       } header: { SectionTitle(title, count: sessions.count) }
@@ -143,9 +143,9 @@ private struct Header: View {
       case .offline(let failure):
         Text(failure.what).font(.largeTitle.weight(.bold))
         Text(failure.fix).font(.subheadline).foregroundStyle(Ink.soft)
-        if !failure.isFinal { Button("Réessayer maintenant") { store.resume() }.buttonStyle(.bordered).padding(.top, 6) }
+        if !failure.isFinal { Button(tr("Réessayer maintenant")) { store.resume() }.buttonStyle(.bordered).padding(.top, 6) }
       default:
-        Text(store.live?.headline ?? "Connexion au serveur").font(.largeTitle.weight(.bold))
+        Text(store.live?.headline ?? tr("Connexion au serveur")).font(.largeTitle.weight(.bold))
           .contentTransition(.numericText()).fixedSize(horizontal: false, vertical: true)
       }
     }
@@ -164,7 +164,7 @@ private struct ServerTitle: View {
       ForEach(model.servers) { server in
         Button { model.open(server) } label: { if server == store.server { Label(server.name, systemImage: "checkmark") } else { Text(server.name) } }
       }
-      Button("Relier un autre serveur", systemImage: "qrcode.viewfinder") { model.sheet = .scanner }
+      Button(tr("Relier un autre serveur"), systemImage: "qrcode.viewfinder") { model.sheet = .scanner }
     } label: {
       HStack(spacing: 6) {
         Circle().fill(store.link == .online ? Ink.ok : store.link == .connecting ? Color.secondary : Ink.danger).frame(width: 7, height: 7)
@@ -172,7 +172,7 @@ private struct ServerTitle: View {
         Image(systemName: "chevron.down").font(.caption2.weight(.bold)).foregroundStyle(Ink.soft)
       }
     }
-    .accessibilityLabel("Serveur \(store.server.name), \(store.link == .online ? "relié" : "hors ligne")")
+    .accessibilityLabel(tr("Serveur \(store.server.name), \(store.link == .online ? tr("relié") : tr("hors ligne"))"))
   }
 }
 
@@ -209,9 +209,9 @@ struct SessionRow: View {
   private var whereabouts: String {
     let name = store.worktrees.name(of: session)
     let place = [session.place, name].compactMap(\.self).joined(separator: ", ")
-    if let lead = session.lead.flatMap(store.session) { return "\(place), équipe de \(lead.name)" }
-    let copy = name != nil || session.projectPath == nil ? "" : ", copie"
-    return "\(place)\(copy), \(session.toolAndAccount(store.assistants, store.accounts))"
+    if let lead = session.lead.flatMap(store.session) { return tr("\(place), équipe de \(lead.name)") }
+    let located = name != nil || session.projectPath == nil ? place : tr("\(place), copie")
+    return "\(located), \(session.toolAndAccount(store.assistants, store.accounts))"
   }
 
   /// En très grands caractères, l'heure passe à la ligne et laisse sa place au nom.
@@ -233,9 +233,9 @@ struct SessionRow: View {
     switch session.mood {
     case .working:
       let agents = session.agents.count { $0.state == .running }
-      if session.working != true, agents > 0 { return "\(Format.plural(agents, "sous-agent", "sous-agents")) au travail" }
+      if session.working != true, agents > 0 { return tr("\(Format.plural(agents, "sous-agent", "sous-agents")) au travail") }
       return line?.step?.sentence ?? session.title
-    case .limited: return "Limite du compte atteinte"
+    case .limited: return tr("Limite du compte atteinte")
     default: return nil
     }
   }
@@ -248,13 +248,14 @@ struct ClosingChoices: View {
   var close: (_ withCopy: Bool) -> Void
 
   var body: some View {
-    Button("Terminer la session", role: .destructive) { close(false) }
-    if session.projectPath != nil, store.can("projects.copies") { Button("Terminer et retirer sa copie", role: .destructive) { close(true) } }
+    Button(tr("Terminer la session"), role: .destructive) { close(false) }
+    if session.projectPath != nil, store.can("projects.copies") { Button(tr("Terminer et retirer sa copie"), role: .destructive) { close(true) } }
   }
 
   static func message(_ session: Session) -> Text {
-    let copy = session.projectPath == nil ? "" : " Sa copie de travail n’est pas retirée si elle contient du travail non enregistré."
-    return Text("Ce qui tourne dedans s’arrête. La conversation reste sur le serveur.\(copy)")
+    return Text(session.projectPath == nil
+      ? tr("Ce qui tourne dedans s’arrête. La conversation reste sur le serveur.")
+      : tr("Ce qui tourne dedans s’arrête. La conversation reste sur le serveur. Sa copie de travail n’est pas retirée si elle contient du travail non enregistré."))
   }
 }
 
@@ -268,11 +269,11 @@ struct TaskBar: View {
         Capsule().fill(Ink.sunken).overlay(alignment: .leading) { Capsule().fill(Ink.water).frame(width: max(5, box.size.width * CGFloat(done) / CGFloat(max(total, 1)))) }
       }
       .frame(height: 5)
-      Text("\(done) sur \(total)").font(.caption).foregroundStyle(Ink.soft).monospacedDigit().contentTransition(.numericText())
+      Text(tr("\(done) sur \(total)")).font(.caption).foregroundStyle(Ink.soft).monospacedDigit().contentTransition(.numericText())
     }
     .animation(.snappy, value: done)
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel("\(done) tâches faites sur \(total)")
+    .accessibilityLabel(tr("\(done) tâches faites sur \(total)"))
   }
 }
 
@@ -286,7 +287,7 @@ private struct SessionPreview: View {
     VStack(alignment: .leading, spacing: 12) {
       Text(session.name).font(.headline)
       if let text = lastWords(conversation) { MarkdownView(text: text, size: .small) } else {
-        Text(store.conversing(session) == .open ? "Aucun message pour l’instant" : "Terminal").font(.subheadline).foregroundStyle(Ink.soft)
+        Text(store.conversing(session) == .open ? tr("Aucun message pour l’instant") : tr("Terminal")).font(.subheadline).foregroundStyle(Ink.soft)
       }
     }
     .padding(20)

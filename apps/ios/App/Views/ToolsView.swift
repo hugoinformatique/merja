@@ -17,23 +17,23 @@ struct ToolsView: View {
           ForEach(tools) { tool in
             ToolRow(target: .tool(tool.id), name: tool.name, state: state(tool), action: action(tool))
           }
-          if store.can("accounts"), tools.contains(where: \.installed) { NavigationLink { AccountsView() } label: { LabeledContent("Comptes", value: toConnect) } }
+          if store.can("accounts"), tools.contains(where: \.installed) { NavigationLink { AccountsView() } label: { LabeledContent(tr("Comptes"), value: toConnect) } }
         }.listRowBackground(Ink.card)
       }
       if updatesAlone != nil || trustsFolders != nil {
         Section {
-          if let updatesAlone { Toggle("Mettre à jour automatiquement", isOn: Binding { updatesAlone } set: { choose(updates: $0) }).tint(Ink.action) }
-          if let trustsFolders { Toggle("Approuver les nouveaux dossiers", isOn: Binding { trustsFolders } set: { choose(trust: $0) }).tint(Ink.action) }
+          if let updatesAlone { Toggle(tr("Mettre à jour automatiquement"), isOn: Binding { updatesAlone } set: { choose(updates: $0) }).tint(Ink.action) }
+          if let trustsFolders { Toggle(tr("Approuver les nouveaux dossiers"), isOn: Binding { trustsFolders } set: { choose(trust: $0) }).tint(Ink.action) }
         } footer: {
-          Note("Une mise à jour attend qu’aucune session ne se serve de l’outil. Approuver les dossiers évite une question à chaque ouverture, mais un dossier peut contenir des réglages qui lancent du code.")
+          Note(tr("Une mise à jour attend qu’aucune session ne se serve de l’outil. Approuver les dossiers évite une question à chaque ouverture, mais un dossier peut contenir des réglages qui lancent du code."))
         }
         .listRowBackground(Ink.card)
       }
       if let lightCaptures {
         Section {
-          Toggle("Alléger les captures d’écran", isOn: Binding { lightCaptures } set: { choose(captures: $0) }).tint(Ink.action)
+          Toggle(tr("Alléger les captures d’écran"), isOn: Binding { lightCaptures } set: { choose(captures: $0) }).tint(Ink.action)
         } footer: {
-          Note("Claude Code et Codex lisent les captures en plus petit, avec les modèles qui y trouvent autant de défauts. Un écran inchangé n’est pas renvoyé. L’original reste intact, et vos propres images ne sont pas touchées.")
+          Note(tr("Claude Code et Codex lisent les captures en plus petit, avec les modèles qui y trouvent autant de défauts. Un écran inchangé n’est pas renvoyé. L’original reste intact, et vos propres images ne sont pas touchées."))
         }
         .listRowBackground(Ink.card)
       }
@@ -41,23 +41,23 @@ struct ToolsView: View {
         let mine = assistants.filter(\.installed)
         let others = assistants.filter { !$0.installed }
         if !mine.isEmpty {
-          Section { ForEach(mine) { one in ToolRow(target: .assistant(one.id), name: one.name, state: one.version ?? "Installé", action: one.updateCommand == nil ? nil : .update) } } header: { SectionTitle("Autres assistants") }
+          Section { ForEach(mine) { one in ToolRow(target: .assistant(one.id), name: one.name, state: one.version ?? tr("Installé"), action: one.updateCommand == nil ? nil : .update) } } header: { SectionTitle(tr("Autres assistants")) }
             .listRowBackground(Ink.card)
         }
         if !others.isEmpty {
-          Section { ForEach(others) { one in ToolRow(target: .assistant(one.id), name: one.name, state: one.vendor, action: .install) } } header: { SectionTitle("À installer") }
+          Section { ForEach(others) { one in ToolRow(target: .assistant(one.id), name: one.name, state: one.vendor, action: .install) } } header: { SectionTitle(tr("À installer")) }
             .listRowBackground(Ink.card)
         }
       }
     }
-    .page().navigationTitle("Outils IA").toolbarTitleDisplayMode(.inline)
+    .page().navigationTitle(tr("Outils IA")).toolbarTitleDisplayMode(.inline)
     .refreshable { await read() }
     .task { await read() }
   }
 
   private var toConnect: String {
     let count = (store.accounts?.accounts ?? []).count { $0.login == .loggedOut }
-    return count == 0 ? "" : "\(count) à connecter"
+    return count == 0 ? "" : tr("\(count) à connecter")
   }
 
   private func action(_ tool: Tool) -> ToolAct? {
@@ -66,10 +66,10 @@ struct ToolsView: View {
   }
 
   private func state(_ tool: Tool) -> String {
-    guard tool.installed else { return "Pas encore installé" }
-    let version = tool.version ?? "version indisponible"
-    if tool.updateAvailable == true, let latest = tool.latestVersion { return "\(version), la \(latest) est sortie" }
-    return tool.updateAvailable == false ? "\(version), à jour" : version
+    guard tool.installed else { return tr("Pas encore installé") }
+    let version = tool.version ?? tr("version indisponible")
+    if tool.updateAvailable == true, let latest = tool.latestVersion { return tr("\(version), la \(latest) est sortie") }
+    return tool.updateAvailable == false ? tr("\(version), à jour") : version
   }
 
   private func read() async {
@@ -118,23 +118,25 @@ private struct ToolRow: View {
       HStack(spacing: 10) {
         VStack(alignment: .leading, spacing: 1) {
           Text(name).font(.body.weight(.semibold))
-          Text(isBusy ? (action == .install ? "Installation en cours" : "Mise à jour en cours") : state).font(.subheadline).foregroundStyle(Ink.soft)
+          Text(isBusy ? (action == .install ? tr("Installation en cours") : tr("Mise à jour en cours")) : state).font(.subheadline).foregroundStyle(Ink.soft)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         if isBusy { ProgressView() } else if let action {
-          Button(action == .install ? "Installer" : "Mettre à jour") { run(action) }
-            .buttonStyle(.bordered).accessibilityLabel("\(action == .install ? "Installer" : "Mettre à jour") \(name)")
+          Button(action == .install ? tr("Installer") : tr("Mettre à jour")) { run(action) }
+            .buttonStyle(.bordered).accessibilityLabel(action == .install ? tr("Installer \(name)") : tr("Mettre à jour \(name)"))
         }
       }
       if let job, job.state == .failed { JobTrouble(job: job) }
     }
     .padding(.vertical, 3)
-    .confirmationDialog("Mettre à jour \(name) ?", isPresented: $isAsking, titleVisibility: .visible) {
-      Button(using.count > 1 ? "Fermer les sessions et mettre à jour" : "Fermer la session et mettre à jour") { run(.update, closing: true) }
-      Button("Plus tard", role: .cancel) {}
+    .confirmationDialog(tr("Mettre à jour \(name) ?"), isPresented: $isAsking, titleVisibility: .visible) {
+      Button(tr(using.count, one: "Fermer la session et mettre à jour", many: "Fermer les sessions et mettre à jour")) { run(.update, closing: true) }
+      Button(tr("Plus tard"), role: .cancel) {}
     } message: {
-      Text("\(using.count > 1 ? "\(using.count) sessions s’en servent" : "La session « \(using.first.map { $0.title ?? $0.name } ?? name) » s’en sert"). Merja les rouvre ensuite au même point. Une réponse en cours serait interrompue.")
+      Text(using.count > 1
+        ? tr("\(using.count) sessions s’en servent. Merja les rouvre ensuite au même point. Une réponse en cours serait interrompue.")
+        : tr("La session « \(using.first.map { $0.title ?? $0.name } ?? name) » s’en sert. Merja les rouvre ensuite au même point. Une réponse en cours serait interrompue."))
     }
   }
 
@@ -161,10 +163,10 @@ struct JobTrouble: View {
   var job: Job
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
-      Text("L’opération a échoué").font(.subheadline).foregroundStyle(Ink.danger)
+      Text(tr("L’opération a échoué")).font(.subheadline).foregroundStyle(Ink.danger)
       let end = job.output.split(separator: "\n").suffix(14).joined(separator: "\n")
       if !end.isEmpty {
-        DisclosureGroup("Dernières lignes") { Text(end).font(.caption.monospaced()).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 6) }
+        DisclosureGroup(tr("Dernières lignes")) { Text(end).font(.caption.monospaced()).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 6) }
           .font(.footnote).foregroundStyle(Ink.soft)
       }
     }
@@ -180,12 +182,12 @@ struct NeedsNotice: View {
     if let needs = store.needs, !needs.missing.isEmpty {
       Section {
         VStack(alignment: .leading, spacing: 10) {
-          Text(needs.command == nil ? "Il manque un programme sur le serveur" : "Une commande reste à lancer sur le serveur").font(.headline)
+          Text(needs.command == nil ? tr("Il manque un programme sur le serveur") : tr("Une commande reste à lancer sur le serveur")).font(.headline)
           ForEach(needs.missing, id: \.self) { Text(why($0)).font(.subheadline).foregroundStyle(Ink.soft) }
           if let command = needs.command {
             Text(command).font(.footnote.monospaced()).textSelection(.enabled)
-            if needs.canRun { Button { door = .needs } label: { Text("Ouvrir un terminal").frame(maxWidth: .infinity) }.listButton() } else {
-              Text("Elle demande les droits administrateur, que votre compte ne semble pas avoir.").font(.subheadline).foregroundStyle(Ink.soft)
+            if needs.canRun { Button { door = .needs } label: { Text(tr("Ouvrir un terminal")).frame(maxWidth: .infinity) }.listButton() } else {
+              Text(tr("Elle demande les droits administrateur, que votre compte ne semble pas avoir.")).font(.subheadline).foregroundStyle(Ink.soft)
             }
           }
         }
@@ -198,10 +200,10 @@ struct NeedsNotice: View {
 
   private func why(_ need: Need) -> String {
     switch need {
-    case .linger: "Sans elle, le serveur arrête vos sessions quand vous vous déconnectez."
-    case .git: "Git manque pour suivre vos projets."
-    case .curl: "curl manque pour installer Claude Code et Codex."
-    case .unknown: "Un programme manque."
+    case .linger: tr("Sans elle, le serveur arrête vos sessions quand vous vous déconnectez.")
+    case .git: tr("Git manque pour suivre vos projets.")
+    case .curl: tr("curl manque pour installer Claude Code et Codex.")
+    case .unknown: tr("Un programme manque.")
     }
   }
 }

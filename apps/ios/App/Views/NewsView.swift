@@ -38,7 +38,7 @@ struct NewsSheet: ViewModifier {
       .sheet(isPresented: Binding { !model.news.due.isEmpty && isFree } set: { if !$0, isFree { model.news.close() } }) {
         NewsView(releases: model.news.due)
           .safeAreaInset(edge: .bottom) {
-            Button { model.news.close() } label: { Text("Continuer").fontWeight(.semibold).frame(maxWidth: .infinity) }
+            Button { model.news.close() } label: { Text(tr("Continuer")).fontWeight(.semibold).frame(maxWidth: .infinity) }
               .prominent()
               .controlSize(.large)
               .padding(.horizontal, 24)
@@ -59,12 +59,12 @@ struct NewsView: View {
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 24) {
-        Text("Quoi de neuf")
+        Text(tr("Quoi de neuf"))
           .font(.largeTitle.bold())
           .accessibilityAddTraits(.isHeader)
         if let latest = releases.first { Release(release: latest) }
         ForEach(releases.dropFirst(), id: \.version) { release in
-          DisclosureGroup("Version \(release.version)") { Release(release: release).padding(.top, 12) }
+          DisclosureGroup(tr("Version \(release.version)")) { Release(release: release).padding(.top, 12) }
             .font(.headline)
         }
       }
@@ -104,9 +104,9 @@ struct NewsView: View {
     private static func heading(_ kind: ReleaseNotes.Item.Kind) -> String? {
       switch kind {
       case .new: nil
-      case .better: "Amélioré"
-      case .fixed: "Corrigé"
-      case .security: "Sécurité"
+      case .better: tr("Amélioré")
+      case .fixed: tr("Corrigé")
+      case .security: tr("Sécurité")
       }
     }
   }

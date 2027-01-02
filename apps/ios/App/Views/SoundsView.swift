@@ -10,10 +10,10 @@ struct SoundsView: View {
   var body: some View {
     List {
       Section {
-        Toggle("Jouer des sons", isOn: Binding { sounds.on } set: { on in change { $0.on = on } }).tint(Ink.action)
+        Toggle(tr("Jouer des sons"), isOn: Binding { sounds.on } set: { on in change { $0.on = on } }).tint(Ink.action)
         VStack(alignment: .leading, spacing: 2) {
-          LabeledContent("Volume", value: Format.percent(volume)).monospacedDigit()
-          Slider(value: $volume, in: 0...100, step: 5) { Text("Volume") } onEditingChanged: { sliding in
+          LabeledContent(tr("Volume"), value: Format.percent(volume)).monospacedDigit()
+          Slider(value: $volume, in: 0...100, step: 5) { Text(tr("Volume")) } onEditingChanged: { sliding in
             isSliding = sliding
             if !sliding { settle() }
           }
@@ -22,7 +22,7 @@ struct SoundsView: View {
         }
         // VoiceOver change la valeur sans tenir le curseur.
         .onChange(of: volume) { if !isSliding { settle() } }
-      } footer: { Note("Un seul son à la fois, une question d’abord. Rien pour un sous-agent. App fermée, le volume est celui de la sonnerie de l’iPhone, et le mode silencieux coupe tout.") }
+      } footer: { Note(tr("Un seul son à la fois, une question d’abord. Rien pour un sous-agent. App fermée, le volume est celui de la sonnerie de l’iPhone, et le mode silencieux coupe tout.")) }
         .listRowBackground(Ink.card)
 
       Section {
@@ -43,15 +43,15 @@ struct SoundsView: View {
           .accessibilityAddTraits(style == sounds.style ? .isSelected : [])
           .accessibilityIdentifier("sounds.style.\(style.rawValue)")
         }
-      } header: { SectionTitle("Style des sons") }
+      } header: { SectionTitle(tr("Style des sons")) }
         .listRowBackground(Ink.card)
 
       Section {
         ForEach(SoundMoment.listed, id: \.self) { row($0) }
-      } header: { SectionTitle("Chaque moment") }
+      } header: { SectionTitle(tr("Chaque moment")) }
         .listRowBackground(Ink.card)
     }
-    .page().navigationTitle("Sons").toolbarTitleDisplayMode(.inline)
+    .page().navigationTitle(tr("Sons")).toolbarTitleDisplayMode(.inline)
     // L'écran des réglages prépare celui-ci d'avance : au retour, il rendrait les choix d'avant, et le suivant les écraserait.
     .onAppear {
       sounds = .current
@@ -60,9 +60,9 @@ struct SoundsView: View {
   }
 
   private func row(_ moment: SoundMoment) -> some View {
-    let general = "Style général (\(sounds.style.label))"
+    let general = tr("Style général (\(sounds.style.label))")
     let chosen = switch sounds.moments[moment] {
-    case .silent?: "Aucun son"
+    case .silent?: tr("Aucun son")
     case .style(let style)?: style.label
     case nil: general
     }
@@ -74,7 +74,7 @@ struct SoundsView: View {
           Picker(moment.label, selection: Binding { sounds.moments[moment] } set: { pick($0, for: moment) }) {
             Text(general).tag(SoundPick?.none)
             ForEach(SoundStyle.allCases, id: \.self) { Text($0.label).tag(SoundPick?.some(.style($0))) }
-            Text("Aucun son").tag(SoundPick?.some(.silent))
+            Text(tr("Aucun son")).tag(SoundPick?.some(.silent))
           }
         } label: {
           HStack(spacing: 4) {
@@ -84,7 +84,7 @@ struct SoundsView: View {
           .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
           .contentShape(.rect)
         }
-        .accessibilityLabel("Son : \(moment.label)")
+        .accessibilityLabel(tr("Son : \(moment.label)"))
         .accessibilityValue(chosen)
         .accessibilityIdentifier("sounds.pick.\(moment.rawValue)")
         Button {
@@ -93,7 +93,7 @@ struct SoundsView: View {
           Image(systemName: "speaker.wave.2").frame(width: 44, height: 44).contentShape(.rect)
         }
         .disabled(heard == nil)
-        .accessibilityLabel("Écouter : \(moment.label)")
+        .accessibilityLabel(tr("Écouter : \(moment.label)"))
         .accessibilityIdentifier("sounds.hear.\(moment.rawValue)")
       }
       // Sans ce style, toucher la ligne déclencherait les deux commandes.

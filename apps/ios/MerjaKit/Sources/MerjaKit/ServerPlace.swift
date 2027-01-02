@@ -76,7 +76,7 @@ extension Machine {
     if text.contains("ubuntu") { return "Ubuntu" }
     if text.contains("raspbian") { return "Raspberry Pi OS" }
     if text.contains("debian") { return "Debian" }
-    return kind == .linux ? "Linux" : "Système non précisé"
+    return kind == .linux ? "Linux" : tr("Système non précisé")
   }
 
   public var isOnTailscale: Bool { Doorstep.isTailscale(address) }

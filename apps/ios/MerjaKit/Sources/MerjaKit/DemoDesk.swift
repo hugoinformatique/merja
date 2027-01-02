@@ -53,7 +53,7 @@ extension DemoServer {
       desk.findings = try findings().filter { $0.id != path[1] }
       return Data()
 
-    case ("POST", "accounts", 3): return try answer(door(.account(path[1]), "Connexion"))
+    case ("POST", "accounts", 3): return try answer(door(.account(path[1]), tr("Connexion")))
     case ("POST", "github", 2) where path[1] == "login": return try answer(door(.github, "GitHub"))
     case ("POST", "config", 3) where path[1] == "mcp" && path[2] == "login":
       let wanted = try body(McpLogin.self)
@@ -105,7 +105,7 @@ extension DemoServer {
     let bank = try load("bank", BankContent.self)
     guard let listed = bank.skills.first(where: { $0.path == path }) else { throw Failure("bank_unreachable") }
     return SkillPreview(
-      commit: bank.commit, content: "# \(listed.name)\n\nContenu de démonstration.\n", description: listed.description, files: [SkillFile(path: "SKILL.md", program: false, sizeBytes: 160)],
+      commit: bank.commit, content: "# \(listed.name)\n\n\(tr("Contenu de démonstration."))\n", description: listed.description, files: [SkillFile(path: "SKILL.md", program: false, sizeBytes: 160)],
       name: listed.name, path: path, source: bank.source, tree: listed.tree, truncated: false, warnings: [])
   }
 
@@ -125,7 +125,7 @@ extension DemoServer {
 
   private func settle(job id: String) {
     guard var job = desk.jobs[id] else { return }
-    (job.state, job.exitCode, job.finishedAtMs, job.output) = (.succeeded, 0, now, "Démonstration : rien n’a été installé.\n")
+    (job.state, job.exitCode, job.finishedAtMs, job.output) = (.succeeded, 0, now, tr("Démonstration : rien n’a été installé.\n"))
     desk.jobs[id] = job
     if let data = try? MerjaAPI.encoder.encode(ServerEvent.job(.init(job: job))) { broadcast(data) }
   }

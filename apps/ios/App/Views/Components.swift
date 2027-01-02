@@ -108,11 +108,11 @@ struct FailureView: View {
             await retry()
             isTrying = false
           }
-        } label: { if isTrying { ProgressView() } else { Text("Réessayer") } }
+        } label: { if isTrying { ProgressView() } else { Text(tr("Réessayer")) } }
           .buttonStyle(.bordered)
       }
       if let detail = failure.detail {
-        DisclosureGroup("Détail technique") { Text(detail).font(.caption.monospaced()).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }
+        DisclosureGroup(tr("Détail technique")) { Text(detail).font(.caption.monospaced()).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }
           .font(.footnote).foregroundStyle(Ink.soft)
       }
     }
@@ -193,8 +193,8 @@ struct DiffView: View {
     .clipShape(.rect(cornerRadius: 14))
     if all.count > lines.count {
       let rest = Format.plural(all.count - lines.count, "autre ligne", "autres lignes")
-      if limit != nil { Text("Et \(rest)").font(.caption).foregroundStyle(Ink.soft) } else {
-        Button("Afficher la suite, \(rest)") { shown += 400 }.font(.caption.weight(.medium))
+      if limit != nil { Text(tr("Et \(rest)")).font(.caption).foregroundStyle(Ink.soft) } else {
+        Button(tr("Afficher la suite, \(rest)")) { shown += 400 }.font(.caption.weight(.medium))
       }
     }
   }
@@ -210,7 +210,7 @@ struct DiffView: View {
     .frame(maxWidth: .infinity, alignment: .leading)
     .background(line.kind == .added ? Ink.added : line.kind == .removed ? Ink.removed : .clear)
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel("\(line.kind == .added ? "Ajouté" : line.kind == .removed ? "Retiré" : "") \(line.text)")
+    .accessibilityLabel("\(line.kind == .added ? tr("Ajouté") : line.kind == .removed ? tr("Retiré") : "") \(line.text)")
   }
 
   /// Chasse fixe : la plus longue ligne donne la largeur. Les idéogrammes et les emoji en prennent deux.
@@ -247,8 +247,8 @@ struct FileChangeRow: View {
       }
       .buttonStyle(.plain)
       if isOpen {
-        if file.patch.isEmpty { Text("Pas d’aperçu : le fichier est binaire, vide, renommé ou trop gros.").font(.caption).foregroundStyle(Ink.soft) } else { DiffView(patch: file.patch) }
-        if file.truncated { Text("La suite se lit sur le serveur.").font(.caption).foregroundStyle(Ink.soft) }
+        if file.patch.isEmpty { Text(tr("Pas d’aperçu : le fichier est binaire, vide, renommé ou trop gros.")).font(.caption).foregroundStyle(Ink.soft) } else { DiffView(patch: file.patch) }
+        if file.truncated { Text(tr("La suite se lit sur le serveur.")).font(.caption).foregroundStyle(Ink.soft) }
       }
     }
   }
@@ -265,13 +265,13 @@ struct Level: View {
       HStack(alignment: .firstTextBaseline) {
         Text(window.name).font(.subheadline)
         Spacer()
-        Text("reste \(Format.percent(window.rest))").font(.subheadline.weight(.semibold)).monospacedDigit().contentTransition(.numericText())
+        Text(tr("reste \(Format.percent(window.rest))")).font(.subheadline.weight(.semibold)).monospacedDigit().contentTransition(.numericText())
       }
       GeometryReader { box in
         Capsule().fill(Ink.sunken).overlay(alignment: .leading) { Capsule().fill(tint.gradient).frame(width: max(8, box.size.width * window.rest / 100)) }
       }
       .frame(height: 10)
-      Text(window.resetsAtMs.map { "Se renouvelle \(Format.when(ms: $0))" } ?? "Vient de se renouveler").font(.caption).foregroundStyle(Ink.soft)
+      Text(window.resetsAtMs.map { tr("Se renouvelle \(Format.when(ms: $0))") } ?? tr("Vient de se renouveler")).font(.caption).foregroundStyle(Ink.soft)
     }
     .accessibilityElement(children: .combine)
   }
@@ -279,7 +279,7 @@ struct Level: View {
 
 struct CopyButton: View {
   var text: String
-  var label = "Copier"
+  var label = tr("Copier")
   @State private var copied = false
 
   var body: some View {
@@ -288,7 +288,7 @@ struct CopyButton: View {
       Haptics.tick()
       copied = true
     } label: { Image(systemName: copied ? "checkmark" : "doc.on.doc").contentTransition(.symbolEffect(.replace)) }
-      .accessibilityLabel(copied ? "Copié" : label)
+      .accessibilityLabel(copied ? tr("Copié") : label)
       .task(id: copied) {
         guard copied else { return }
         try? await Task.sleep(for: .seconds(1.4))

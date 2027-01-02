@@ -147,7 +147,7 @@ public enum LocalScan {
 /// iOS ne donne pas la liste du réseau Tailscale : on essaie des noms courants, que MagicDNS résout.
 public enum TailnetNames {
   public static let names = [
-    "ubuntu", "debian", "raspberrypi", "raspberry", "pi", "server", "serveur", "vps", "homelab", "home", "lab",
+    "ubuntu", "debian", "raspberrypi", "raspberry", "pi", "server", "serveur", "vps", "homelab", "home", "lab", // fr : noms de machines essayés
     "proxmox", "pve", "nas", "docker", "linux", "dev", "box", "node", "host", "cloud", "srv", "mini", "nuc",
     "desktop", "workstation", "worker", "agent",
   ]

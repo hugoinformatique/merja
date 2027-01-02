@@ -17,13 +17,13 @@ struct EffortPicker: View {
   }
 
   private func menu(_ models: [ModelChoice]) -> some View {
-    Picker("Modèle", selection: $pick.model) {
-      Text(pick.usual.map { "Celui de l’outil (\($0))" } ?? "Celui de l’outil").tag(String?.none)
+    Picker(tr("Modèle"), selection: $pick.model) {
+      Text(pick.usual.map { tr("Celui de l’outil (\($0))") } ?? tr("Celui de l’outil")).tag(String?.none)
       ForEach(models.filter { !$0.older }) { Text($0.name).tag(String?.some($0.id)) }
       // Celui d'une tâche déjà réglée, que l'outil ne propose plus.
       if let model = pick.model, !models.contains(where: { $0.id == model }) { Text(model).tag(String?.some(model)) }
       if models.contains(where: \.older) {
-        Section("Anciens modèles") {
+        Section(tr("Anciens modèles")) {
           ForEach(models.filter(\.older)) { Text($0.name).tag(String?.some($0.id)) }
         }
       }
@@ -39,12 +39,12 @@ struct EffortPicker: View {
     VStack(alignment: .leading, spacing: 6) {
       Picker(Effort.title, selection: selected) {
         // Le niveau en cours peut manquer à la liste du modèle.
-        if selected.wrappedValue == nil { Text("Habituel").tag(String?.none) }
+        if selected.wrappedValue == nil { Text(tr("Habituel")).tag(String?.none) }
         ForEach(effort.levels) { Text(Effort.name($0.id, step: $0.step)).tag(String?.some($0.id)) }
       }
       Text(effort.line(touched: pick.touched, tool: tool)).font(.footnote).foregroundStyle(Ink.soft).fixedSize(horizontal: false, vertical: true)
       if let advice = effort.offered(touched: pick.touched) {
-        Button("Prendre \(Effort.plainName(effort.levels.first { $0.id == advice.level }?.step) ?? advice.level)") { pick.touched = advice.level }
+        Button(tr("Prendre \(Effort.plainName(effort.levels.first { $0.id == advice.level }?.step) ?? advice.level)")) { pick.touched = advice.level }
           .buttonStyle(.borderless).frame(minHeight: 44, alignment: .leading)
       }
     }
@@ -90,10 +90,10 @@ struct EffortSheet: View {
       }
       .page()
       .navigationTitle(Effort.title).toolbarTitleDisplayMode(.inline)
-      .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fermer", systemImage: "xmark") { dismiss() } } }
+      .toolbar { ToolbarItem(placement: .cancellationAction) { Button(tr("Fermer"), systemImage: "xmark") { dismiss() } } }
       .confirmationDialog(Effort.becomesDefault, isPresented: Binding { asking != nil } set: { if !$0 { asking = nil } }, titleVisibility: .visible, presenting: asking) { level in
-        Button("Changer") { change(to: level, asDefault: true) }
-        Button("Annuler", role: .cancel) {}
+        Button(tr("Changer")) { change(to: level, asDefault: true) }
+        Button(tr("Annuler"), role: .cancel) {}
       }
     }
     .presentationDetents([.medium, .large])

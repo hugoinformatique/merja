@@ -17,7 +17,7 @@ struct CarryLine: View {
           Haptics.tick()
           if isWriting { Task { await model.attempt { try await conversation.forgetRecap(); await store.read(.sessions) } } } else { model.sheet = .carry(session.id) }
         } label: {
-          Text(isWriting ? "Annuler" : conversation.recap?.state == .failed ? "Voir" : "Relire").font(.footnote.weight(.semibold)).frame(minWidth: 44, minHeight: 44).contentShape(.rect)
+          Text(isWriting ? tr("Annuler") : conversation.recap?.state == .failed ? tr("Voir") : tr("Relire")).font(.footnote.weight(.semibold)).frame(minWidth: 44, minHeight: 44).contentShape(.rect)
         }
       }
       .padding(.horizontal, 18).padding(.vertical, 6)
@@ -78,7 +78,7 @@ struct LongNotice: View {
       }
       .page()
       .navigationTitle(LongTalk.title).toolbarTitleDisplayMode(.inline)
-      .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fermer", systemImage: "xmark") { isOpen = false } } }
+      .toolbar { ToolbarItem(placement: .cancellationAction) { Button(tr("Fermer"), systemImage: "xmark") { isOpen = false } } }
     }
     .presentationDetents([.medium, .large])
   }
@@ -115,7 +115,7 @@ struct CarrySheet: View {
         if let origin = store.session(session) { CarryForm(origin: origin) } else { FailureView(failure: Failure("session_not_found")).padding() }
       }
       .navigationTitle(Carryover.review).toolbarTitleDisplayMode(.inline)
-      .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fermer", systemImage: "xmark") { dismiss() } } }
+      .toolbar { ToolbarItem(placement: .cancellationAction) { Button(tr("Fermer"), systemImage: "xmark") { dismiss() } } }
     }
   }
 }
@@ -166,7 +166,7 @@ private struct CarryForm: View {
       switch stage {
       case .idle:
         Section {
-          if isAsking || failure == nil { ProgressView().frame(maxWidth: .infinity) } else { Button("Réessayer") { ask(nil) } }
+          if isAsking || failure == nil { ProgressView().frame(maxWidth: .infinity) } else { Button(tr("Réessayer")) { ask(nil) } }
         }
         .listRowBackground(Ink.card)
         if failure != nil { withoutAgent }
@@ -176,13 +176,13 @@ private struct CarryForm: View {
             ProgressView()
             Text(line)
           }
-          Button("Annuler", role: .cancel) { cancel() }
-        } footer: { Note("Vous pouvez quitter cet écran.") }
+          Button(tr("Annuler"), role: .cancel) { cancel() }
+        } footer: { Note(tr("Vous pouvez quitter cet écran.")) }
           .listRowBackground(Ink.card)
       case .failed:
         Section {
           Text(Carryover.failed).font(.headline)
-          Button("Réessayer") { ask(nil) }.disabled(isAsking)
+          Button(tr("Réessayer")) { ask(nil) }.disabled(isAsking)
         }
         .listRowBackground(Ink.card)
         withoutAgent
@@ -228,19 +228,19 @@ private struct CarryForm: View {
   }
 
   private var withoutAgent: some View {
-    Section { Button("Préparer sans l’agent") { ask(.merja) }.disabled(isAsking) }.listRowBackground(Ink.card)
+    Section { Button(tr("Préparer sans l’agent")) { ask(.merja) }.disabled(isAsking) }.listRowBackground(Ink.card)
   }
 
   @ViewBuilder private var review: some View {
     Section {
-      TextEditor(text: $text).frame(minHeight: 220).scrollContentBackground(.hidden).accessibilityLabel("Reprise")
+      TextEditor(text: $text).frame(minHeight: 220).scrollContentBackground(.hidden).accessibilityLabel(tr("Reprise"))
     } header: {
       if conversation.recap?.source == .merja { Note(Carryover.prepared).textCase(nil) }
     } footer: { Note(Carryover.kept) }
       .listRowBackground(Ink.card)
     if let other = elsewhere { limit(other) }
     Section {
-      Picker("Outil", selection: $tool) {
+      Picker(tr("Outil"), selection: $tool) {
         ForEach(targets) { Text($0.name).tag($0.id) }
       }
     } footer: {
@@ -273,8 +273,8 @@ private struct CarryForm: View {
     if let found = store.accounts?.accounts.first(where: { $0.id == other.account }) {
       let name = "\(found.tool.name), \(found.shownName)"
       Section {
-        Text("Limite du compte atteinte").foregroundStyle(Ink.danger)
-        Button("Continuer avec \(name)") {
+        Text(tr("Limite du compte atteinte")).foregroundStyle(Ink.danger)
+        Button(tr("Continuer avec \(name)")) {
           Haptics.tick()
           if tool == other.tool { picked = other.account } else {
             tool = other.tool
@@ -305,7 +305,7 @@ private struct CarryForm: View {
           .accessibilityAddTraits(found.id == chosen ? .isSelected : [])
         }
       }
-    } header: { SectionTitle("Compte") }
+    } header: { SectionTitle(tr("Compte")) }
       .listRowBackground(Ink.card)
   }
 
@@ -384,14 +384,14 @@ struct TopicCard: View {
       Text(SessionTopic.heading).font(.title3.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
       Text(verbatim: topic.title).font(.body.weight(.medium)).fixedSize(horizontal: false, vertical: true)
       Text(verbatim: topic.request).font(.subheadline).foregroundStyle(Ink.soft).lineLimit(isWhole ? nil : 3)
-      if topic.isLong, !isWhole { Button("Tout afficher") { withAnimation(.snappy) { isWhole = true } }.font(.footnote.weight(.semibold)).frame(minHeight: 44) }
+      if topic.isLong, !isWhole { Button(tr("Tout afficher")) { withAnimation(.snappy) { isWhole = true } }.font(.footnote.weight(.semibold)).frame(minHeight: 44) }
       if let failure {
         Text(failure.what).font(.subheadline.weight(.semibold)).foregroundStyle(Ink.danger)
         Text(failure.fix).font(.footnote).foregroundStyle(Ink.soft)
       }
-      Button { decide(.open) } label: { label("Ouvrir une nouvelle session", .open) }.prominent()
-      Button { decide(.close) } label: { label("Copier", .close) }.buttonStyle(.bordered)
-      Button { decide(.stay) } label: { label("Continuer ici", .stay) }.buttonStyle(.bordered)
+      Button { decide(.open) } label: { label(tr("Ouvrir une nouvelle session"), .open) }.prominent()
+      Button { decide(.close) } label: { label(tr("Copier"), .close) }.buttonStyle(.bordered)
+      Button { decide(.stay) } label: { label(tr("Continuer ici"), .stay) }.buttonStyle(.bordered)
     }
     .controlSize(.large)
     .disabled(sending != nil)

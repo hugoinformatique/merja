@@ -2,6 +2,7 @@
  * Notes de version : celles livrées avec l'app (releases/notes.json) et celles que le manifeste de mise à
  * jour annonce. Le choix des versions à montrer est le même que sur l'iPhone.
  */
+import { spoken } from "@/lib/language";
 import bundled from "../../../../../releases/notes.json";
 
 export type Kind = "new" | "better" | "fixed" | "security";
@@ -22,8 +23,26 @@ export interface Release {
   items: Item[];
 }
 
+/** L'anglais d'une version, au même rang que ses éléments. Absent des annonces faites avant la 1.4. */
+interface English {
+  title: string;
+  items: Pick<Item, "title" | "body">[];
+}
+
+/** La version dans la langue affichée. Une langue sans notes lit l'anglais. */
+const translated = (release: Release, en: English): Release =>
+  spoken() === "fr"
+    ? release
+    : {
+        ...release,
+        title: en.title,
+        items: release.items.map((item, at) => ({ ...item, ...en.items[at] })),
+      };
+
 /** La plus récente d'abord. Le fichier est vérifié par `scripts/notes.mjs check`. */
-export const RELEASES = bundled as Release[];
+export const RELEASES = (bundled as (Release & { en: English })[]).map(({ en, ...release }) =>
+  translated(release, en),
+);
 
 const numbers = (version: string) =>
   /^\d+\.\d+\.\d+$/.test(version) ? version.split(".").map(Number) : undefined;
@@ -98,6 +117,18 @@ function item(value: unknown): Item | undefined {
   return { kind: kind as Kind, on: on as Platform[], title, body };
 }
 
+/** L'anglais annoncé, s'il répond exactement au français. */
+function english(value: unknown, count: number): English | undefined {
+  if (!record(value) || !line(value.title, 100) || !Array.isArray(value.items)) return undefined;
+  const items = value.items.filter(
+    (one): one is English["items"][number] =>
+      record(one) && line(one.title, 60) && line(one.body, 160),
+  );
+  return items.length === count && items.length === value.items.length
+    ? { title: value.title, items: items.map(({ title, body }) => ({ title, body })) }
+    : undefined;
+}
+
 /** Notes de `version` annoncées par le manifeste, `null` si elles ne sont pas exactement lisibles. */
 export function announced(notes: string | null | undefined, version: string): Release | null {
   if (!notes || notes.length > LONGEST) return null;
@@ -114,5 +145,7 @@ export function announced(notes: string | null | undefined, version: string): Re
   if (!Array.isArray(items) || !items.length || items.length > 30) return null;
   const read = items.map(item);
   if (read.includes(undefined)) return null;
-  return { version, date, title, items: read as Item[] };
+  const release = { version, date, title, items: read as Item[] };
+  const en = english(value.en, read.length);
+  return en ? translated(release, en) : release;
 }

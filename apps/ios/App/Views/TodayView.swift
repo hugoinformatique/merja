@@ -18,7 +18,7 @@ struct TodayView: View {
     List {
       Loaded(value: digest.flatMap { $0.day == day ? $0 : nil }, failure: failure, retry: read) { digest in
         if digest.projects.isEmpty, digest.elsewhere.isEmpty, digest.routines.isEmpty, digest.accounts.isEmpty {
-          Quiet(title: "Rien ce jour-là", message: "Aucune conversation, aucun commit et aucune tâche programmée.").bare()
+          Quiet(title: tr("Rien ce jour-là"), message: tr("Aucune conversation, aucun commit et aucune tâche programmée.")).bare()
         }
         ForEach(digest.projects, id: \.path) { project in
           Section {
@@ -30,7 +30,7 @@ struct TodayView: View {
               }
               .font(.subheadline)
               .accessibilityElement(children: .combine)
-              .accessibilityLabel("Commit à \(Planning.hour(ms: commit.committedAtMs)) : \(commit.subject)")
+              .accessibilityLabel(tr("Commit à \(Planning.hour(ms: commit.committedAtMs)) : \(commit.subject)"))
               .rowCard()
             }
             if project.commitsTotal > project.commits.count {
@@ -39,7 +39,7 @@ struct TodayView: View {
           } header: { SectionTitle(project.name) }
         }
         if !digest.elsewhere.isEmpty {
-          Section { ForEach(digest.elsewhere, id: \.conversationId) { row($0) } } header: { SectionTitle("Hors projet") }
+          Section { ForEach(digest.elsewhere, id: \.conversationId) { row($0) } } header: { SectionTitle(tr("Hors projet")) }
         }
         if !digest.routines.isEmpty {
           Section {
@@ -56,16 +56,16 @@ struct TodayView: View {
               }
               .buttonStyle(.plain).rowCard()
             }
-          } header: { SectionTitle("Tâches programmées") }
+          } header: { SectionTitle(tr("Tâches programmées")) }
         }
         if !digest.accounts.isEmpty {
           Section {
             ForEach(digest.accounts, id: \.accountId) { spent in
               let account = store.accounts?.accounts.first { $0.id == spent.accountId }
-              LabeledContent(account.map { "\($0.tool.name), \($0.shownName)" } ?? "Compte retiré", value: "\(Format.count(spent.usage.input + spent.usage.output + spent.usage.cacheRead + spent.usage.cacheWrite)) jetons")
+              LabeledContent(account.map { "\($0.tool.name), \($0.shownName)" } ?? tr("Compte retiré"), value: tr("\(Format.count(spent.usage.input + spent.usage.output + spent.usage.cacheRead + spent.usage.cacheWrite)) jetons"))
                 .rowCard()
             }
-          } header: { SectionTitle("Consommation") }
+          } header: { SectionTitle(tr("Consommation")) }
         }
       }
     }
@@ -74,8 +74,8 @@ struct TodayView: View {
     .toolbarVisibility(.hidden, for: .tabBar)
     .toolbar {
       ToolbarItemGroup(placement: .topBarTrailing) {
-        Button("Jour précédent", systemImage: "chevron.left") { move(-1) }
-        Button("Jour suivant", systemImage: "chevron.right") { move(1) }.disabled(chosen == nil)
+        Button(tr("Jour précédent"), systemImage: "chevron.backward") { move(-1) }
+        Button(tr("Jour suivant"), systemImage: "chevron.forward") { move(1) }.disabled(chosen == nil)
       }
     }
     .refreshable { await read() }
@@ -101,22 +101,22 @@ struct TodayView: View {
     Button { open(conversation) } label: {
       VStack(alignment: .leading, spacing: 4) {
         HStack(alignment: .firstTextBaseline) {
-          Text(conversation.name ?? "Conversation sans nom").font(.body.weight(.semibold)).lineLimit(2)
+          Text(conversation.name ?? tr("Conversation sans nom")).font(.body.weight(.semibold)).lineLimit(2)
           Spacer(minLength: 8)
           if opening == conversation.conversationId { ProgressView() } else {
             Text(conversation.state.words).font(.subheadline).foregroundStyle(conversation.state == .waiting ? Ink.warn : Ink.soft)
           }
         }
         // Une conversation sans nom porte sa première demande : ne pas la dire deux fois.
-        if let asked = conversation.asked, asked != conversation.name { said("Demande", asked) }
-        if let answered = conversation.answered { said("Réponse", answered) }
+        if let asked = conversation.asked, asked != conversation.name { said(tr("Demande"), asked) }
+        if let answered = conversation.answered { said(tr("Réponse"), answered) }
       }
       .padding(.vertical, 2)
       .contentShape(.rect)
     }
     .buttonStyle(.plain)
     .accessibilityElement(children: .combine)
-    .accessibilityHint("Ouvre la conversation")
+    .accessibilityHint(tr("Ouvre la conversation"))
     .rowCard()
   }
 
@@ -153,11 +153,11 @@ struct TodayView: View {
 extension DigestState {
   var words: String {
     switch self {
-    case .working: "travaille"
-    case .waiting: "attend votre réponse"
-    case .limited: "limite atteinte"
-    case .done: "terminé"
-    case .unknown: "état indisponible"
+    case .working: tr("travaille")
+    case .waiting: tr("attend votre réponse")
+    case .limited: tr("limite atteinte")
+    case .done: tr("terminé")
+    case .unknown: tr("état indisponible")
     }
   }
 }

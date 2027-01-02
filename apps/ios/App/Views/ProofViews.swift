@@ -23,7 +23,7 @@ struct ProofLine: View {
     }
     .buttonStyle(.plain)
     .accessibilityLabel(ProofWords.spoken(conversation.proofs))
-    .accessibilityHint("Affiche le détail")
+    .accessibilityHint(tr("Affiche le détail"))
     .sheet(isPresented: $isOpen) { ProofSheet(conversation: conversation) }
   }
 
@@ -57,7 +57,7 @@ private struct ProofSheet: View {
       }
       .background(Ink.page)
       .navigationTitle(ProofWords.title).toolbarTitleDisplayMode(.inline)
-      .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fermer", systemImage: "xmark") { dismiss() } } }
+      .toolbar { ToolbarItem(placement: .cancellationAction) { Button(tr("Fermer"), systemImage: "xmark") { dismiss() } } }
     }
     .presentationDetents([.medium, .large])
   }

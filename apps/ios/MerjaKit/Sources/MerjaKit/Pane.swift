@@ -55,10 +55,10 @@ extension ChatAccess {
   public var why: String? {
     switch self {
     case .available: nil
-    case .pending: "La conversation apparaîtra dès le premier échange."
-    case .ambiguous: "Plusieurs conversations peuvent être celle de ce terminal, Merja ne devine pas."
-    case .unsupported: "Cet outil ne garde pas de journal que Merja sache lire."
-    case .unknown: "Cette version de Merja ne sait pas lire cette conversation."
+    case .pending: tr("La conversation apparaîtra dès le premier échange.")
+    case .ambiguous: tr("Plusieurs conversations peuvent être celle de ce terminal, Merja ne devine pas.")
+    case .unsupported: tr("Cet outil ne garde pas de journal que Merja sache lire.")
+    case .unknown: tr("Cette version de Merja ne sait pas lire cette conversation.")
     }
   }
 }

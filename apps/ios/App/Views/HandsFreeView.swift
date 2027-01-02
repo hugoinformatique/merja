@@ -14,7 +14,7 @@ struct HandsFreeView: View {
 
   private var talk: Talk { hands.talk }
   private var session: Session? { store.session(hands.session) }
-  private var tool: String { session?.toolName ?? "L’agent" }
+  private var tool: String { session?.toolName ?? tr("L’agent") }
   private var ask: Ask? {
     guard case .screen(let request) = talk.phase, let session else { return nil }
     return Ask(session: session, request: request)
@@ -40,7 +40,7 @@ struct HandsFreeView: View {
         }
         .scrollBounceBehavior(.basedOnSize)
       }
-      Button { dismiss() } label: { Text("Terminer").font(.body.weight(.semibold)).frame(maxWidth: .infinity) }
+      Button { dismiss() } label: { Text(tr("Terminer", sense: "c'est fini")).font(.body.weight(.semibold)).frame(maxWidth: .infinity) }
         .buttonStyle(.glass).controlSize(.extraLarge)
         .padding(.horizontal, 20).padding(.vertical, 12)
     }
@@ -52,7 +52,7 @@ struct HandsFreeView: View {
     .onChange(of: talk.phase) { if talk.phase != .off { hasRun = true } else if hasRun { dismiss() } }
     .sheet(isPresented: $isSetting, onDismiss: { hands.start() }) {
       NavigationStack {
-        VoiceView().toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fermer", systemImage: "xmark") { isSetting = false } } }
+        VoiceView().toolbar { ToolbarItem(placement: .cancellationAction) { Button(tr("Fermer"), systemImage: "xmark") { isSetting = false } } }
       }
       .environment(model).environment(store).tint(Ink.accent)
     }
@@ -78,36 +78,36 @@ struct HandsFreeView: View {
   /// Ce que fait un toucher sur le repère.
   private var action: String? {
     switch talk.phase {
-    case .listening: "J’ai fini de parler"
-    case .speaking: "Interrompre et parler"
-    case .paused: "Reprendre"
-    case .failed: "Réessayer"
+    case .listening: tr("J’ai fini de parler")
+    case .speaking: tr("Interrompre et parler")
+    case .paused: tr("Reprendre")
+    case .failed: tr("Réessayer")
     case .off, .starting, .sending, .waiting, .screen, .unset: nil
     }
   }
 
   private var title: String {
     switch talk.phase {
-    case .off, .starting: "Ouverture du micro"
-    case .listening: "Merja écoute"
-    case .sending: "Envoi"
-    case .waiting: "\(tool) travaille"
-    case .speaking: "Merja parle"
-    case .screen: "À vous de décider"
-    case .paused: "En pause"
+    case .off, .starting: tr("Ouverture du micro")
+    case .listening: tr("Merja écoute")
+    case .sending: tr("Envoi")
+    case .waiting: tr("\(tool) travaille")
+    case .speaking: tr("Merja parle")
+    case .screen: tr("À vous de décider")
+    case .paused: tr("En pause")
     case .unset(let failure), .failed(let failure): failure.what
     }
   }
 
   private var hint: String? {
     switch talk.phase {
-    case .listening: "Parlez, puis marquez une pause. «\u{a0}Stop\u{a0}» pour quitter"
-    case .waiting: "Gardez Merja ouvert pour entendre la réponse"
-    case .speaking: "Touchez la goutte pour interrompre"
-    case .screen: "La voix n’autorise rien : répondez à l’écran"
-    case .paused: "Touchez la goutte pour reprendre"
+    case .listening: tr("Parlez, puis marquez une pause. «\u{a0}Stop\u{a0}» pour quitter")
+    case .waiting: tr("Gardez Merja ouvert pour entendre la réponse")
+    case .speaking: tr("Touchez la goutte pour interrompre")
+    case .screen: tr("La voix n’autorise rien : répondez à l’écran")
+    case .paused: tr("Touchez la goutte pour reprendre")
     case .unset(let failure): failure.fix
-    case .failed(let failure): "\(failure.fix) Touchez la goutte pour réessayer."
+    case .failed(let failure): tr("\(failure.fix) Touchez la goutte pour réessayer.")
     case .off, .starting, .sending: nil
     }
   }
@@ -119,9 +119,9 @@ struct HandsFreeView: View {
       AskCard(ask: ask, showsSession: false).id(ask.id)
     } else if case .unset(let failure) = talk.phase {
       VStack(spacing: 10) {
-        Button { isSetting = true } label: { Text("Régler la dictée").font(.body.weight(.semibold)) }.prominent().controlSize(.large)
+        Button { isSetting = true } label: { Text(tr("Régler la dictée")).font(.body.weight(.semibold)) }.prominent().controlSize(.large)
         if failure.code.hasSuffix("denied") {
-          Button("Ouvrir les réglages d’iOS") { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }
+          Button(tr("Ouvrir les réglages d’iOS")) { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }
         }
       }
     } else if let last = talk.last {
@@ -130,7 +130,7 @@ struct HandsFreeView: View {
         .padding(18)
         .frame(maxWidth: .infinity, alignment: last.isMine ? .trailing : .leading)
         .background(last.isMine ? Ink.accent.opacity(0.15) : Ink.card, in: .rect(cornerRadius: 24))
-        .accessibilityLabel(last.isMine ? "Vous : \(last.text)" : "Merja : \(last.text)")
+        .accessibilityLabel(last.isMine ? tr("Vous : \(last.text)") : tr("Merja : \(last.text)"))
     }
   }
 }

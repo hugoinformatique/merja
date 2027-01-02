@@ -103,7 +103,7 @@ function scan(path) {
           if (past !== j) j = past - 1;
           else if (code[j] === '"') {
             const one = literal(code, j);
-            found.push({ text: normal(one.text), at: j, label: /(one|many):\s*$/.exec(code.slice(open, j))?.[1] });
+            found.push({ text: normal(one.text), at: j, label: /(one|many|sense):\s*$/.exec(code.slice(open, j))?.[1] });
             for (const [a, b] of one.inner) walk(a, b, false);
             j = one.end - 1;
           }
@@ -115,7 +115,10 @@ function scan(path) {
         } else if (one && many) {
           plurals.push({ key: `${one.text}|${many.text}`, at: where(i) });
         } else if (call[1] === "tr") {
-          for (const { text, at } of found) phrases.push({ key: text, at: where(at) });
+          const sense = found.find(({ label }) => label === "sense");
+          for (const one of found) {
+            if (one !== sense) phrases.push({ key: one.text + (sense ? ` [${sense.text}]` : ""), at: where(one.at) });
+          }
         }
         i = end;
       } else if (code[i] === '"') {

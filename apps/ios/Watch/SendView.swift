@@ -18,32 +18,32 @@ struct SendView: View {
         switch stage {
         case nil:
           // VoiceOver lit plus lentement que le compte à rebours : rien ne part sans un geste.
-          action(voiceOver ? "Annuler" : "Annuler · \(left)\u{a0}s") { dismiss() }
+          action(voiceOver ? tr("Annuler") : tr("Annuler · \(left)\u{a0}s")) { dismiss() }
           message
-          action("Envoyer", prominent: true) { model.send(parcel) }
+          action(tr("Envoyer"), prominent: true) { model.send(parcel) }
         case .sending?:
           HStack(spacing: 8) {
             ProgressView().fixedSize()
-            Text("Envoi")
+            Text(tr("Envoi"))
           }
           message
         case .waiting?:
-          Warning(text: "Attend l’iPhone", symbol: "iphone.slash")
+          Warning(text: tr("Attend l’iPhone"), symbol: "iphone.slash")
           if model.canCancel(parcel) {
-            action("Annuler l’envoi") {
+            action(tr("Annuler l’envoi")) {
               model.cancel(parcel)
               dismiss()
             }
           }
           message
-          Text("Partira dès qu’il sera joignable").font(.footnote).foregroundStyle(Ink.soft)
+          Text(tr("Partira dès qu’il sera joignable")).font(.footnote).foregroundStyle(Ink.soft)
         case .done(let outcome)?:
           Label(outcome.words, systemImage: outcome.delivered ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
             .font(.body.weight(.semibold)).foregroundStyle(outcome.delivered ? Ink.ok : Ink.warn)
-          if case .notSent = outcome { action("Réessayer", prominent: true) { model.send(parcel) } }
+          if case .notSent = outcome { action(tr("Réessayer"), prominent: true) { model.send(parcel) } }
           message
           if !outcome.delivered {
-            action("Effacer") {
+            action(tr("Effacer")) {
               model.forget(parcel)
               dismiss()
             }

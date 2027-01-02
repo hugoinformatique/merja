@@ -44,10 +44,10 @@ struct TerminalScreen: View {
   @ViewBuilder private func status(_ link: TerminalLink) -> some View {
     Group {
       switch link.state {
-      case .connecting: note("Ouverture du terminal", nil, nil)
-      case .lost(let failure): note(failure.what, failure.isFinal ? failure.fix : "Merja réessaie tout seul", nil)
-      case .ended: note("Session terminée", nil, nil)
-      case .live: if link.isForeign { note("Affiché à la taille d’un autre écran", nil, ("Adapter ici", { link.claim() })) }
+      case .connecting: note(tr("Ouverture du terminal"), nil, nil)
+      case .lost(let failure): note(failure.what, failure.isFinal ? failure.fix : tr("Merja réessaie tout seul"), nil)
+      case .ended: note(tr("Session terminée"), nil, nil)
+      case .live: if link.isForeign { note(tr("Affiché à la taille d’un autre écran"), nil, (tr("Adapter ici"), { link.claim() })) }
       }
     }
     .padding(12)
@@ -78,16 +78,16 @@ struct KeyBar: View {
       HStack(spacing: 6) {
         ScrollView(.horizontal, showsIndicators: false) {
           HStack(spacing: 2) {
-            key("esc", "Échap") { link.type(EscapeSequences.cmdEsc) }
-            key("tab", "Tabulation") { link.type(EscapeSequences.cmdTab) }
+            key("esc", tr("Échap")) { link.type(EscapeSequences.cmdEsc) }
+            key("tab", tr("Tabulation")) { link.type(EscapeSequences.cmdTab) }
             Button("ctrl") {
               Haptics.tick()
               isControl.toggle()
               link.view?.controlModifier = isControl
               _ = link.view?.becomeFirstResponder()
             }
-            .buttonStyle(KeyStyle(isOn: isControl)).accessibilityLabel("Contrôle").accessibilityAddTraits(isControl ? .isSelected : [])
-            key("⌃C", "Contrôle C, arrêter") { link.type([3]) }
+            .buttonStyle(KeyStyle(isOn: isControl)).accessibilityLabel(tr("Contrôle")).accessibilityAddTraits(isControl ? .isSelected : [])
+            key("⌃C", tr("Contrôle C, arrêter")) { link.type([3]) }
             ForEach(["/", "|", "-", "~", "*", "$"], id: \.self) { sign in key(sign, sign) { link.type(Array(sign.utf8)) } }
           }
           .padding(.horizontal, 6)
@@ -98,12 +98,12 @@ struct KeyBar: View {
         ArrowPad { link.type(arrow($0)) }
         Menu {
           PasteAction { link.paste($0) }
-          Button("Page précédente", systemImage: "arrow.up.to.line") { link.type(EscapeSequences.cmdPageUp) }
-          Button("Page suivante", systemImage: "arrow.down.to.line") { link.type(EscapeSequences.cmdPageDown) }
-          Button("Fermer ou ouvrir le clavier", systemImage: "keyboard") { toggleKeyboard() }
+          Button(tr("Page précédente"), systemImage: "arrow.up.to.line") { link.type(EscapeSequences.cmdPageUp) }
+          Button(tr("Page suivante"), systemImage: "arrow.down.to.line") { link.type(EscapeSequences.cmdPageDown) }
+          Button(tr("Fermer ou ouvrir le clavier"), systemImage: "keyboard") { toggleKeyboard() }
         } label: { Image(systemName: "ellipsis").font(.body.weight(.semibold)).frame(width: 46, height: 46).contentShape(.circle) }
           .glassEffect(.regular.interactive(), in: .circle)
-          .accessibilityLabel("Plus de touches")
+          .accessibilityLabel(tr("Plus de touches"))
       }
     }
     .padding(.horizontal, 10).padding(.vertical, 6)
@@ -137,7 +137,7 @@ struct KeyBar: View {
 private struct PasteAction: View {
   var paste: (String) -> Void
   var body: some View {
-    Button("Coller", systemImage: "doc.on.clipboard") { if let text = UIPasteboard.general.string { paste(text) } }.disabled(!UIPasteboard.general.hasStrings)
+    Button(tr("Coller"), systemImage: "doc.on.clipboard") { if let text = UIPasteboard.general.string { paste(text) } }.disabled(!UIPasteboard.general.hasStrings)
   }
 }
 
@@ -180,11 +180,11 @@ private struct ArrowPad: View {
           stop()
         })
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel("Flèches")
-    .accessibilityAction(named: "Haut") { move(.up) }
-    .accessibilityAction(named: "Bas") { move(.down) }
-    .accessibilityAction(named: "Gauche") { move(.left) }
-    .accessibilityAction(named: "Droite") { move(.right) }
+    .accessibilityLabel(tr("Flèches"))
+    .accessibilityAction(named: tr("Haut")) { move(.up) }
+    .accessibilityAction(named: tr("Bas")) { move(.down) }
+    .accessibilityAction(named: tr("Gauche")) { move(.left) }
+    .accessibilityAction(named: tr("Droite")) { move(.right) }
   }
 
   private func symbol(_ side: Side) -> String {

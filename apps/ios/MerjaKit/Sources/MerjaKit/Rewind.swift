@@ -36,11 +36,11 @@ public enum Rewind {
   /// Message proposé pour prévenir l'agent. Il ne part jamais seul.
   public static func draft(files: [String], total: Int) -> String {
     total <= named && files.count == total
-      ? "Les fichiers sont revenus à l’état d’avant : \(files.joined(separator: ", ")). Relis-les avant de continuer."
-      : "Les fichiers sont revenus à l’état d’avant : \(total) fichiers ont changé. Relis ceux dont tu te sers avant de continuer."
+      ? tr("Les fichiers sont revenus à l’état d’avant : \(files.joined(separator: ", ")). Relis-les avant de continuer.")
+      : tr("Les fichiers sont revenus à l’état d’avant : \(total) fichiers ont changé. Relis ceux dont tu te sers avant de continuer.")
   }
 
   public static func name(kind: PointKind, text: String?) -> String {
-    kind == .restore ? "Avant un retour en arrière" : text ?? "Demande au texte indisponible"
+    kind == .restore ? tr("Avant un retour en arrière") : text ?? tr("Demande au texte indisponible")
   }
 }

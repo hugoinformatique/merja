@@ -17,7 +17,7 @@ public enum Spoken {
   public static func summary(_ markdown: String, limit: Int = limit) -> Speech {
     var hidden = false
     let sentences = read(MarkdownBlock.parse(markdown), &hidden)
-    if sentences.isEmpty { return Speech(text: hidden ? "La réponse est à lire à l’écran." : "") }
+    if sentences.isEmpty { return Speech(text: hidden ? tr("La réponse est à lire à l’écran.") : "") }
     return cut(sentences, limit: limit)
   }
 
@@ -61,7 +61,7 @@ public enum Spoken {
         let top = list.filter { $0.depth == 0 }
         let kept = top.count > items ? Array(top.prefix(3)) : top
         out += kept.flatMap { sentences($0.text) }
-        if top.count > kept.count { out.append("Et \(top.count - kept.count) autres points à l’écran.") }
+        if top.count > kept.count { out.append(tr("Et \(top.count - kept.count) autres points à l’écran.")) }
       case .code, .table: hidden = true
       case .rule: break
       }
@@ -97,12 +97,12 @@ public enum Spoken {
     var text = text.replacing("\n", with: " ")
     text = text.replacing(/!\[[^\]]*\]\([^)]*\)/, with: "")
     text = text.replacing(/\[([^\]]*)\]\([^)]*\)/) { String($0.1) }
-    text = text.replacing(/<?https?:\/\/[^\s)>\]]*[^\s)>\].,;:!?]>?/, with: "un lien")
+    text = text.replacing(/<?https?:\/\/[^\s)>\]]*[^\s)>\].,;:!?]>?/, with: tr("un lien"))
     text = text.replacing(/<\/?[a-zA-Z][^>]*>/, with: "")
     text = text.replacing(/`([^`]*)`/) { match in
       let code = String(match.1)
       if code.contains("/"), !code.contains(" ") { return short(code) }
-      return code.count > 30 ? "une commande" : code
+      return code.count > 30 ? tr("une commande") : code
     }
     text = text.replacing(/\*\*|__|~~/, with: "")
     text = text.replacing(/\*(\S(?:[^*]*\S)?)\*/) { String($0.1) }
@@ -115,7 +115,7 @@ public enum Spoken {
       // La ponctuation qui suit un chemin reste à sa place.
       var path = Substring(word)
       var tail = ""
-      while let last = path.last, ".,;:!?)»".contains(last) { tail.insert(path.removeLast(), at: tail.startIndex) }
+      while let last = path.last, ".,;:!?)»".contains(last) { tail.insert(path.removeLast(), at: tail.startIndex) } // fr : ponctuation, guillemet compris
       guard path.count(where: { $0 == "/" }) > 1 || (path.count > 24 && path.contains("/")) else { return String(word) }
       return short(String(path)) + tail
     }.joined(separator: " ")
@@ -125,7 +125,7 @@ public enum Spoken {
 
   private static func short(_ path: String) -> String {
     let name = Format.name(of: path)
-    return name.count > 30 ? "un fichier" : name
+    return name.count > 30 ? tr("un fichier") : name
   }
 
   // MARK: Demandes
@@ -133,33 +133,35 @@ public enum Spoken {
   public static func question(_ question: ChatQuestion, at index: Int = 0, of count: Int = 1) -> String {
     var lines: [String] = []
     let asked = sentences(question.question).joined(separator: " ")
-    lines.append(count > 1 ? "Question \(index + 1) sur \(count). \(asked)" : asked)
-    for (number, option) in question.options.enumerated() { lines.append("\(number + 1) : \(plain(option.label)).") }
-    if question.multiple { lines.append("Plusieurs réponses possibles.") }
-    if !question.options.isEmpty { lines.append(question.freeText ? "Dites un numéro, un choix, ou votre réponse." : "Dites un numéro ou un choix.") }
+    lines.append(count > 1 ? tr("Question \(index + 1) sur \(count). \(asked)") : asked)
+    for (number, option) in question.options.enumerated() { lines.append(tr("\(number + 1) : \(plain(option.label)).")) }
+    if question.multiple { lines.append(tr("Plusieurs réponses possibles.")) }
+    if !question.options.isEmpty { lines.append(question.freeText ? tr("Dites un numéro, un choix, ou votre réponse.") : tr("Dites un numéro ou un choix.")) }
     return lines.joined(separator: "\n")
   }
 
   /// Une autorisation tient en une phrase, et dit toujours qu'elle se donne à l'écran.
   public static func permission(_ content: RequestContent, tool: String) -> String {
-    let here = "à décider à l’écran."
     switch content {
     case .approval(let body):
       let subject = body.tool.subject.map { $0.contains(" ") ? $0 : short($0) }
       let named = subject.flatMap { $0.count <= 40 && !$0.contains("\n") ? $0 : nil }
-      let act = switch body.tool.action {
-      case .command: named.map { "lancer la commande \($0)" } ?? "lancer une commande"
-      case .edit: named.map { "modifier \($0)" } ?? "modifier des fichiers"
-      case .read: named.map { "lire \($0)" } ?? "lire un fichier"
-      case .web: "ouvrir une page web"
-      case .search: "lancer une recherche"
-      case .agent: "lancer un sous-agent"
-      default: "utiliser un outil"
+      // Une phrase entière par geste : l'ordre des mots change d'une langue à l'autre.
+      switch body.tool.action {
+      case .command:
+        return named.map { tr("\(tool) demande à lancer la commande \($0), à décider à l’écran.") } ?? tr("\(tool) demande à lancer une commande, à décider à l’écran.")
+      case .edit:
+        return named.map { tr("\(tool) demande à modifier \($0), à décider à l’écran.") } ?? tr("\(tool) demande à modifier des fichiers, à décider à l’écran.")
+      case .read:
+        return named.map { tr("\(tool) demande à lire \($0), à décider à l’écran.") } ?? tr("\(tool) demande à lire un fichier, à décider à l’écran.")
+      case .web: return tr("\(tool) demande à ouvrir une page web, à décider à l’écran.")
+      case .search: return tr("\(tool) demande à lancer une recherche, à décider à l’écran.")
+      case .agent: return tr("\(tool) demande à lancer un sous-agent, à décider à l’écran.")
+      default: return tr("\(tool) demande à utiliser un outil, à décider à l’écran.")
       }
-      return "\(tool) demande à \(act), \(here)"
-    case .plan: return "\(tool) propose un plan, \(here)"
-    case .folder(let body): return "\(tool) demande à travailler dans le dossier \(short(body.path)), \(here)"
-    case .questions, .unknown: return "\(tool) attend une réponse à l’écran."
+    case .plan: return tr("\(tool) propose un plan, à décider à l’écran.")
+    case .folder(let body): return tr("\(tool) demande à travailler dans le dossier \(short(body.path)), à décider à l’écran.")
+    case .questions, .unknown: return tr("\(tool) attend une réponse à l’écran.")
     }
   }
 
@@ -167,33 +169,77 @@ public enum Spoken {
 
   /// Les mots, sans accents ni ponctuation. « 9 h » et « 9h » se valent.
   static func words(_ text: String) -> [String] {
-    let folded = text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "fr_FR"))
+    let folded = text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Tongue.current.locale)
     return String(folded.map { $0.isLetter || $0.isNumber ? $0 : " " })
       .replacing(/(\d) h\b/) { "\($0.1)h" }
       .split(separator: " ").map(String.init)
   }
 
+  /// Les commandes vocales sont celles de la langue affichée : la phrase entière, jamais un mot pris au milieu.
   public static func isStop(_ heard: String) -> Bool {
-    ["stop", "stop stop", "arrete", "arrete toi", "stop merja", "arrete merja"].contains(words(heard).joined(separator: " "))
+    let commands = switch Tongue.current {
+    case .fr: ["stop", "stop stop", "arrete", "arrete toi", "stop merja", "arrete merja"] // fr : commandes vocales
+    case .en: ["stop", "stop stop", "stop it", "stop merja", "merja stop"]
+    }
+    return commands.contains(words(heard).joined(separator: " "))
   }
 
   public static func isMore(_ heard: String) -> Bool {
-    ["suite", "la suite", "lis la suite", "continue", "continuer"].contains(words(heard).joined(separator: " "))
+    let commands = switch Tongue.current {
+    case .fr: ["suite", "la suite", "lis la suite", "continue", "continuer"] // fr : commandes vocales
+    case .en: ["more", "read more", "read the rest", "continue", "go on", "keep going"]
+    }
+    return commands.contains(words(heard).joined(separator: " "))
   }
 
-  private static let numbers: [String: Int] = {
-    let spellings = [
-      ["1", "un", "une", "premier", "premiere"], ["2", "deux", "deuxieme", "second", "seconde"], ["3", "trois", "troisieme"],
+  /// Ce qui désigne un choix par son rang, et ce qui l'entoure sans le changer.
+  private struct Vocabulary: Sendable {
+    var numbers: [String: Int]
+    var filler: Set<String>
+    var last: Set<String>
+
+    init(spellings: [[String]], filler: Set<String>, last: Set<String>) {
+      numbers = Dictionary(uniqueKeysWithValues: spellings.enumerated().flatMap { index, list in list.map { ($0, index + 1) } })
+      (self.filler, self.last) = (filler, last)
+    }
+  }
+
+  private static var vocabulary: Vocabulary { Tongue.current == .fr ? french : english }
+
+  /// « non » et « pas » ne sont pas du remplissage.
+  private static let french = Vocabulary(
+    spellings: [
+      ["1", "un", "une", "premier", "premiere"], ["2", "deux", "deuxieme", "second", "seconde"], ["3", "trois", "troisieme"], // fr : à l'oral
       ["4", "quatre", "quatrieme"], ["5", "cinq", "cinquieme"], ["6", "six", "sixieme"], ["7", "sept", "septieme"],
       ["8", "huit", "huitieme"], ["9", "neuf", "neuvieme"],
-    ]
-    return Dictionary(uniqueKeysWithValues: spellings.enumerated().flatMap { index, list in list.map { ($0, index + 1) } })
-  }()
+    ],
+    filler: [
+      "la", "le", "l", "les", "de", "numero", "reponse", "option", "choix", "je", "prends", "choisis", "veux", "c", "est", "ce", "sera", "plutot", "oui", "merci", // fr : à l'oral
+    ],
+    last: ["dernier", "derniere"])
 
-  /// Ce qui entoure un choix sans le changer. « non » et « pas » n'en sont pas.
-  private static let filler: Set<String> = [
-    "la", "le", "l", "les", "de", "numero", "reponse", "option", "choix", "je", "prends", "choisis", "veux", "c", "est", "ce", "sera", "plutot", "oui", "merci",
-  ]
+  /// Ni « no », ni « not », ni « that ». « to », « too » et « for » sonnent comme des nombres : ils ne comptent pas.
+  private static let english = Vocabulary(
+    spellings: [
+      ["1", "one", "first"], ["2", "two", "second"], ["3", "three", "third"], ["4", "four", "fourth"], ["5", "five", "fifth"],
+      ["6", "six", "sixth"], ["7", "seven", "seventh"], ["8", "eight", "eighth"], ["9", "nine", "ninth"],
+    ],
+    filler: ["the", "number", "answer", "option", "choice", "i", "ll", "take", "pick", "choose", "want", "it", "s", "is", "please", "yes", "thanks"],
+    last: ["last"])
+
+  /// En anglais, « one » désigne aussi « celui » : « the first one » est le premier, « the one » et « that one »
+  /// ne désignent rien. `nil` : le mot est ambigu.
+  private static func ranked(_ heard: [String]) -> [String]? {
+    var said = heard.filter { !vocabulary.filler.contains($0) }
+    guard Tongue.current == .en, heard.count > 1, heard.last == "one" else { return said }
+    let before = heard[heard.count - 2]
+    if vocabulary.last.contains(before) || (before != "one" && vocabulary.numbers[before] != nil && Int(before) == nil) {
+      said.removeLast()
+    } else if !["number", "option", "choice", "answer"].contains(before) {
+      return nil
+    }
+    return said
+  }
 
   private enum Choice {
     case option(String)
@@ -204,14 +250,14 @@ public enum Spoken {
 
   private static func choice(_ heard: [String], _ options: [QuestionOption]) -> Choice {
     guard !heard.isEmpty else { return .other }
-    let bare = { (list: [String]) in list.filter { !filler.contains($0) }.joined() }
-    let said = heard.filter { !filler.contains($0) }
+    let bare = { (list: [String]) in list.filter { !vocabulary.filler.contains($0) }.joined() }
+    let said = heard.filter { !vocabulary.filler.contains($0) }
     if let exact = options.first(where: { words($0.label) == heard }) ?? options.first(where: { !said.isEmpty && bare(words($0.label)) == said.joined() }) {
       return .option(exact.label)
     }
-    if said.count == 1, !options.isEmpty {
-      if let number = numbers[said[0]] { return options.indices.contains(number - 1) ? .option(options[number - 1].label) : .nothing }
-      if said[0] == "dernier" || said[0] == "derniere" { return .option(options[options.count - 1].label) }
+    if !options.isEmpty, let said = ranked(heard), said.count == 1 {
+      if let number = vocabulary.numbers[said[0]] { return options.indices.contains(number - 1) ? .option(options[number - 1].label) : .nothing }
+      if vocabulary.last.contains(said[0]) { return .option(options[options.count - 1].label) }
     }
     return .other
   }
@@ -226,7 +272,8 @@ public enum Spoken {
     case .other: break
     }
     if question.multiple {
-      let parts = said.split(separator: /,|;|\bet\b|\bpuis\b/).map { words(String($0)) }.filter { !$0.isEmpty }
+      let joints = Tongue.current == .fr ? /,|;|\bet\b|\bpuis\b/ : /,|;|\b[Aa]nd\b|\b[Tt]hen\b/
+      let parts = said.split(separator: joints).map { words(String($0)) }.filter { !$0.isEmpty }
       let labels = parts.compactMap { part -> String? in if case .option(let label) = choice(part, question.options) { label } else { nil } }
       if !parts.isEmpty, labels.count == parts.count { return labels }
     }
@@ -246,15 +293,15 @@ public enum Spoken {
   public static func news(_ chat: Chat, name: String, tool: String) -> String {
     if let request = chat.requests.first {
       if case .questions(let body) = request.content, let first = body.questions.first {
-        let asked = first.secret ? "" : " \(sentences(first.question).joined(separator: " "))"
-        return "\(name) vous pose une question.\(asked) Ouvrez Merja pour répondre."
+        if first.secret { return tr("\(name) vous pose une question. Ouvrez Merja pour répondre.") }
+        return tr("\(name) vous pose une question. \(sentences(first.question).joined(separator: " ")) Ouvrez Merja pour répondre.")
       }
-      return "\(name) vous attend. \(permission(request.content, tool: tool))"
+      return tr("\(name) vous attend. \(permission(request.content, tool: tool))")
     }
-    if chat.busy { return "\(name) travaille encore." }
-    guard let reply = chat.reply(after: chat.lastUserOrder) else { return "\(name) n’a pas encore répondu." }
+    if chat.busy { return tr("\(name) travaille encore.") }
+    guard let reply = chat.reply(after: chat.lastUserOrder) else { return tr("\(name) n’a pas encore répondu.") }
     let speech = summary(reply)
-    return "\(name). \(speech.text)\(speech.rest.isEmpty ? "" : " La suite est dans Merja.")"
+    return speech.rest.isEmpty ? "\(name). \(speech.text)" : tr("\(name). \(speech.text) La suite est dans Merja.")
   }
 }
 

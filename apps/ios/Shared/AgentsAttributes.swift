@@ -51,7 +51,7 @@ nonisolated enum Island {
   }
 
   /// En essai, un appel depuis le fil principal arrête l'app : tous les parcours échouent.
-  private static func leaveMain() { assert(!Thread.isMainThread, "ActivityKit fait attendre l'écran") }
+  private static func leaveMain() { assert(!Thread.isMainThread, "ActivityKit fait attendre l'écran") } // fr : message d'assertion
 
   private static func system() -> [Activity<AgentsAttributes>] {
     leaveMain()

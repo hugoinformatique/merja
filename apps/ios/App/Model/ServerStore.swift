@@ -443,10 +443,10 @@ struct Ask: Identifiable, Hashable {
 
   func pushState(_ status: PushStatus) -> String {
     switch pushPath(status) {
-    case .key, .relay: status.registered ? "Prêts" : "En attente"
-    case .waiting: "En attente"
-    case .outdated: "Agent à mettre à jour"
-    case .keyless: "À configurer"
+    case .key, .relay: status.registered ? tr("Prêts") : tr("En attente")
+    case .waiting: tr("En attente")
+    case .outdated: tr("Agent à mettre à jour")
+    case .keyless: tr("À configurer")
     }
   }
 

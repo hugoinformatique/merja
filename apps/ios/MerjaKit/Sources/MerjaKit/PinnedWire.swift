@@ -36,10 +36,12 @@ public final class PinnedWire: Wire {
     var parts = base
     parts.scheme = scheme
     guard let origin = parts.string, let url = URL(string: origin + request.target) else {
-      throw Failure("invalid_response", detail: "adresse impossible")
+      throw Failure("invalid_response", detail: tr("adresse impossible"))
     }
     var prepared = URLRequest(url: url, timeoutInterval: request.timeout)
     prepared.httpMethod = request.method
+    // L'agent répond dans cette langue, et y écrit les notifications qu'il envoie à cet iPhone.
+    prepared.setValue(Tongue.current.rawValue, forHTTPHeaderField: "Accept-Language")
     if let token { prepared.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
     if let body = request.body {
       prepared.httpBody = body

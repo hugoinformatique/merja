@@ -11,8 +11,8 @@ public enum AgentChange: Hashable, Sendable {
   public var isInstall: Bool { if case .install = self { true } else { false } }
   public var doing: String {
     switch self {
-    case .install(let version): "Installation de la version \(version)"
-    case .goBack(let version): "Retour à la version \(version)"
+    case .install(let version): tr("Installation de la version \(version)")
+    case .goBack(let version): tr("Retour à la version \(version)")
     }
   }
 }

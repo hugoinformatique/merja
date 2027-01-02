@@ -3,6 +3,7 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { AppState, Server } from "@/lib/api";
+import { speak } from "@/lib/language";
 import { client } from "@/lib/server";
 import { setTransport, type Transport } from "@/lib/transport";
 import { NewsDialog } from "./NewsDialog";
@@ -76,6 +77,24 @@ test("versions sautées : la dernière, puis les autres jusqu'à la dernière vu
 const item = { kind: "fixed", on: ["mac"], title: "Titre", body: "Texte.", open: "usage" };
 const manifest = (change: object = {}) =>
   JSON.stringify({ ...release("0.5.0"), items: [item], ...change });
+
+test("l’anglais annoncé ne sert que s’il répond exactement au français", () => {
+  const one = { kind: "new", on: ["mac"], title: "Un", body: "Texte." };
+  const title = (en: unknown) =>
+    announced(
+      JSON.stringify({ version: "9.0.0", date: "2026-01-01", title: "Du neuf", items: [one], en }),
+      "9.0.0",
+    )?.title;
+  speak("en");
+  try {
+    expect(title({ title: "New", items: [{ title: "One", body: "Text." }] })).toBe("New");
+    expect(title({ title: "New", items: [] })).toBe("Du neuf");
+    expect(title({ title: "New", items: [{ title: "One\u202e", body: "Text." }] })).toBe("Du neuf");
+    expect(title(undefined)).toBe("Du neuf");
+  } finally {
+    speak("fr");
+  }
+});
 
 test("les notes du manifeste ne passent qu'exactement formées", () => {
   const read = announced(manifest(), "0.5.0");

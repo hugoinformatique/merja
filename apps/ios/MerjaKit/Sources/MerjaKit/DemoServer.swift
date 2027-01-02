@@ -93,13 +93,13 @@ public actor DemoServer: Wire {
     addWorker()
     addVisitor()
     var stopped = sessions[0]
-    (stopped.id, stopped.name, stopped.state) = ("demo-7", "Photos allégées", .interrupted)
+    (stopped.id, stopped.name, stopped.state) = ("demo-7", tr("Photos allégées"), .interrupted)
     (stopped.working, stopped.waiting, stopped.agents) = (nil, false, [])
     stopped.lastActivityMs = now - 26 * 3_600_000
     sessions.append(stopped)
     chats["demo-7"] = Chat(agents: [], busy: false, epoch: "demo", full: true, hasEarlier: false, items: [
-      item(1, .user(.init(images: 0, text: "Allège les photos de l’atelier sans perte visible"))),
-      item(2, .assistant(.init(streaming: false, text: "Douze photos sur vingt sont converties. Il reste la galerie."))),
+      item(1, .user(.init(images: 0, text: tr("Allège les photos de l’atelier sans perte visible")))),
+      item(2, .assistant(.init(streaming: false, text: tr("Douze photos sur vingt sont converties. Il reste la galerie.")))),
     ], removed: [], requests: [], revision: 1, state: .interrupted)
   }
 
@@ -107,15 +107,15 @@ public actor DemoServer: Wire {
   private func addWorker() {
     let id = "demo-6"
     var session = sessions[0]
-    (session.id, session.name, session.cwd) = (id, "Page d’accueil", "/home/demo/projets/atelier-velo")
+    (session.id, session.name, session.cwd) = (id, tr("Page d’accueil"), "/home/demo/projets/atelier-velo")
     (session.working, session.waiting, session.agents) = (true, false, [])
     (session.createdAtMs, session.lastActivityMs) = (now - 7 * 60_000, now)
     sessions.insert(session, at: 0)
     since[id] = now - 4 * 60_000 - 12_000
-    let tasks = ["Lire la page actuelle", "Écrire l’en-tête", "Ajouter les horaires", "Relier le formulaire", "Lancer les tests"]
+    let tasks = [tr("Lire la page actuelle"), tr("Écrire l’en-tête"), tr("Ajouter les horaires"), tr("Relier le formulaire"), tr("Lancer les tests")]
     chats[id] = Chat(agents: [], busy: true, epoch: "demo", full: true, hasEarlier: false, items: [
-      item(1, .user(.init(images: 0, text: "Refais la page d’accueil : les horaires en haut, puis la réservation.")), ago: 252_000),
-      item(2, .assistant(.init(streaming: false, text: "Je pars de la page actuelle et je garde ses textes.")), ago: 246_000),
+      item(1, .user(.init(images: 0, text: tr("Refais la page d’accueil : les horaires en haut, puis la réservation."))), ago: 252_000),
+      item(2, .assistant(.init(streaming: false, text: tr("Je pars de la page actuelle et je garde ses textes."))), ago: 246_000),
       item(3, .tool(tool(.tasks, "TodoWrite", nil, tasks: states(tasks, done: 1))), ago: 240_000),
       item(4, .tool(tool(.read, "Read", "src/pages/index.astro", .done, ms: 300)), ago: 236_000),
       item(5, .tool(tool(.edit, "Edit", "src/components/Entete.astro", .running)), ago: 60_000),
@@ -141,7 +141,7 @@ public actor DemoServer: Wire {
         step[id] = LiveStep(action: action, text: subject)
       }
       try await Task.sleep(for: pace * 9)
-      self.finish(id, "La page d’accueil est prête. Les horaires ouvrent la page, la réservation suit.\n\n- **5 tests** passent\n- aucun texte n’a été perdu")
+      self.finish(id, tr("La page d’accueil est prête. Les horaires ouvrent la page, la réservation suit.\n\n- **5 tests** passent\n- aucun texte n’a été perdu"))
     }
   }
 
@@ -149,7 +149,7 @@ public actor DemoServer: Wire {
   /// lui envoie finit par une demande qui ne se règle que dans le terminal.
   private func addVisitor() {
     var session = sessions[0]
-    (session.id, session.name, session.cwd) = (Self.visitor, "Essai à la main", "/home/demo/projets/facturation")
+    (session.id, session.name, session.cwd) = (Self.visitor, tr("Essai à la main"), "/home/demo/projets/facturation")
     (session.kind, session.accountId, session.title, session.projectPath, session.conversationId) = (.shell, nil, nil, nil, nil)
     (session.working, session.waiting, session.agents) = (false, false, [])
     (session.effort, session.model) = (nil, nil)
@@ -158,8 +158,8 @@ public actor DemoServer: Wire {
     sessions.append(session)
     since[session.id] = now - 28 * 3_600_000
     chats[session.id] = Chat(agents: [], busy: false, epoch: "demo", full: true, hasEarlier: false, items: [
-      item(1, .user(.init(images: 0, text: "Résume le journal du serveur"))),
-      item(2, .assistant(.init(streaming: false, text: "Rien d’anormal depuis ce matin."))),
+      item(1, .user(.init(images: 0, text: tr("Résume le journal du serveur")))),
+      item(2, .assistant(.init(streaming: false, text: tr("Rien d’anormal depuis ce matin.")))),
     ], removed: [], requests: [], revision: 1, state: .ready)
   }
 
@@ -276,7 +276,7 @@ public actor DemoServer: Wire {
 
   /// Deux contrôles passés et un qui manque, dans la session des factures.
   private func proven(_ id: String) -> Proofs {
-    guard sessions.first(where: { $0.id == id })?.name == "Totaux de facture", chats[id]?.busy != true else { return Proofs(items: []) }
+    guard sessions.first(where: { $0.id == id })?.name == "Totaux de facture", chats[id]?.busy != true else { return Proofs(items: []) } // fr : nom enregistré dans Demo/sessions.json
     let at = now - 120_000
     return Proofs(changedAtMs: at - 60_000, items: [
       Proof(atMs: at, failed: 0, kind: .tests, label: "npm test", partial: false, passed: 42, skipped: 1, state: .passed),
@@ -296,7 +296,7 @@ public actor DemoServer: Wire {
     since[id] = now
     // Comme l'agent : les chemins des fichiers suivent le texte.
     let paths = message.files.flatMap { file in
-      let name = dropped[file] ?? "fichier"
+      let name = dropped[file] ?? tr("fichier")
       let path = "/home/demo/.local/state/merja/files/\(id)/\(file)/\(name)"
       switch Self.reading(name) {
       case .extracted: return [path + ".md", path + Attached.original]
@@ -321,7 +321,7 @@ public actor DemoServer: Wire {
       change(id) { $0.items.append(self.item(order, .tool(self.tool(.read, "Read", "README.md", .running)))) }
       try await Task.sleep(for: pace * 2)
       change(id) { Self.settle(&$0) }
-      try await speak(id, "Ceci est la démonstration : aucun agent ne tourne et rien n’est envoyé.\n\nAvec votre serveur, Claude Code ou Codex répondrait ici, et vous suivriez son travail étape par étape.")
+      try await speak(id, tr("Ceci est la démonstration : aucun agent ne tourne et rien n’est envoyé.\n\nAvec votre serveur, Claude Code ou Codex répondrait ici, et vous suivriez son travail étape par étape."))
     }
   }
 
@@ -348,7 +348,7 @@ public actor DemoServer: Wire {
     }
     _ = Task {
       try await Task.sleep(for: pace)
-      try await speak(id, allowed ? "C’est fait. Je continue avec la suite et je vous préviens dès que les tests sont passés." : "Très bien, je n’y touche pas. Dites-moi comment vous préférez avancer.")
+      try await speak(id, allowed ? tr("C’est fait. Je continue avec la suite et je vous préviens dès que les tests sont passés.") : tr("Très bien, je n’y touche pas. Dites-moi comment vous préférez avancer."))
     }
   }
 
@@ -518,7 +518,7 @@ public actor DemoServer: Wire {
       announce(.usage)
       return Data()
     case ("GET", "usage", _): return try answer(usage())
-    case ("POST", "voice", _): return try answer(Transcript(text: "Ajoute aussi les horaires du samedi."))
+    case ("POST", "voice", _): return try answer(Transcript(text: tr("Ajoute aussi les horaires du samedi.")))
     case ("PUT", "voice", _):
       let chosen = try body(SetVoice.self)
       voice.voice = Voice(hasKey: chosen.key != nil, language: chosen.language, model: chosen.model, service: chosen.service, url: chosen.url ?? "")
@@ -538,7 +538,7 @@ public actor DemoServer: Wire {
       if id == "key" { push.key = nil }
       return Data()
     case ("POST", "push", _):
-      let outcome = PushOutcome(accepted: false, atMs: now, reason: "Démonstration")
+      let outcome = PushOutcome(accepted: false, atMs: now, reason: tr("Démonstration"))
       push.last = outcome
       return try answer(outcome)
     case ("GET", _, 1): return try recorded(path[0])
@@ -580,7 +580,7 @@ public actor DemoServer: Wire {
     case ("POST", "proofs", 2):
       count += 1
       checked.insert(id)
-      let item = QueuedMessage(atMs: now, id: "demo-queued-\(count)", text: "Merja : lance ces contrôles, sans rien modifier d'autre, puis donne leurs résultats : lint.")
+      let item = QueuedMessage(atMs: now, id: "demo-queued-\(count)", text: "Merja : lance ces contrôles, sans rien modifier d'autre, puis donne leurs résultats : lint.") // fr : demande écrite par l’agent dans la conversation
       line(id) { $0.items.append(item) }
       next(id)
       return try answer(queues[id] ?? Queue(items: []))
@@ -607,7 +607,7 @@ public actor DemoServer: Wire {
       count += 1
       // 32 chiffres hexadécimaux, comme l'agent.
       let file = String(repeating: "0", count: 32 - String(count).count) + String(count)
-      let name = request.query["name"] ?? "fichier"
+      let name = request.query["name"] ?? tr("fichier")
       dropped[file] = name
       return try answer(SavedFile(id: file, name: name, size: request.body?.count ?? 0, text: Self.reading(name)))
     case ("POST", "chat", 2):
@@ -615,7 +615,7 @@ public actor DemoServer: Wire {
         let message = try body(SendMessage.self)
         // Écrire autre chose ferme la carte, comme chez l'agent.
         settleTopic(id)
-        if message.text.lowercased().contains("sujet") { propose(id, message.text) } else { said(id, message) }
+        if message.text.lowercased().contains(tr("sujet")) { propose(id, message.text) } else { said(id, message) }
       } else {
         change(id) { chat in
           Self.settle(&chat, .stopped)
@@ -703,14 +703,19 @@ public actor DemoServer: Wire {
 
   /// Celle qui dirige confie deux pages, puis apprend que chacune est finie.
   private func gather(around lead: Session) async throws {
-    for (index, name) in ["Page des tarifs", "Page de contact"].enumerated() {
+    let pages = [
+      (name: tr("Page des tarifs"), file: "tarifs", ask: tr("Écris la page des tarifs."), ready: tr("La page des tarifs est prête, dans un commit de sa branche.")),
+      (name: tr("Page de contact"), file: "contact", ask: tr("Écris la page de contact."), ready: tr("La page de contact est prête, dans un commit de sa branche.")),
+    ]
+    for (index, page) in pages.enumerated() {
+      let name = page.name
       var member = lead
       (member.id, member.name, member.lead, member.team) = ("\(lead.id)-\(index)", name, lead.id, false)
       (member.working, member.waiting, member.queued, member.createdAtMs, member.lastActivityMs) = (true, false, 0, now, now)
       let branch = settle(&member, in: name)
       chats[member.id] = Chat(agents: [], busy: true, epoch: "demo", full: true, hasEarlier: false, items: [
-        item(1, .user(.init(images: 0, text: "Écris la \(name.lowercased())."))),
-        item(2, .tool(tool(.edit, "Edit", "src/pages/\(name.split(separator: " ").last ?? "page").astro", .running))),
+        item(1, .user(.init(images: 0, text: page.ask))),
+        item(2, .tool(tool(.edit, "Edit", "src/pages/\(page.file).astro", .running))),
       ], removed: [], requests: [], revision: 1, state: .ready)
       (since[member.id], step[member.id]) = (now, LiveStep(action: .edit, text: name))
       sessions.append(member)
@@ -718,15 +723,15 @@ public actor DemoServer: Wire {
       let id = member.id
       _ = Task {
         try await Task.sleep(for: pace * (12 + 8 * index))
-        finish(id, "La \(name.lowercased()) est prête, dans un commit de sa branche.")
+        finish(id, page.ready)
         try await Task.sleep(for: pace * 2)
         guard chats[lead.id] != nil else { return }
-        let notice = QueuedMessage(atMs: now, id: "\(id)-fin", text: "Merja : « \(name) » a rendu la main (branche \(branch)).")
+        let notice = QueuedMessage(atMs: now, id: "\(id)-fin", text: "Merja : « \(name) » a rendu la main (branche \(branch)).") // fr : message écrit par l’agent dans la conversation
         line(lead.id) { $0.items.append(notice) }
         next(lead.id)
       }
     }
-    try await speak(lead.id, "Je confie deux pages à deux agents, chacun dans sa copie du projet. Je relis leur travail dès qu’ils ont fini.")
+    try await speak(lead.id, tr("Je confie deux pages à deux agents, chacun dans sa copie du projet. Je relis leur travail dès qu’ils ont fini."))
   }
 
   /// Un second compte, pour que le conseil ait un choix à faire.
@@ -734,7 +739,7 @@ public actor DemoServer: Wire {
     if let declared { return declared }
     var accounts = try load("accounts", Accounts.self)
     if var second = accounts.accounts.first(where: { $0.tool == .claude }) {
-      (second.id, second.label, second.default, second.plan) = ("claude-atelier", "Atelier", false, "pro")
+      (second.id, second.label, second.default, second.plan) = ("claude-atelier", tr("Atelier"), false, "pro")
       accounts.accounts.insert(second, at: 1)
     }
     if let codex = accounts.accounts.firstIndex(where: { $0.tool == .codex }) { accounts.accounts[codex].login = .loggedIn }
@@ -808,7 +813,7 @@ public actor DemoServer: Wire {
     guard let chat = chats[id] else {
       return (try? load("screen-\(id)", Screen.self).screen).map { String(decoding: $0, as: UTF8.self) + " " } ?? Self.shell
     }
-    var lines = ["", "\u{1b}[1mDémonstration\u{1b}[0m \u{1b}[2mrien n’est exécuté\u{1b}[0m", ""]
+    var lines = ["", "\u{1b}[1m\(tr("Démonstration"))\u{1b}[0m \u{1b}[2m\(tr("rien n’est exécuté"))\u{1b}[0m", ""]
     for item in chat.items {
       switch item.content {
       case .user(let said): lines += Self.wrap(said.text, columns, "\u{1b}[36m>\u{1b}[0m") + [""]
@@ -847,12 +852,12 @@ public actor DemoServer: Wire {
     let text = String(decoding: data, as: UTF8.self)
     if text == "\r", desk.doors[id] != nil {
       openDoor(id)
-      write("\r\nConnexion réussie\r\n")
+      write("\r\n\(tr("Connexion réussie"))\r\n")
     } else if text == "\r" {
       let line = typed[id] ?? ""
       typed[id] = ""
       let next = chats[id] == nil ? Self.shell : Self.prompt
-      write(line.isEmpty ? "\r\n\(next)" : "\r\n\u{1b}[2mDémonstration : « \(line) » n’a pas été exécuté\u{1b}[0m\r\n\(next)")
+      write(line.isEmpty ? "\r\n\(next)" : "\r\n\u{1b}[2m\(tr("Démonstration : « \(line) » n’a pas été exécuté"))\u{1b}[0m\r\n\(next)")
     } else if text == "\u{7f}" {
       if typed[id]?.isEmpty == false {
         typed[id]?.removeLast()
@@ -878,7 +883,7 @@ private actor DemoVisit {
     case "/tarifs": site.replacingOccurrences(of: "data-page=\"accueil\"", with: "data-page=\"tarifs\"")
     default: nil
     }
-    let body = Data((page ?? "Introuvable").utf8)
+    let body = Data((page ?? tr("Introuvable")).utf8)
     let head = "HTTP/1.1 \(page == nil ? "404 Not Found" : "200 OK")\r\nContent-Type: \(page == nil ? "text/plain" : "text/html"); charset=utf-8\r\nContent-Length: \(body.count)\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n"
     return Data(head.utf8) + body
   }

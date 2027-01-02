@@ -28,7 +28,7 @@ struct AskCard: View {
             Text(ask.session.name).font(.subheadline.weight(.semibold)).lineLimit(typeSize.isAccessibilitySize ? 2 : 1).layoutPriority(1)
             if !typeSize.isAccessibilitySize { Text(store.place(of: ask.session)).font(.subheadline).foregroundStyle(Ink.soft).lineLimit(1) }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
+            Image(systemName: "chevron.forward").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
           }
           .contentShape(.rect)
         }
@@ -40,7 +40,7 @@ struct AskCard: View {
       case .folder(let body): Folder(path: body.path, tool: ask.session.toolName)
       case .questions(let body):
         if ask.request.terminal { Asked(questions: body.questions) } else { QuestionForm(questions: body.questions, isSending: isSending) { answer($0, allows: false) } }
-      case .unknown: Text("Cette demande vient d’un agent plus récent. Répondez-y dans le terminal, ou mettez Merja à jour.").font(.subheadline)
+      case .unknown: Text(tr("Cette demande vient d’un agent plus récent. Répondez-y dans le terminal, ou mettez Merja à jour.")).font(.subheadline)
       }
       if ask.request.terminal { inTerminal } else if !content.choices.isEmpty { buttons(content) }
     }
@@ -70,8 +70,8 @@ struct AskCard: View {
   /// Rien ne se répond d'ici : le chemin pour y aller.
   private var inTerminal: some View {
     VStack(alignment: .leading, spacing: 10) {
-      Text("Cette demande se règle dans le terminal.").font(.footnote).foregroundStyle(Ink.soft)
-      Button { model.openTerminal(ask.session.id) } label: { Text("Répondre dans le terminal").frame(maxWidth: .infinity) }
+      Text(tr("Cette demande se règle dans le terminal.")).font(.footnote).foregroundStyle(Ink.soft)
+      Button { model.openTerminal(ask.session.id) } label: { Text(tr("Répondre dans le terminal")).frame(maxWidth: .infinity) }
         .prominent().controlSize(.large)
     }
   }
@@ -109,12 +109,12 @@ struct AskCard: View {
             ForEach(others) { choice in
               Button { choose(choice) } label: {
                 Text(choice.effect.label(matter))
-                if let scope = choice.scope { Text("S’applique à \(scope)") }
+                if let scope = choice.scope { Text(tr("S’applique à \(scope)")) }
               }
             }
           } label: { Image(systemName: "ellipsis").frame(width: 22, height: 22) }
             .buttonStyle(.glass).buttonBorderShape(.circle)
-            .accessibilityLabel("Autres réponses")
+            .accessibilityLabel(tr("Autres réponses"))
         }
       }
       .controlSize(.large)
@@ -191,7 +191,7 @@ private struct Approval: View {
         }
         .padding(12)
         .background(Ink.sunken, in: .rect(cornerRadius: 14))
-        if isLong(subject), !isWhole { Button("Tout afficher") { withAnimation(.snappy) { isWhole = true } }.font(.footnote.weight(.semibold)) }
+        if isLong(subject), !isWhole { Button(tr("Tout afficher")) { withAnimation(.snappy) { isWhole = true } }.font(.footnote.weight(.semibold)) }
       }
       if tool.files.count == 1, let file = tool.files.first, !file.patch.isEmpty { DiffView(patch: file.patch, limit: 6) } else {
         ForEach(tool.files, id: \.path) { FileChangeRow(file: $0) }
@@ -226,12 +226,12 @@ private struct Plan: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
-      Text("Suivre ce plan ?").font(.title3.weight(.semibold))
+      Text(tr("Suivre ce plan ?")).font(.title3.weight(.semibold))
       MarkdownView(text: text, size: .small).fixedSize(horizontal: false, vertical: true)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         .frame(maxHeight: Self.room, alignment: .top).clipped()
         .mask(LinearGradient(stops: [.init(color: .black, location: isCut ? 0.7 : 1), .init(color: isCut ? .clear : .black, location: 1)], startPoint: .top, endPoint: .bottom))
-      if isCut { Button("Lire le plan en entier", action: read).font(.subheadline.weight(.medium)) }
+      if isCut { Button(tr("Lire le plan en entier"), action: read).font(.subheadline.weight(.medium)) }
     }
   }
 }
@@ -244,8 +244,8 @@ private struct PlanSheet: View {
     NavigationStack {
       ScrollView { MarkdownView(text: text).padding(20).frame(maxWidth: .infinity, alignment: .leading) }
         .background(Ink.page)
-        .navigationTitle("Plan proposé").toolbarTitleDisplayMode(.inline)
-        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fermer", systemImage: "xmark") { dismiss() } } }
+        .navigationTitle(tr("Plan proposé")).toolbarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .cancellationAction) { Button(tr("Fermer"), systemImage: "xmark") { dismiss() } } }
     }
     .presentationDetents([.medium, .large])
   }
@@ -257,9 +257,9 @@ private struct Folder: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
-      Text("Travailler dans ce dossier ?").font(.title3.weight(.semibold))
+      Text(tr("Travailler dans ce dossier ?")).font(.title3.weight(.semibold))
       Text(path).font(.footnote.monospaced()).padding(12).frame(maxWidth: .infinity, alignment: .leading).background(Ink.sunken, in: .rect(cornerRadius: 14))
-      Text("\(tool) pourra y lire et modifier des fichiers. Un dossier peut aussi contenir des réglages qui lancent du code : n’approuvez que ceux que vous connaissez.")
+      Text(tr("\(tool) pourra y lire et modifier des fichiers. Un dossier peut aussi contenir des réglages qui lancent du code : n’approuvez que ceux que vous connaissez."))
         .font(.footnote).foregroundStyle(Ink.soft)
     }
   }
@@ -279,23 +279,23 @@ struct QuestionForm: View {
     if questions.indices.contains(at) {
       let question = questions[at]
       VStack(alignment: .leading, spacing: 12) {
-        if questions.count > 1 { Text("Question \(at + 1) sur \(questions.count)").font(.footnote).foregroundStyle(Ink.soft).monospacedDigit().contentTransition(.numericText()) }
+        if questions.count > 1 { Text(tr("Question \(at + 1) sur \(questions.count)")).font(.footnote).foregroundStyle(Ink.soft).monospacedDigit().contentTransition(.numericText()) }
         Text(question.question).font(.title3.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
-        if question.multiple { Text("Plusieurs réponses possibles").font(.footnote).foregroundStyle(Ink.soft) }
+        if question.multiple { Text(tr("Plusieurs réponses possibles")).font(.footnote).foregroundStyle(Ink.soft) }
         ForEach(question.options, id: \.label) { option(question, $0) }
         if question.freeText || question.options.isEmpty {
           let text = Binding { written[question.id] ?? "" } set: { written[question.id] = $0 }
           Group {
-            if question.secret { SecureField("Votre réponse", text: text, prompt: .hint("Votre réponse")) } else { TextField("Votre réponse", text: text, prompt: .hint(question.options.isEmpty ? "Votre réponse" : "Autre réponse"), axis: .vertical).lineLimit(1...5) }
+            if question.secret { SecureField(tr("Votre réponse"), text: text, prompt: .hint(tr("Votre réponse"))) } else { TextField(tr("Votre réponse"), text: text, prompt: .hint(question.options.isEmpty ? tr("Votre réponse") : tr("Autre réponse")), axis: .vertical).lineLimit(1...5) }
           }
           .focused($isWriting).padding(12).background(Ink.sunken, in: .rect(cornerRadius: 14))
         }
         GlassEffectContainer(spacing: 10) {
           HStack(spacing: 10) {
-            if at > 0 { Button("Précédente", systemImage: "chevron.left") { step(-1) }.labelStyle(.iconOnly).buttonStyle(.glass).buttonBorderShape(.circle) } else {
-              Button { send(.dismiss) } label: { Text("Ne pas répondre").lineLimit(1).minimumScaleFactor(0.75) }.buttonStyle(.glass).layoutPriority(1)
+            if at > 0 { Button(tr("Précédente"), systemImage: "chevron.backward") { step(-1) }.labelStyle(.iconOnly).buttonStyle(.glass).buttonBorderShape(.circle) } else {
+              Button { send(.dismiss) } label: { Text(tr("Ne pas répondre")).lineLimit(1).minimumScaleFactor(0.75) }.buttonStyle(.glass).layoutPriority(1)
             }
-            Button(action: next) { Text(at + 1 < questions.count ? "Suivante" : "Répondre").lineLimit(1).minimumScaleFactor(0.75).frame(maxWidth: .infinity) }
+            Button(action: next) { Text(at + 1 < questions.count ? tr("Suivante") : tr("Répondre")).lineLimit(1).minimumScaleFactor(0.75).frame(maxWidth: .infinity) }
               .prominent().disabled(answers(question).isEmpty)
           }
           .controlSize(.large).font(.body.weight(.semibold))

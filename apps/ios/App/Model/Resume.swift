@@ -29,9 +29,10 @@ enum Resume {
   private static func tell(_ outcome: WristOutcome, _ text: String, _ session: String, _ link: String, _ name: String) async {
     let content = UNMutableNotificationContent()
     let unsure = outcome == .uncertain
-    content.title = unsure ? "Envoi incertain" : "Message non envoyé"
+    content.title = unsure ? tr("Envoi incertain") : tr("Message non envoyé")
     content.subtitle = name
-    content.body = "« \(text) »\n\(unsure ? "Vérifiez la conversation avant de renvoyer" : outcome.words). Le texte est gardé dans Merja."
+    let why = unsure ? tr("Vérifiez la conversation avant de renvoyer") : outcome.words
+    content.body = tr("« \(text) »\n\(why). Le texte est gardé dans Merja.")
     content.sound = SoundSettings.current.notification(.error)
     content.threadIdentifier = link
     content.userInfo = ["link": link, "session": session, "name": name, "failed": true]

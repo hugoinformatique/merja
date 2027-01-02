@@ -12,7 +12,7 @@ struct HomeView: View {
         ScrollView {
           VStack(alignment: .leading, spacing: 8) {
             // Un message en attente le dit déjà : pas deux fois la même chose sur un petit écran.
-            if model.unreachable, model.unsettled.isEmpty { Warning(text: "iPhone injoignable", symbol: "iphone.slash") }
+            if model.unreachable, model.unsettled.isEmpty { Warning(text: tr("iPhone injoignable"), symbol: "iphone.slash") }
             if let trouble = model.state?.trouble { Warning(text: trouble, symbol: "exclamationmark.triangle") }
             ForEach(model.unsettled) { PendingRow(item: $0) }
             if let sessions = model.state?.sessions, let first = sessions.first {
@@ -36,9 +36,9 @@ struct HomeView: View {
   }
 
   private var empty: String {
-    guard let state = model.state else { return "Ouvrez Merja sur l’iPhone" }
-    if state.server == nil { return "Reliez un serveur dans Merja sur l’iPhone" }
-    return "Aucune session ouverte"
+    guard let state = model.state else { return tr("Ouvrez Merja sur l’iPhone") }
+    if state.server == nil { return tr("Reliez un serveur dans Merja sur l’iPhone") }
+    return tr("Aucune session ouverte")
   }
 }
 
@@ -70,7 +70,7 @@ private struct Featured: View {
 
 extension WristSession {
   /// L'état dit sous le nom.
-  var words: String { resumes == true ? Session.resuming.lowercased() : mood?.words ?? "au repos" }
+  var words: String { resumes == true ? Session.resuming.lowercased() : mood?.words ?? tr("au repos") }
 }
 
 private struct SessionRow: View {
@@ -136,10 +136,10 @@ private struct PendingRow: View {
 
   private var title: String {
     switch item.stage {
-    case .sending: "Envoi"
-    case .waiting: "Attend l’iPhone"
-    case .done(.uncertain): "Envoi incertain"
-    case .done: "Non envoyé"
+    case .sending: tr("Envoi")
+    case .waiting: tr("Attend l’iPhone")
+    case .done(.uncertain): tr("Envoi incertain")
+    case .done: tr("Non envoyé")
     }
   }
 }
@@ -150,8 +150,8 @@ struct MicButton: View {
   var session: WristSession
 
   var body: some View {
-    TextFieldLink(prompt: Text("Votre message")) {
-      Label(session.ask?.question == nil ? "Parler" : "Répondre", systemImage: "mic.fill")
+    TextFieldLink(prompt: Text(tr("Votre message"))) {
+      Label(session.ask?.question == nil ? tr("Parler") : tr("Répondre"), systemImage: "mic.fill")
         .font(.title3.weight(.semibold))
         .frame(maxWidth: .infinity, minHeight: 36)
     } onSubmit: { text in
@@ -160,6 +160,6 @@ struct MicButton: View {
     .buttonStyle(.borderedProminent)
     .card()
     .tint(Ink.action)
-    .accessibilityLabel(session.ask?.question == nil ? "Parler à \(session.name)" : "Répondre à \(session.name)")
+    .accessibilityLabel(session.ask?.question == nil ? tr("Parler à \(session.name)") : tr("Répondre à \(session.name)"))
   }
 }

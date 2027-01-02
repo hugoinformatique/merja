@@ -46,14 +46,14 @@ private struct UpdateAlert: ViewModifier {
 
   func body(content: Content) -> some View {
     content.alert(
-      "Merja \(update.available?.version ?? "") est disponible",
+      tr("Merja \(update.available?.version ?? "") est disponible"),
       isPresented: Binding { update.isAnnounced && isFree } set: { if !$0, isFree { update.isAnnounced = false } }
     ) {
-      Button("Mettre à jour") { Task { await update.open() } }
-      Button("Plus tard", role: .cancel) { update.postpone() }
+      Button(tr("Mettre à jour")) { Task { await update.open() } }
+      Button(tr("Plus tard"), role: .cancel) { update.postpone() }
     } message: {
       let summary = update.available?.summary.map { "\($0)\n\n" } ?? ""
-      Text("\(summary)Vous avez la \(UpdateWatch.installed). La mise à jour se fait dans TestFlight.")
+      Text(tr("\(summary)Vous avez la \(UpdateWatch.installed). La mise à jour se fait dans TestFlight."))
     }
   }
 }
@@ -65,12 +65,12 @@ private struct Tabs: View {
   var body: some View {
     @Bindable var model = model
     TabView(selection: $model.tab) {
-      Tab("Agents", image: "merja.drops", value: AppTab.agents) { AgentsView() }
+      Tab(tr("Agents"), image: "merja.drops", value: AppTab.agents) { AgentsView() }
         .badge(store.asks.count)
-      Tab("Projets", systemImage: "folder", value: AppTab.projects) { ProjectsView() }
-      Tab("Relectures", systemImage: "arrow.triangle.pull", value: AppTab.pulls) { PullsView() }
+      Tab(tr("Projets"), systemImage: "folder", value: AppTab.projects) { ProjectsView() }
+      Tab(tr("Relectures"), systemImage: "arrow.triangle.pull", value: AppTab.pulls) { PullsView() }
         .badge(store.pulls.map { PullGroups($0).asked.count } ?? 0)
-      Tab("Consommation", systemImage: "gauge.with.dots.needle.50percent", value: AppTab.usage) { UsageView() }
+      Tab(tr("Consommation"), systemImage: "gauge.with.dots.needle.50percent", value: AppTab.usage) { UsageView() }
     }
     // Repliée en descendant, la barre le restait au retour d'une conversation : iOS garde cet état tant qu'on ne
     // remonte pas la liste, même après l'avoir cachée. La tenir ouverte sous un écran empilé la remet à neuf.
@@ -96,13 +96,13 @@ private struct AskAccessory: View {
           }
           Spacer(minLength: 8)
           if store.asks.count > 1 { Text("\(store.asks.count)").font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Ink.warn) }
-          Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Ink.soft)
+          Image(systemName: "chevron.forward").font(.caption.weight(.semibold)).foregroundStyle(Ink.soft)
         }
         .padding(.horizontal, 16)
         .contentShape(.rect)
       }
       .buttonStyle(.plain)
-      .accessibilityHint("Ouvre la demande")
+      .accessibilityHint(tr("Ouvre la demande"))
     }
   }
 }
@@ -126,7 +126,7 @@ struct TroubleBanner: View {
         .onTapGesture { model.trouble = nil }
         .gesture(DragGesture(minimumDistance: 8).onEnded { if $0.translation.height < 0 { model.trouble = nil } })
         .accessibilityAddTraits(.isButton)
-        .accessibilityHint("Touchez pour fermer")
+        .accessibilityHint(tr("Touchez pour fermer"))
         .task(id: trouble) {
           AccessibilityNotification.Announcement("\(trouble.what). \(trouble.fix)").post()
           try? await Task.sleep(for: .seconds(6))
@@ -166,12 +166,12 @@ private struct LockView: View {
   var body: some View {
     VStack(spacing: 24) {
       DropMark(mood: .working, size: 72)
-      Button("Déverrouiller Merja") { Task { await unlock() } }.prominent().controlSize(.large)
+      Button(tr("Déverrouiller Merja")) { Task { await unlock() } }.prominent().controlSize(.large)
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(Ink.page)
     .task { await unlock() }
   }
 
-  private func unlock() async { if await Guard.confirm("Ouvrir Merja") { model.isLocked = false } }
+  private func unlock() async { if await Guard.confirm(tr("Ouvrir Merja")) { model.isLocked = false } }
 }

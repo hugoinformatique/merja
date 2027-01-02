@@ -27,7 +27,7 @@ struct SessionScreen: View {
         .frame(maxWidth: .infinity, alignment: .leading)
       }
     } else {
-      Text("Cette session n’est plus là").foregroundStyle(Ink.soft)
+      Text(tr("Cette session n’est plus là")).foregroundStyle(Ink.soft)
     }
   }
 }
@@ -52,7 +52,7 @@ private struct Demand: View {
         .card()
         .tint(reply.allows ? Ink.accent : Ink.danger)
       }
-      if ask.onPhone { Label("Sur l’iPhone", systemImage: "iphone").font(.body.weight(.semibold)).foregroundStyle(Ink.warn) }
+      if ask.onPhone { Label(tr("Sur l’iPhone"), systemImage: "iphone").font(.body.weight(.semibold)).foregroundStyle(Ink.warn) }
     }
   }
 }

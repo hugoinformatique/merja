@@ -3,7 +3,7 @@ import Foundation
 extension Account {
   /// Le nom sous lequel l'app désigne ce compte.
   /// Le compte d'origine porte le nom de l'outil tant qu'on ne l'a pas renommé : il se dit « Principal ».
-  public var shownName: String { `default` && label == tool.name ? "Principal" : label }
+  public var shownName: String { `default` && label == tool.name ? tr("Principal") : label }
   /// Un compte d'origine est celui de la CLI : Merja ne l'oublie pas.
   public var canForget: Bool { !`default` }
 }
@@ -32,8 +32,8 @@ extension Advisor {
 
   /// Quand une fenêtre se renouvelle. Une fenêtre absente est dite inconnue, jamais vide ni pleine.
   public static func renewal(resetsAtMs: Int?, renewed: Bool, now: Date = .now, zone: TimeZone = .current) -> String {
-    if renewed { return "vient de se renouveler" }
-    return resetsAtMs.map { "se renouvelle \(Format.when(ms: $0, now: now, zone: zone))" } ?? "renouvellement inconnu"
+    if renewed { return tr("vient de se renouveler") }
+    return resetsAtMs.map { tr("se renouvelle \(Format.when(ms: $0, now: now, zone: zone))") } ?? tr("renouvellement inconnu")
   }
 }
 
@@ -43,14 +43,16 @@ extension Advisor.Advice {
 
   /// Pourquoi ce compte, en une phrase.
   public func words(now: Date = .now, zone: TimeZone = .current) -> String {
-    let others = "Les autres comptes sont à leur limite"
+    let others = tr("Les autres comptes sont à leur limite")
     return switch reason {
-    case .blocked(let until): until.map { "À sa limite, de retour \(Format.when(ms: $0, now: now, zone: zone))" } ?? "À sa limite, retour à une heure inconnue"
+    case .blocked(let until): until.map { tr("À sa limite, de retour \(Format.when(ms: $0, now: now, zone: zone))") } ?? tr("À sa limite, retour à une heure inconnue")
     case .expiring(let minutes, let at, let rest):
-      "\(Format.percent(rest))\(minutes == Advisor.fiveHours ? "" : " sur 7 jours") seraient perdus dans \(Format.delay(ms: at - Format.ms(now)))"
-    case .unknown: only ? others : "Limites encore inconnues"
-    case .room(let rest): only ? others : "Le plus de marge, reste \(Format.percent(rest))"
-    case .least(let rest): only ? others : "Presque plein, reste \(Format.percent(rest))"
+      minutes == Advisor.fiveHours
+        ? tr("\(Format.percent(rest)) seraient perdus dans \(Format.delay(ms: at - Format.ms(now)))")
+        : tr("\(Format.percent(rest)) sur 7 jours seraient perdus dans \(Format.delay(ms: at - Format.ms(now)))")
+    case .unknown: only ? others : tr("Limites encore inconnues")
+    case .room(let rest): only ? others : tr("Le plus de marge, reste \(Format.percent(rest))")
+    case .least(let rest): only ? others : tr("Presque plein, reste \(Format.percent(rest))")
     }
   }
 }
@@ -59,9 +61,9 @@ extension Format {
   /// « 50 min », « 4 h 05 », « 2 j 3 h ».
   public static func delay(ms: Int) -> String {
     let minutes = max(1, Int((Double(ms) / 60_000).rounded()))
-    if minutes < 60 { return "\(minutes) min" }
+    if minutes < 60 { return tr("\(minutes) min") }
     let hours = minutes / 60
-    if hours < 24 { return "\(hours) h \(minutes % 60 < 10 ? "0" : "")\(minutes % 60)" }
-    return "\(hours / 24) j \(hours % 24) h"
+    if hours < 24 { return tr("\(hours) h \(two(minutes % 60))") }
+    return tr("\(hours / 24) j \(hours % 24) h")
   }
 }

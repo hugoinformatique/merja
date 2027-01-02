@@ -5,7 +5,7 @@ public enum Saved {
   public static func inside(_ path: String, _ project: String) -> Bool { path == project || path.hasPrefix("\(project)/") }
 
   private static func plain(_ text: String) -> String {
-    text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Format.french)
+    text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Tongue.current.locale)
   }
 
   /// Celles du projet d'abord, puis celles de partout ; celles d'un autre projet ne sont pas proposées.

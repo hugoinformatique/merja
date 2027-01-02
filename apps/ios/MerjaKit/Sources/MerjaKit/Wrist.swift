@@ -104,9 +104,9 @@ public enum WristOutcome: Codable, Hashable, Sendable {
 
   public var words: String {
     switch self {
-    case .sent: "Envoyé"
-    case .queued: "Mis à la suite"
-    case .uncertain: "Envoi incertain : vérifiez la conversation"
+    case .sent: tr("Envoyé")
+    case .queued: tr("Mis à la suite")
+    case .uncertain: tr("Envoi incertain : vérifiez la conversation")
     case .refused(let why), .notSent(let why): why
     }
   }

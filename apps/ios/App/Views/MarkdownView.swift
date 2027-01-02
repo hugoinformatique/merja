@@ -68,7 +68,7 @@ struct MarkdownView: View {
       switch mark {
       case .bullet: Circle().fill(.secondary).frame(width: 4.5, height: 4.5).alignmentGuide(.firstTextBaseline) { $0[.bottom] + 4 }.accessibilityHidden(true)
       case .number(let number): Text("\(number).").monospacedDigit().foregroundStyle(Ink.soft)
-      case .task(let done): Image(systemName: done ? "checkmark.circle.fill" : "circle").foregroundStyle(done ? Ink.ok : Ink.soft).accessibilityLabel(done ? "Fait" : "À faire")
+      case .task(let done): Image(systemName: done ? "checkmark.circle.fill" : "circle").foregroundStyle(done ? Ink.ok : Ink.soft).accessibilityLabel(done ? tr("Fait") : tr("À faire"))
       }
     }
   }
@@ -81,9 +81,9 @@ private struct CodeBlock: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       HStack {
-        Text(language ?? "texte").font(.caption).foregroundStyle(Ink.soft)
+        Text(language ?? tr("texte")).font(.caption).foregroundStyle(Ink.soft)
         Spacer()
-        CopyButton(text: text, label: "Copier le code").font(.caption).foregroundStyle(Ink.soft).frame(minWidth: 44, minHeight: 32)
+        CopyButton(text: text, label: tr("Copier le code")).font(.caption).foregroundStyle(Ink.soft).frame(minWidth: 44, minHeight: 32)
       }
       .padding(.leading, 12)
       ScrollView(.horizontal, showsIndicators: false) {

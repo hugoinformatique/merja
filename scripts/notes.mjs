@@ -15,6 +15,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const FILE = process.env.MERJA_NOTES ?? `${root}releases/notes.json`;
 
 const KINDS = { new: "Nouveautés", better: "Amélioré", fixed: "Corrigé", security: "Sécurité" };
+const KINDS_EN = { new: "What’s new", better: "Improved", fixed: "Fixed", security: "Security" };
 // « mac » veut dire l'app d'ordinateur, Windows compris. Un troisième nom ferait écarter toute l'annonce par les
 // apps déjà installées, qui ne lisent que ces deux-là.
 const PLATFORMS = ["mac", "iphone"];
@@ -58,7 +59,7 @@ function problems(releases) {
   let previous;
   for (const [index, release] of releases.entries()) {
     const where = release?.version ?? `version n° ${index + 1}`;
-    keys(release ?? {}, ["version", "date", "title", "items"], where);
+    keys(release ?? {}, ["version", "date", "title", "items", "en"], where);
     const version = numbers(release?.version);
     if (!version) found.push(`${where} : numéro attendu en X.Y.Z`);
     else if (previous && !older(version, previous)) {
@@ -75,6 +76,10 @@ function problems(releases) {
       found.push(`${where} : de 1 à 30 éléments`);
       continue;
     }
+    text(release.en?.title, 100, `${where}, titre anglais`, true);
+    if (release.en?.items?.length !== items.length) {
+      found.push(`${where} : autant d'éléments en anglais qu'en français`);
+    }
     for (const [at, item] of items.entries()) {
       const here = `${where}, élément ${at + 1}`;
       keys(item ?? {}, ["kind", "on", "title", "body", "open"], here);
@@ -88,6 +93,10 @@ function problems(releases) {
         found.push(`${here}, titre : six mots au plus`);
       }
       text(item?.body, 160, `${here}, texte`);
+      // L'anglais, au même rang. Les apps d'avant la 1.4 ignorent ce champ.
+      const english = release.en?.items?.[at];
+      text(english?.title, 60, `${here}, titre anglais`, true);
+      text(english?.body, 160, `${here}, texte anglais`);
       if (item?.open !== undefined && !/^[a-z-]{1,40}$/.test(item.open)) {
         found.push(`${here} : « open » est un nom en minuscules`);
       }
@@ -96,17 +105,24 @@ function problems(releases) {
   return found;
 }
 
-function markdown(release) {
-  const parts = [release.title];
-  for (const [kind, heading] of Object.entries(KINDS)) {
-    const items = release.items.filter((item) => item.kind === kind);
-    if (!items.length) continue;
-    const lines = items.map((item) => {
-      const only = item.on.length === 1 ? ` (${item.on[0] === "mac" ? "ordinateur" : "iPhone"})` : "";
-      return `- **${item.title}**${only} : ${item.body}`;
+function sections(items, kinds, computer, colon) {
+  return Object.entries(kinds).flatMap(([kind, heading]) => {
+    const lines = items.filter((item) => item.kind === kind).map((item) => {
+      const only = item.on.length === 1 ? ` (${item.on[0] === "mac" ? computer : "iPhone"})` : "";
+      return `- **${item.title}**${only}${colon} ${item.body}`;
     });
-    parts.push(`## ${heading}\n\n${lines.join("\n")}`);
-  }
+    return lines.length ? [`## ${heading}\n\n${lines.join("\n")}`] : [];
+  });
+}
+
+function markdown(release) {
+  const english = release.items.map((item, at) => ({ ...item, ...release.en.items[at] }));
+  const parts = [
+    release.title,
+    ...sections(release.items, KINDS, "ordinateur", " :"),
+    release.en.title,
+    ...sections(english, KINDS_EN, "computer", ":"),
+  ];
   parts.push(readFileSync(`${root}.github/release-notes.md`, "utf8").trim());
   return `${parts.join("\n\n")}\n`;
 }

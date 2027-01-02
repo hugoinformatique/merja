@@ -14,21 +14,21 @@ struct ConfigView: View {
 
   var body: some View {
     List {
-      Picker("Type de réglages", selection: $isOnInstructions) {
+      Picker(tr("Type de réglages"), selection: $isOnInstructions) {
         Text("MCP").tag(false)
-        Text("Consignes").tag(true)
+        Text(tr("Consignes")).tag(true)
       }
       .pickerStyle(.segmented).bare()
       if isOnInstructions { Loaded(value: files, failure: failure, retry: read, content: instructions) } else { Loaded(value: servers, failure: failure, retry: read, content: list) }
     }
-    .page().navigationTitle("MCP et consignes").toolbarTitleDisplayMode(.inline)
+    .page().navigationTitle(tr("MCP et consignes")).toolbarTitleDisplayMode(.inline)
     .refreshable { await read() }
     .task { await read() }
     .signIn($door, store: store) { await look(again: true) }
   }
 
   @ViewBuilder private func list(_ servers: McpServers) -> some View {
-    if servers.servers.isEmpty { Quiet(title: "Aucun serveur MCP", message: "Un serveur MCP donne à vos agents un outil de plus, par exemple un agenda. Demandez à l’agent d’en ajouter un, puis revenez ici.").bare() }
+    if servers.servers.isEmpty { Quiet(title: tr("Aucun serveur MCP"), message: tr("Un serveur MCP donne à vos agents un outil de plus, par exemple un agenda. Demandez à l’agent d’en ajouter un, puis revenez ici.")).bare() }
     ForEach([Scope.user, .plugin, .local, .project, .unknown], id: \.self) { scope in
       let mine = servers.servers.filter { $0.scope == scope }
       if !mine.isEmpty {
@@ -36,20 +36,20 @@ struct ConfigView: View {
       }
     }
     if let others = check?.others(than: servers.servers), !others.isEmpty {
-      Section { ForEach(others, id: \.self) { one in row(one.name, account(one.accountId, one.tool), one) } } header: { SectionTitle("Fournis par votre compte ou une extension") }.listRowBackground(Ink.card)
+      Section { ForEach(others, id: \.self) { one in row(one.name, account(one.accountId, one.tool), one) } } header: { SectionTitle(tr("Fournis par votre compte ou une extension")) }.listRowBackground(Ink.card)
     }
     if let check {
       Section {
-        if check.checking { HStack(spacing: 10) { ProgressView(); Text("Vérification des connexions") } } else { Button("Vérifier maintenant") { Task { await look(again: true) } } }
-      } footer: { if let at = check.checkedAtMs, !check.checking { Note("Vérifié \(Format.when(ms: at))") } }.listRowBackground(Ink.card)
+        if check.checking { HStack(spacing: 10) { ProgressView(); Text(tr("Vérification des connexions")) } } else { Button(tr("Vérifier maintenant")) { Task { await look(again: true) } } }
+      } footer: { if let at = check.checkedAtMs, !check.checking { Note(tr("Vérifié \(Format.when(ms: at))")) } }.listRowBackground(Ink.card)
     }
-    ForEach(servers.problems, id: \.path) { Text("Un fichier n’a pas pu être lu : \($0.path)").font(.footnote).foregroundStyle(Ink.soft).bare() }
+    ForEach(servers.problems, id: \.path) { Text(tr("Un fichier n’a pas pu être lu : \($0.path)")).font(.footnote).foregroundStyle(Ink.soft).bare() }
   }
 
   private func row(_ server: McpServer, _ health: McpHealth?) -> some View {
     let place = server.projectPath.map(Format.name(of:)) ?? account(server.accountId, server.tool)
     let way = server.command ?? server.origin
-    return row(server.name, [place, way, server.enabled == false ? "désactivé" : nil].compactMap(\.self).joined(separator: ", "), health)
+    return row(server.name, [place, way, server.enabled == false ? tr("désactivé") : nil].compactMap(\.self).joined(separator: ", "), health)
   }
 
   private func row(_ name: String, _ detail: String, _ health: McpHealth?) -> some View {
@@ -61,45 +61,45 @@ struct ConfigView: View {
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .accessibilityElement(children: .combine)
-      if let health, health.state == .needsLogin || health.state == .failed { Button("Se connecter") { door = .mcp(health) }.buttonStyle(.bordered).accessibilityLabel("Se connecter à \(name)") }
+      if let health, health.state == .needsLogin || health.state == .failed { Button(tr("Se connecter")) { door = .mcp(health) }.buttonStyle(.bordered).accessibilityLabel(tr("Se connecter à \(name)")) }
     }
     .padding(.vertical, 2)
   }
 
   @ViewBuilder private func instructions(_ files: [InstructionFile]) -> some View {
-    if files.isEmpty { Quiet(title: "Aucune consigne", message: "Ajoutez un fichier CLAUDE.md ou AGENTS.md pour guider vos agents.").bare() } else {
+    if files.isEmpty { Quiet(title: tr("Aucune consigne"), message: tr("Ajoutez un fichier CLAUDE.md ou AGENTS.md pour guider vos agents.")).bare() } else {
       Section {
         ForEach(files, id: \.id) { file in
           NavigationLink { InstructionView(file: file) } label: {
             VStack(alignment: .leading, spacing: 2) {
-              Text(file.projectPath.map(Format.name(of:)) ?? "Pour tous vos projets").font(.body.weight(.semibold))
-              Text([file.name, file.tool.name, file.modifiedAtMs.map { "modifié \(Format.when(ms: $0))" }].compactMap(\.self).joined(separator: ", ")).font(.subheadline).foregroundStyle(Ink.soft)
+              Text(file.projectPath.map(Format.name(of:)) ?? tr("Pour tous vos projets")).font(.body.weight(.semibold))
+              Text([file.name, file.tool.name, file.modifiedAtMs.map { tr("modifié \(Format.when(ms: $0))") }].compactMap(\.self).joined(separator: ", ")).font(.subheadline).foregroundStyle(Ink.soft)
             }
             .padding(.vertical, 2)
           }
         }
-      } footer: { Note("Ces fichiers se lisent ici. Pour les changer, demandez-le à un agent.") }.listRowBackground(Ink.card)
+      } footer: { Note(tr("Ces fichiers se lisent ici. Pour les changer, demandez-le à un agent.")) }.listRowBackground(Ink.card)
     }
   }
 
   private func title(_ scope: Scope) -> String {
     switch scope {
-    case .user: "Pour tous vos projets"
-    case .project, .local: scope == .project ? "Dans un projet" : "Dans un projet, pour vous seul"
-    case .plugin: "Extensions"
-    case .unknown: "Autres"
+    case .user: tr("Pour tous vos projets")
+    case .project, .local: scope == .project ? tr("Dans un projet") : tr("Dans un projet, pour vous seul")
+    case .plugin: tr("Extensions")
+    case .unknown: tr("Autres")
     }
   }
 
   private func words(_ state: McpState) -> String {
     switch state {
-    case .connected: "Connecté"
-    case .signedIn: "Compte relié"
-    case .needsLogin: "À reconnecter"
-    case .failed: "Ne répond pas"
-    case .pending: "À approuver"
-    case .disabled: "Désactivé"
-    case .unknown: "Non vérifié"
+    case .connected: tr("Connecté")
+    case .signedIn: tr("Compte relié")
+    case .needsLogin: tr("À reconnecter")
+    case .failed: tr("Ne répond pas")
+    case .pending: tr("À approuver")
+    case .disabled: tr("Désactivé")
+    case .unknown: tr("Non vérifié")
     }
   }
 
@@ -151,8 +151,8 @@ private struct InstructionView: View {
       Group {
         if let content {
           VStack(alignment: .leading, spacing: 16) {
-            if content.content.isEmpty { Text("Ce fichier est vide.").foregroundStyle(Ink.soft) } else { MarkdownView(text: content.content) }
-            if content.truncated { Text("Seul le début est affiché. Lisez le reste sur le serveur.").font(.footnote).foregroundStyle(Ink.soft) }
+            if content.content.isEmpty { Text(tr("Ce fichier est vide.")).foregroundStyle(Ink.soft) } else { MarkdownView(text: content.content) }
+            if content.truncated { Text(tr("Seul le début est affiché. Lisez le reste sur le serveur.")).font(.footnote).foregroundStyle(Ink.soft) }
           }
         } else if let failure { FailureView(failure: failure) { await read() } } else { ProgressView().controlSize(.large).padding(.top, 60) }
       }

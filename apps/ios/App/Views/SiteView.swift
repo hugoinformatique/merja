@@ -25,7 +25,7 @@ struct SiteView: View {
       }
       .overlay(alignment: .top) { if browser.isLoading { LoadingLine(value: browser.progress) } }
       .background(Ink.page)
-      .navigationTitle(visit.store.worktrees.place(of: visit.site)).navigationSubtitle("\(visit.site.program), port \(String(visit.site.port))")
+      .navigationTitle(visit.store.worktrees.place(of: visit.site)).navigationSubtitle(tr("\(visit.site.program), port \(String(visit.site.port))"))
       .toolbarTitleDisplayMode(.inline)
       .toolbar { toolbar }
     }
@@ -43,18 +43,18 @@ struct SiteView: View {
   }
 
   @ToolbarContentBuilder private var toolbar: some ToolbarContent {
-    ToolbarItem(placement: .cancellationAction) { Button("Fermer", systemImage: "xmark") { dismiss() } }
+    ToolbarItem(placement: .cancellationAction) { Button(tr("Fermer"), systemImage: "xmark") { dismiss() } }
     if visit.pages.count > 1 {
       ToolbarItem(placement: .topBarTrailing) {
-        Menu("Autres apps du projet", systemImage: "square.on.square") {
-          Picker("App", selection: $visit.site) { ForEach(visit.pages, id: \.port) { Text("\(visit.store.worktrees.place(of: $0)), \(String($0.port))").tag($0) } }
+        Menu(tr("Autres apps du projet"), systemImage: "square.on.square") {
+          Picker(tr("App"), selection: $visit.site) { ForEach(visit.pages, id: \.port) { Text("\(visit.store.worktrees.place(of: $0)), \(String($0.port))").tag($0) } }
         }
       }
     }
     ToolbarItemGroup(placement: .bottomBar) {
-      Button("Page précédente", systemImage: "chevron.backward") { browser.view.goBack() }.disabled(!browser.canGoBack)
-      Button("Page suivante", systemImage: "chevron.forward") { browser.view.goForward() }.disabled(!browser.canGoForward)
-      if browser.isLoading { Button("Arrêter le chargement", systemImage: "xmark") { browser.view.stopLoading() } } else { Button("Recharger", systemImage: "arrow.clockwise") { browser.reload() } }
+      Button(tr("Page précédente"), systemImage: "chevron.backward") { browser.view.goBack() }.disabled(!browser.canGoBack)
+      Button(tr("Page suivante"), systemImage: "chevron.forward") { browser.view.goForward() }.disabled(!browser.canGoForward)
+      if browser.isLoading { Button(tr("Arrêter le chargement"), systemImage: "xmark") { browser.view.stopLoading() } } else { Button(tr("Recharger"), systemImage: "arrow.clockwise") { browser.reload() } }
     }
     ToolbarSpacer(.flexible, placement: .bottomBar)
     ToolbarItem(placement: .bottomBar) { showButton }
@@ -62,7 +62,7 @@ struct SiteView: View {
 
   @ViewBuilder private var showButton: some View {
     if !visit.listeners.isEmpty {
-      Button("Montrer à l’agent", systemImage: "camera.viewfinder") { annotate() }
+      Button(tr("Montrer à l’agent"), systemImage: "camera.viewfinder") { annotate() }
         .disabled(isCapturing || visit.trouble != nil)
     }
   }
@@ -108,11 +108,11 @@ struct SiteRow: View {
       Image(systemName: site.page ? "macwindow" : "curlybraces").foregroundStyle(Ink.soft).frame(width: 24)
       VStack(alignment: .leading, spacing: 1) {
         Text(store.worktrees.place(of: site)).font(.body).lineLimit(1).truncationMode(.middle)
-        Text(site.page ? site.program : "\(site.program), sans page d’accueil").font(.caption).foregroundStyle(Ink.soft).lineLimit(1)
+        Text(site.page ? site.program : tr("\(site.program), sans page d’accueil")).font(.caption).foregroundStyle(Ink.soft).lineLimit(1)
       }
       Spacer(minLength: 8)
       Text(String(site.port)).font(.subheadline).monospacedDigit().foregroundStyle(Ink.soft)
-      Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Ink.soft)
+      Image(systemName: "chevron.forward").font(.caption.weight(.semibold)).foregroundStyle(Ink.soft)
     }
     .contentShape(.rect)
     .accessibilityElement(children: .combine)

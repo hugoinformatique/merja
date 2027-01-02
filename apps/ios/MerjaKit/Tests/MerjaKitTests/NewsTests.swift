@@ -30,6 +30,27 @@ private func versions(_ current: String, _ seen: String?, configured: Bool = tru
     #expect(shown[0].items.allSatisfy { $0.on.contains(.iphone) })
   }
 
+  @Test func theNotesFollowTheTongue() throws {
+    let file = try bundled()
+    let french = ReleaseNotes.list(file)
+    let english = Tongue.$forced.withValue(.en) { ReleaseNotes.list(file) }
+    #expect(french.map(\.version) == english.map(\.version))
+    for (fr, en) in zip(french, english) {
+      #expect(fr.title != en.title, "\(fr.version)")
+      #expect(zip(fr.items, en.items).allSatisfy { $0.body != $1.body && $0.kind == $1.kind && $0.on == $1.on }, "\(fr.version)")
+    }
+  }
+
+  @Test func aCrookedTranslationLeavesTheFrench() {
+    let french = #""version":"0.5.0","date":"2026-01-01","title":"Du neuf","items":[{"kind":"new","on":["iphone"],"title":"A","body":"B."}]"#
+    func title(_ en: String) -> String? {
+      Tongue.$forced.withValue(.en) { ReleaseNotes.announced("{\(french),\"en\":\(en)}", version: "0.5.0")?.title }
+    }
+    #expect(title(#"{"title":"New","items":[{"title":"A","body":"B."}]}"#) == "New")
+    #expect(title(#"{"title":"New","items":[]}"#) == "Du neuf")
+    #expect(title(#"{"title":" ","items":[{"title":"A","body":"B."}]}"#) == "Du neuf")
+  }
+
   @Test func aFirstInstallAnnouncesNothing() {
     #expect(versions("0.4.0", nil, configured: false) == [])
   }

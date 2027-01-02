@@ -14,7 +14,7 @@ nonisolated extension NotifyMode {
 /// Le bouton du centre de contrôle. `LiveActivityIntent` : il s'exécute dans l'app, qui seule sait
 /// s'inscrire auprès des serveurs.
 nonisolated struct NotifyModeIntent: LiveActivityIntent {
-  static let title: LocalizedStringResource = "Changer le mode de notification"
+  static let title: LocalizedStringResource = "Changer le mode de notification" // fr : lu par iOS, traduit dans Localizable.xcstrings
   static let isDiscoverable = false
 
   /// Posé par l'app à son lancement : ce fichier est aussi compilé dans les extensions, qui ne la voient pas.

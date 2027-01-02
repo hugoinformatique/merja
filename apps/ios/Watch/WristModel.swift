@@ -191,12 +191,12 @@ import WatchKit
     case "session", "question", "demande": path = [sample.sessions[0].id]
     case "injoignable":
       unreachable = true
-      outbox = [Outgoing(parcel: WristParcel(server: "demo", session: sample.sessions[0].id, action: .say(""), label: "Ajoute le prix de la révision"), stage: .waiting)]
+      outbox = [Outgoing(parcel: WristParcel(server: "demo", session: sample.sessions[0].id, action: .say(""), label: tr("Ajoute le prix de la révision")), stage: .waiting)]
     case "attente":
       unreachable = true
-      let parcel = WristParcel(server: "demo", session: sample.sessions[0].id, action: .say(""), label: "Ajoute le prix de la révision")
+      let parcel = WristParcel(server: "demo", session: sample.sessions[0].id, action: .say(""), label: tr("Ajoute le prix de la révision"))
       (outbox, sheet) = ([Outgoing(parcel: parcel, stage: .waiting)], parcel)
-    case "envoi": compose("Ajoute le prix de la révision et relance les tests", for: sample.sessions[0])
+    case "envoi": compose(tr("Ajoute le prix de la révision et relance les tests"), for: sample.sessions[0])
     default: break
     }
   }

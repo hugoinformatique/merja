@@ -1,19 +1,31 @@
 import Foundation
 
 /// Où en est une pull request, en une phrase. Ce qui bloque passe avant le reste, comme dans l'app Mac.
-public enum PullStanding: String, Sendable {
-  case merged = "Fusionnée"
-  case closed = "Fermée sans fusion"
-  case draft = "Brouillon"
-  case conflict = "Conflit à régler"
-  case failed = "Vérifications en échec"
-  case changes = "Changements demandés"
-  case running = "Vérifications en cours"
-  case expected = "Attend une relecture"
-  case yours = "Attend votre avis"
-  case approved = "Prête à fusionner"
-  case clear = "Rien ne la bloque"
-  case unknown = "Ouverte"
+public enum PullStanding: RawRepresentable, CaseIterable, Sendable {
+  case merged, closed, draft, conflict, failed, changes, running, expected, yours, approved, clear, unknown
+
+  /// La phrase dans la langue affichée.
+  public var rawValue: String {
+    switch self {
+    case .merged: tr("Fusionnée")
+    case .closed: tr("Fermée sans fusion")
+    case .draft: tr("Brouillon")
+    case .conflict: tr("Conflit à régler")
+    case .failed: tr("Vérifications en échec")
+    case .changes: tr("Changements demandés")
+    case .running: tr("Vérifications en cours")
+    case .expected: tr("Attend une relecture")
+    case .yours: tr("Attend votre avis")
+    case .approved: tr("Prête à fusionner")
+    case .clear: tr("Rien ne la bloque")
+    case .unknown: tr("Ouverte")
+    }
+  }
+
+  public init?(rawValue: String) {
+    guard let found = Self.allCases.first(where: { $0.rawValue == rawValue }) else { return nil }
+    self = found
+  }
 
   public enum Tone: Sendable { case good, bad, plain }
   public var tone: Tone {
@@ -60,17 +72,17 @@ extension PullDetail {
 
   /// Ce qui empêche la fusion, ou ce qui la permet.
   public var mergeSentence: String {
-    if state == .merged { return "Fusionnée dans \(base)" }
-    if state == .closed { return "Fermée sans être fusionnée" }
-    if mergePending { return "Fusion demandée : GitHub la fera dès que ses règles le permettent" }
-    if !canMerge { return "Votre compte n’a pas le droit de fusionner dans ce dépôt" }
+    if state == .merged { return tr("Fusionnée dans \(base)") }
+    if state == .closed { return tr("Fermée sans être fusionnée") }
+    if mergePending { return tr("Fusion demandée : GitHub la fera dès que ses règles le permettent") }
+    if !canMerge { return tr("Votre compte n’a pas le droit de fusionner dans ce dépôt") }
     return switch merge {
-    case .ready, .unstable: "Aucun conflit avec \(base)"
-    case .blocked: "Les règles du dépôt n’autorisent pas encore la fusion"
-    case .behind: "En retard sur \(base), dont les derniers changements manquent ici"
-    case .conflict: "Conflit avec \(base) : les mêmes lignes ont changé des deux côtés"
-    case .draft: "Encore un brouillon, pas prêt à être fusionné"
-    case .unknown: "GitHub calcule encore si la fusion est possible"
+    case .ready, .unstable: tr("Aucun conflit avec \(base)")
+    case .blocked: tr("Les règles du dépôt n’autorisent pas encore la fusion")
+    case .behind: tr("En retard sur \(base), dont les derniers changements manquent ici")
+    case .conflict: tr("Conflit avec \(base) : les mêmes lignes ont changé des deux côtés")
+    case .draft: tr("Encore un brouillon, pas prêt à être fusionné")
+    case .unknown: tr("GitHub calcule encore si la fusion est possible")
     }
   }
 }

@@ -6,17 +6,17 @@ public enum NotifyMode: String, CaseIterable, Sendable {
 
   public var label: String {
     switch self {
-    case .always: "Toujours"
-    case .running: "App ouverte"
-    case .never: "Jamais"
+    case .always: tr("Toujours")
+    case .running: tr("App ouverte")
+    case .never: tr("Jamais")
     }
   }
 
   public var explanation: String {
     switch self {
-    case .always: "Vous êtes prévenu même quand l’app est fermée."
-    case .running: "Vous êtes prévenu tant que l’app est ouverte, à l’écran ou en arrière-plan. iOS peut retarder."
-    case .never: "Ni notification ni activité en direct."
+    case .always: tr("Vous êtes prévenu même quand l’app est fermée.")
+    case .running: tr("Vous êtes prévenu tant que l’app est ouverte, à l’écran ou en arrière-plan. iOS peut retarder.")
+    case .never: tr("Ni notification ni activité en direct.")
     }
   }
 
@@ -109,7 +109,10 @@ public struct NoticeText: Equatable, Sendable {
       guard let ask = live.ask, let line = live.leading else { return nil }
       title = line.name
       subtitle = ask.content.title
-      body = ask.content.subject ?? (ask.others > 0 ? "Et \(Format.plural(ask.others, "autre demande", "autres demandes"))" : "Ouvrez Merja pour répondre")
+      body = ask.content.subject
+        ?? (ask.others > 0
+          ? tr(ask.others, one: "Et \(ask.others)\u{a0}autre demande", many: "Et \(ask.others)\u{a0}autres demandes")
+          : tr("Ouvrez Merja pour répondre"))
       if case .question(let question) = ask.content, !question.options.isEmpty { body = question.options.joined(separator: "\n") }
       kind = AlertKind(ask, guarded: guarded)
       urgent = true
@@ -119,8 +122,8 @@ public struct NoticeText: Equatable, Sendable {
       let told = live.told(about)
       let line = told?.line
       title = about
-      if note == "limit" { body = "La limite du compte est atteinte. Changez de compte pour continuer." } else {
-        body = line?.workedMs.map { "Terminé en \(Format.lasting(ms: $0))" } ?? "Terminé"
+      if note == "limit" { body = tr("La limite du compte est atteinte. Changez de compte pour continuer.") } else {
+        body = line?.workedMs.map { tr("Terminé en \(Format.lasting(ms: $0))") } ?? tr("Terminé")
       }
       // « Continuer » écrit sans ouvrir l'app : jamais dans le doute sur la session.
       if let line { (session, name) = (line.session, about) }

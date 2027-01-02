@@ -12,15 +12,15 @@ struct LibraryView: View {
 
   var body: some View {
     List {
-      Picker("Skills à afficher", selection: $isOnMine) {
-        Text("À découvrir").tag(false)
-        Text("Installées").tag(true)
+      Picker(tr("Skills à afficher"), selection: $isOnMine) {
+        Text(tr("À découvrir")).tag(false)
+        Text(tr("Installées")).tag(true)
       }
       .pickerStyle(.segmented).bare()
       Loaded(value: library, failure: failure, retry: read) { library in if isOnMine { mine(library) } else { discover(library) } }
     }
-    .page().navigationTitle("Skills").toolbarTitleDisplayMode(.inline)
-    .searchable(text: $search, prompt: isOnMine ? "Chercher une skill" : "Chercher, ou coller une adresse GitHub")
+    .page().navigationTitle(tr("Skills")).toolbarTitleDisplayMode(.inline)
+    .searchable(text: $search, prompt: isOnMine ? tr("Chercher une skill") : tr("Chercher, ou coller une adresse GitHub"))
     .textInputAutocapitalization(.never).autocorrectionDisabled()
     .refreshable { await read() }
     .task { await read() }
@@ -28,37 +28,37 @@ struct LibraryView: View {
 
   @ViewBuilder private func discover(_ library: Library) -> some View {
     if let source = BankAddress.source(search) {
-      Section { NavigationLink { BankView(source: source, changed: read) } label: { named(source, "Voir les skills de ce dépôt GitHub") } }.listRowBackground(Ink.card)
+      Section { NavigationLink { BankView(source: source, changed: read) } label: { named(source, tr("Voir les skills de ce dépôt GitHub")) } }.listRowBackground(Ink.card)
     }
-    if search.isEmpty { Text("Une skill apprend un savoir-faire à vos agents. Une fois installée, ils s’en servent d’eux-mêmes quand la tâche s’y prête.").font(.subheadline).foregroundStyle(Ink.soft).bare() }
+    if search.isEmpty { Text(tr("Une skill apprend un savoir-faire à vos agents. Une fois installée, ils s’en servent d’eux-mêmes quand la tâche s’y prête.")).font(.subheadline).foregroundStyle(Ink.soft).bare() }
     ForEach([PickTheme.interface, .method, .quality, .services], id: \.self) { theme in
       let picks = library.picks.filter { $0.theme == theme && matches($0.name, $0.summary) }
       if !picks.isEmpty {
         Section {
           ForEach(picks, id: \.path) { pick in
-            NavigationLink { PickView(pick: pick, changed: read) } label: { named(pick.name, library.installed(pick.source, pick.path) == nil ? pick.summary : "Installée") }
+            NavigationLink { PickView(pick: pick, changed: read) } label: { named(pick.name, library.installed(pick.source, pick.path) == nil ? pick.summary : tr("Installée")) }
           }
         } header: { SectionTitle(title(theme)) }.listRowBackground(Ink.card)
       }
     }
     let banks = library.banks.filter { matches($0.title, $0.summary) }
     if !banks.isEmpty {
-      Section { ForEach(banks, id: \.source) { bank in NavigationLink { BankView(source: bank.source, title: bank.title, changed: read) } label: { named(bank.title, bank.summary) } } } header: { SectionTitle("Banques de skills") }
+      Section { ForEach(banks, id: \.source) { bank in NavigationLink { BankView(source: bank.source, title: bank.title, changed: read) } label: { named(bank.title, bank.summary) } } } header: { SectionTitle(tr("Banques de skills")) }
         .listRowBackground(Ink.card)
     }
   }
 
   @ViewBuilder private func mine(_ library: Library) -> some View {
     let own = library.installed.filter { matches($0.name, $0.source) }
-    if own.isEmpty, search.isEmpty { Quiet(title: "Aucune skill installée depuis Merja", message: "Choisissez-en une dans « À découvrir ».").bare() }
+    if own.isEmpty, search.isEmpty { Quiet(title: tr("Aucune skill installée depuis Merja"), message: tr("Choisissez-en une dans « À découvrir ».")).bare() }
     if !own.isEmpty {
       Section {
-        ForEach(own, id: \.id) { skill in NavigationLink { BankSkillView(source: skill.source, commit: nil, path: skill.path, name: skill.name, changed: read) } label: { named(skill.name, "\(skill.source), pour \(Format.list(skill.tools.map(\.name)))") } }
-      } header: { SectionTitle("Installées depuis Merja") }.listRowBackground(Ink.card)
+        ForEach(own, id: \.id) { skill in NavigationLink { BankSkillView(source: skill.source, commit: nil, path: skill.path, name: skill.name, changed: read) } label: { named(skill.name, tr("\(skill.source), pour \(Format.list(skill.tools.map(\.name)))")) } }
+      } header: { SectionTitle(tr("Installées depuis Merja")) }.listRowBackground(Ink.card)
     }
     let others = (skills?.skills ?? []).filter { skill in !library.installed.contains { one in one.folders.contains { skill.path.hasPrefix($0) } } && matches(skill.name, skill.description ?? "") }
     if !others.isEmpty {
-      Section { ForEach(others, id: \.path) { skill in named(skill.name, skill.description ?? "Sans description") } } header: { SectionTitle("Vos autres skills", count: others.count) }.listRowBackground(Ink.card)
+      Section { ForEach(others, id: \.path) { skill in named(skill.name, skill.description ?? tr("Sans description")) } } header: { SectionTitle(tr("Vos autres skills"), count: others.count) }.listRowBackground(Ink.card)
     }
   }
 
@@ -66,10 +66,10 @@ struct LibraryView: View {
 
   private func title(_ theme: PickTheme) -> String {
     switch theme {
-    case .interface: "Pour de belles interfaces"
-    case .method: "Pour bien mener un projet"
-    case .quality: "Pour vérifier le travail"
-    default: "Pour vos services et vos documents"
+    case .interface: tr("Pour de belles interfaces")
+    case .method: tr("Pour bien mener un projet")
+    case .quality: tr("Pour vérifier le travail")
+    default: tr("Pour vos services et vos documents")
     }
   }
 
@@ -105,16 +105,16 @@ private struct BankView: View {
         if found.isEmpty { ContentUnavailableView.search(text: search).bare() } else {
           Section {
             ForEach(found, id: \.path) { skill in
-              NavigationLink { BankSkillView(source: source, commit: bank.commit, path: skill.path, name: skill.name, changed: changed) } label: { named(skill.name, skill.description ?? "Sans description") }
+              NavigationLink { BankSkillView(source: source, commit: bank.commit, path: skill.path, name: skill.name, changed: changed) } label: { named(skill.name, skill.description ?? tr("Sans description")) }
             }
-          } footer: { if bank.truncated { Note("Cette banque est très grande : seules les 400 premières skills sont affichées.") } }
+          } footer: { if bank.truncated { Note(tr("Cette banque est très grande : seules les 400 premières skills sont affichées.")) } }
             .listRowBackground(Ink.card)
         }
       }
     }
     .page().navigationTitle(title ?? source).toolbarTitleDisplayMode(.inline)
-    .searchable(text: $search, prompt: "Chercher dans cette banque")
-    .toolbar { if let page = URL(string: "https://github.com/\(source)") { Link(destination: page) { Label("Voir sur GitHub", systemImage: "safari") } } }
+    .searchable(text: $search, prompt: tr("Chercher dans cette banque"))
+    .toolbar { if let page = URL(string: "https://github.com/\(source)") { Link(destination: page) { Label(tr("Voir sur GitHub"), systemImage: "safari") } } }
     .task { if bank == nil { await read() } }
   }
 
@@ -158,26 +158,26 @@ private struct BankSkillView: View {
             if let text = skill.description { Text(text).foregroundStyle(Ink.soft) }
           }
           .padding(.vertical, 4)
-          LabeledContent("Dépôt", value: skill.source)
-          LabeledContent("Licence", value: skill.license ?? "Non précisée")
+          LabeledContent(tr("Dépôt"), value: skill.source)
+          LabeledContent(tr("Licence"), value: skill.license ?? tr("Non précisée"))
         }.listRowBackground(Ink.card)
         if !skill.warnings.isEmpty {
-          Section { ForEach(skill.warnings, id: \.self) { Text(words($0)) } } header: { SectionTitle("À savoir avant d’installer") }.listRowBackground(Ink.card)
+          Section { ForEach(skill.warnings, id: \.self) { Text(words($0)) } } header: { SectionTitle(tr("À savoir avant d’installer")) }.listRowBackground(Ink.card)
         }
         install(skill)
         Section {
-          DisclosureGroup("Lire la skill") { MarkdownView(text: Self.readable(skill.content), size: .small).padding(.vertical, 6) }
+          DisclosureGroup(tr("Lire la skill")) { MarkdownView(text: Self.readable(skill.content), size: .small).padding(.vertical, 6) }
           DisclosureGroup(Format.plural(skill.files.count, "fichier", "fichiers")) {
-            ForEach(skill.files, id: \.path) { file in LabeledContent(file.path, value: file.program ? "programme" : "").font(.footnote.monospaced()) }
+            ForEach(skill.files, id: \.path) { file in LabeledContent(file.path, value: file.program ? tr("programme") : "").font(.footnote.monospaced()) }
           }
-        } footer: { if skill.truncated { Note("Seul le début est affiché.") } }.listRowBackground(Ink.card)
+        } footer: { if skill.truncated { Note(tr("Seul le début est affiché.")) } }.listRowBackground(Ink.card)
       }
     }
     .page().navigationTitle(name).toolbarTitleDisplayMode(.inline)
     .task { if skill == nil { await read() } }
-    .confirmationDialog(installed?.modified == true ? "Retirer \(name) et vos changements ?" : "Retirer \(name) ?", isPresented: $isRemoving, titleVisibility: .visible) {
-      Button("Retirer", role: .destructive, action: remove)
-    } message: { if installed?.modified == true { Text("Vous avez modifié cette skill depuis son installation. Vos changements seront perdus.") } }
+    .confirmationDialog(installed?.modified == true ? tr("Retirer \(name) et vos changements ?") : tr("Retirer \(name) ?"), isPresented: $isRemoving, titleVisibility: .visible) {
+      Button(tr("Retirer"), role: .destructive, action: remove)
+    } message: { if installed?.modified == true { Text(tr("Vous avez modifié cette skill depuis son installation. Vos changements seront perdus.")) } }
   }
 
   @ViewBuilder private func install(_ skill: SkillPreview) -> some View {
@@ -186,30 +186,30 @@ private struct BankSkillView: View {
       ForEach([ToolId.claude, .codex], id: \.self) { tool in
         Toggle(tool.name, isOn: Binding { tools.contains(tool) } set: { if $0 { tools.insert(tool) } else { tools.remove(tool) } }).tint(Ink.action)
       }
-      if isCurrent { Label(isDone ? "Installée. Elle servira dès votre prochaine conversation." : "Installée et à jour", systemImage: "checkmark.circle.fill").foregroundStyle(Ink.ok) } else {
+      if isCurrent { Label(isDone ? tr("Installée. Elle servira dès votre prochaine conversation.") : tr("Installée et à jour"), systemImage: "checkmark.circle.fill").foregroundStyle(Ink.ok) } else {
         Button { save(skill) } label: { ZStack { if isWorking { ProgressView() } else { Text(verb(skill)) } }.frame(maxWidth: .infinity) }
           .listButton().disabled(tools.isEmpty || isWorking).padding(.vertical, 4)
       }
-      if installed != nil { Button("Retirer", role: .destructive) { isRemoving = true }.disabled(isWorking) }
-    } header: { SectionTitle("Installer pour") } footer: {
-      Note(installed?.modified == true ? "Vous avez modifié cette skill. La remplacer effacera vos changements." : "L’agent suivra ce que dit cette skill. Installez-la si vous faites confiance à son auteur.")
+      if installed != nil { Button(tr("Retirer"), role: .destructive) { isRemoving = true }.disabled(isWorking) }
+    } header: { SectionTitle(tr("Installer pour")) } footer: {
+      Note(installed?.modified == true ? tr("Vous avez modifié cette skill. La remplacer effacera vos changements.") : tr("L’agent suivra ce que dit cette skill. Installez-la si vous faites confiance à son auteur."))
     }
     .listRowBackground(Ink.card)
   }
 
   private func verb(_ skill: SkillPreview) -> String {
-    guard let installed else { return "Installer" }
-    if installed.modified { return "Remplacer" }
-    return installed.tree == skill.tree ? "Enregistrer" : "Mettre à jour"
+    guard let installed else { return tr("Installer") }
+    if installed.modified { return tr("Remplacer") }
+    return installed.tree == skill.tree ? tr("Enregistrer") : tr("Mettre à jour")
   }
 
   private func words(_ warning: SkillWarning) -> String {
     switch warning {
-    case .programs: "Elle contient des programmes que l’agent pourra lancer."
-    case .runsOnLoad: "Elle lance des commandes dès que l’agent s’en sert."
-    case .skipsPermission: "Elle autorise d’avance certaines actions, sans vous demander. Sa ligne « allowed-tools » dit lesquelles."
-    case .hooks: "Elle ajoute des commandes qui se lancent toutes seules."
-    case .unknown: "Elle demande une attention que cette version de Merja ne sait pas décrire."
+    case .programs: tr("Elle contient des programmes que l’agent pourra lancer.")
+    case .runsOnLoad: tr("Elle lance des commandes dès que l’agent s’en sert.")
+    case .skipsPermission: tr("Elle autorise d’avance certaines actions, sans vous demander. Sa ligne « allowed-tools » dit lesquelles.")
+    case .hooks: tr("Elle ajoute des commandes qui se lancent toutes seules.")
+    case .unknown: tr("Elle demande une attention que cette version de Merja ne sait pas décrire.")
     }
   }
 

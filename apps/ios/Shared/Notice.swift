@@ -23,12 +23,12 @@ nonisolated enum Notice {
       ], intentIdentifiers: [])
     }
     let write = UNTextInputNotificationAction(
-      identifier: answer, title: "Répondre", options: .authenticationRequired,
-      icon: UNNotificationActionIcon(systemImageName: "arrow.up"), textInputButtonTitle: "Envoyer", textInputPlaceholder: "Votre réponse")
+      identifier: answer, title: tr("Répondre"), options: .authenticationRequired,
+      icon: UNNotificationActionIcon(systemImageName: "arrow.up"), textInputButtonTitle: tr("Envoyer"), textInputPlaceholder: tr("Votre réponse"))
     // La suite se dicte depuis la notification, au poignet comme sur l'iPhone.
     let goOn = UNTextInputNotificationAction(
-      identifier: resume, title: "Continuer", options: .authenticationRequired,
-      icon: UNNotificationActionIcon(systemImageName: "mic.fill"), textInputButtonTitle: "Envoyer", textInputPlaceholder: "Votre message")
+      identifier: resume, title: tr("Continuer"), options: .authenticationRequired,
+      icon: UNNotificationActionIcon(systemImageName: "mic.fill"), textInputButtonTitle: tr("Envoyer"), textInputPlaceholder: tr("Votre message"))
     return [
       UNNotificationCategory(identifier: Category.done.rawValue, actions: [goOn], intentIdentifiers: []),
       yesNo(.approval, .action), yesNo(.plan, .plan), yesNo(.folder, .folder),

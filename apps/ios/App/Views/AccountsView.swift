@@ -19,17 +19,17 @@ struct AccountsView: View {
           let mine = accounts.accounts.filter { $0.tool == tool }
           if !mine.isEmpty { Section { ForEach(mine) { row($0) } } header: { SectionTitle(tool.name) } }
         }
-        if accounts.accounts.isEmpty { Quiet(title: "Aucun compte", message: "Installez Claude Code ou Codex dans Outils IA, puis connectez votre compte ici.").bare() }
+        if accounts.accounts.isEmpty { Quiet(title: tr("Aucun compte"), message: tr("Installez Claude Code ou Codex dans Outils IA, puis connectez votre compte ici.")).bare() }
         if !accounts.detected.isEmpty {
-          Section { ForEach(accounts.detected, id: \.configDir) { found($0) } } header: { SectionTitle("Trouvés sur le serveur") }
+          Section { ForEach(accounts.detected, id: \.configDir) { found($0) } } header: { SectionTitle(tr("Trouvés sur le serveur")) }
         }
       }
     }
     .page()
-    .navigationTitle("Comptes").toolbarTitleDisplayMode(.inline)
+    .navigationTitle(tr("Comptes")).toolbarTitleDisplayMode(.inline)
     .toolbar {
-      Menu("Ajouter un compte", systemImage: "plus") {
-        ForEach([ToolId.claude, .codex], id: \.self) { tool in Button("Compte \(tool.name)") { (label, creating) = ("", tool) } }
+      Menu(tr("Ajouter un compte"), systemImage: "plus") { // fr : « plus » est un nom de symbole
+        ForEach([ToolId.claude, .codex], id: \.self) { tool in Button(tr("Compte \(tool.name)")) { (label, creating) = ("", tool) } }
       }
     }
     .refreshable { await store.read(.accounts) }
@@ -37,23 +37,23 @@ struct AccountsView: View {
       await store.read(.accounts)
       await store.read(.usage)
     }
-    .alert("Ajouter un compte \(creating?.name ?? "")", isPresented: Binding { creating != nil } set: { if !$0 { creating = nil } }, presenting: creating) { tool in
-      TextField("Nom, par exemple Travail", text: $label)
-      Button("Annuler", role: .cancel) {}
-      Button("Continuer") { create(tool) }
-    } message: { _ in Text("Pour le reconnaître dans Merja. Chaque compte garde ses propres réglages.") }
+    .alert(tr("Ajouter un compte \(creating?.name ?? "")"), isPresented: Binding { creating != nil } set: { if !$0 { creating = nil } }, presenting: creating) { tool in
+      TextField(tr("Nom, par exemple Travail"), text: $label)
+      Button(tr("Annuler"), role: .cancel) {}
+      Button(tr("Continuer")) { create(tool) }
+    } message: { _ in Text(tr("Pour le reconnaître dans Merja. Chaque compte garde ses propres réglages.")) }
     .task { await store.read(.accounts) }
-    .alert("Renommer le compte", isPresented: Binding { renaming != nil } set: { if !$0 { renaming = nil } }, presenting: renaming) { account in
-      TextField("Nom", text: $label)
-      Button("Annuler", role: .cancel) {}
-      Button("Renommer") {
+    .alert(tr("Renommer le compte"), isPresented: Binding { renaming != nil } set: { if !$0 { renaming = nil } }, presenting: renaming) { account in
+      TextField(tr("Nom"), text: $label)
+      Button(tr("Annuler"), role: .cancel) {}
+      Button(tr("Renommer")) {
         let wanted = label.trimmingCharacters(in: .whitespacesAndNewlines)
         if !wanted.isEmpty { run { try await store.api.rename(account: account.id, to: wanted) } }
       }
     }
-    .confirmationDialog("Oublier « \(forgetting?.shownName ?? "") » ?", isPresented: Binding { forgetting != nil } set: { if !$0 { forgetting = nil } }, titleVisibility: .visible, presenting: forgetting) { account in
-      Button("Oublier ce compte", role: .destructive) { run { try await store.api.forget(account: account.id) } }
-    } message: { _ in Text("Son dossier et sa connexion restent sur le serveur. Merja ne le propose plus.") }
+    .confirmationDialog(tr("Oublier « \(forgetting?.shownName ?? "") » ?"), isPresented: Binding { forgetting != nil } set: { if !$0 { forgetting = nil } }, titleVisibility: .visible, presenting: forgetting) { account in
+      Button(tr("Oublier ce compte"), role: .destructive) { run { try await store.api.forget(account: account.id) } }
+    } message: { _ in Text(tr("Son dossier et sa connexion restent sur le serveur. Merja ne le propose plus.")) }
   }
 
   private func row(_ account: Account) -> some View {
@@ -65,15 +65,15 @@ struct AccountsView: View {
       .frame(maxWidth: .infinity, alignment: .leading)
       .accessibilityElement(children: .combine)
       if account.login == .loggedOut || endsSoon(account) {
-        Button(account.login == .loggedOut ? "Se connecter" : "Renouveler") { door = .account(account) }.buttonStyle(.bordered)
-          .accessibilityLabel("\(account.login == .loggedOut ? "Connecter" : "Renouveler") le compte \(account.shownName)")
+        Button(account.login == .loggedOut ? tr("Se connecter") : tr("Renouveler")) { door = .account(account) }.buttonStyle(.bordered)
+          .accessibilityLabel(account.login == .loggedOut ? tr("Connecter le compte \(account.shownName)") : tr("Renouveler le compte \(account.shownName)"))
       }
       Menu {
-        Button("Se connecter de nouveau", systemImage: "person.badge.key") { door = .account(account) }
-        if store.can("accounts.rename") { Button("Renommer", systemImage: "pencil") { (label, renaming) = (account.label, account) } }
-        if account.canForget { Button("Oublier", systemImage: "trash", role: .destructive) { forgetting = account } }
+        Button(tr("Se connecter de nouveau"), systemImage: "person.badge.key") { door = .account(account) }
+        if store.can("accounts.rename") { Button(tr("Renommer"), systemImage: "pencil") { (label, renaming) = (account.label, account) } }
+        if account.canForget { Button(tr("Oublier"), systemImage: "trash", role: .destructive) { forgetting = account } }
       } label: { Image(systemName: "ellipsis").foregroundStyle(Ink.soft).frame(width: 44, height: 44).contentShape(.rect) }
-        .buttonStyle(.plain).accessibilityLabel("Actions sur le compte \(account.shownName)")
+        .buttonStyle(.plain).accessibilityLabel(tr("Actions sur le compte \(account.shownName)"))
     }
     .rowCard()
   }
@@ -92,19 +92,19 @@ struct AccountsView: View {
           defer { adding = nil }
           try await store.api.add(account: folder.adoption)
         }
-      } label: { if adding == folder.configDir { ProgressView() } else { Text("Ajouter") } }
-        .buttonStyle(.bordered).disabled(adding != nil).accessibilityLabel("Ajouter le compte \(folder.label)")
+      } label: { if adding == folder.configDir { ProgressView() } else { Text(tr("Ajouter")) } }
+        .buttonStyle(.bordered).disabled(adding != nil).accessibilityLabel(tr("Ajouter le compte \(folder.label)"))
     }
     .rowCard()
   }
 
   private func about(_ account: Account) -> String {
     let login = switch account.login {
-    case .loggedIn: "Connecté"
-    case .loggedOut: "Déconnecté"
-    case .unknown: "Connexion inconnue"
+    case .loggedIn: tr("Connecté")
+    case .loggedOut: tr("Déconnecté")
+    case .unknown: tr("Connexion inconnue")
     }
-    if endsSoon(account), let end = account.loginExpiresAtMs { return "La connexion expire \(Format.when(ms: end))" }
+    if endsSoon(account), let end = account.loginExpiresAtMs { return tr("La connexion expire \(Format.when(ms: end))") }
     return ([account.identity, account.plan?.capitalized].compactMap(\.self) + [login]).joined(separator: ", ")
   }
 

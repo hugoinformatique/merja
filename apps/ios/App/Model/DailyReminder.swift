@@ -17,7 +17,7 @@ enum DailyReminder {
     guard isOn else { return true }
     let content = UNMutableNotificationContent()
     content.title = "Merja"
-    content.body = "Votre journée est prête à relire"
+    content.body = tr("Votre journée est prête à relire")
     content.sound = .default
     content.userInfo = [info: true]
     let trigger = UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: minutes / 60, minute: minutes % 60), repeats: true)

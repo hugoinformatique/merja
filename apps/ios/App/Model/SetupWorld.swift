@@ -66,13 +66,13 @@ final class RealSetupWorld: SetupWorld {
     let status = SecItemCopyMatching(search as CFDictionary, &found)
     if status == errSecSuccess, let data = found as? Data, let key = PhoneKey(data: data) { return key }
     // Illisible pour une autre raison que son absence : surtout ne pas la remplacer.
-    guard status == errSecItemNotFound else { throw Failure("vault_failed", detail: "Trousseau : \(status)") }
+    guard status == errSecItemNotFound else { throw Failure("vault_failed", detail: tr("Trousseau : \(status)")) }
     let key = PhoneKey()
     var new = item
     new[kSecValueData] = key.data
     new[kSecAttrAccessible] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
     let added = SecItemAdd(new as CFDictionary, nil)
-    guard added == errSecSuccess else { throw Failure("vault_failed", detail: "Trousseau : \(added)") }
+    guard added == errSecSuccess else { throw Failure("vault_failed", detail: tr("Trousseau : \(added)")) }
     return key
   }
 

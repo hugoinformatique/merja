@@ -2,8 +2,8 @@ import Foundation
 
 /// Le jour du résumé : son nom, et le jour d'avant ou d'après.
 public enum DayReport {
-  static let weekdays = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"]
-  static let months = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+  static var weekdays: [String] { [tr("dimanche"), tr("lundi"), tr("mardi"), tr("mercredi"), tr("jeudi"), tr("vendredi"), tr("samedi")] }
+  static let months = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"] // fr : le français seul les lit, l'anglais passe par DateFormatter
 
   /// `2027-01-03`, dans le fuseau de l'iPhone.
   public static func day(_ date: Date, zone: TimeZone = .current) -> String {
@@ -27,6 +27,10 @@ public enum DayReport {
   /// « Samedi 26 décembre », avec l'année quand ce n'est pas celle en cours.
   public static func title(_ day: String, now: Date = .now, zone: TimeZone = .current) -> String {
     guard let date = noon(day, zone) else { return day }
+    if Tongue.current != .fr {
+      let sameYear = Format.calendar(zone).component(.year, from: date) == Format.calendar(zone).component(.year, from: now)
+      return Format.text(date, fr: "", en: sameYear ? "EEEEMMMMd" : "EEEEyMMMMd", zone)
+    }
     let name = weekdays[Format.calendar(zone).component(.weekday, from: date) - 1]
     return "\(name.prefix(1).uppercased())\(name.dropFirst()) \(Planning.day(ms: Format.ms(date), now: now, zone: zone))"
   }

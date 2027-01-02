@@ -9,17 +9,23 @@ write() {
     version="$(sed -n 's/^MARKETING_VERSION = //p' Config/Merja.xcconfig)"
     mkdir -p TestFlight || return 1
     # Python est livré avec les outils d'Apple, Node non.
-    python3 - "$version" ../../releases/notes.json TestFlight/WhatToTest.fr-FR.txt <<'PY'
+    python3 - "$version" ../../releases/notes.json TestFlight <<'PY'
 import json, sys
 
-version, source, target = sys.argv[1:]
+version, source, folder = sys.argv[1:]
 with open(source, encoding="utf-8") as file:
     release = next((one for one in json.load(file) if one["version"] == version), None)
-items = [item for item in release["items"] if "iphone" in item["on"]] if release else []
-if items:
-    text = "\n".join([release["title"], ""] + [f"- {item['title']} : {item['body']}" for item in items])
+def write(target, title, items, colon):
+    kept = [item for item, source in zip(items, release["items"]) if "iphone" in source["on"]]
+    if not kept:
+        return
+    text = "\n".join([title, ""] + [f"- {item['title']}{colon} {item['body']}" for item in kept])
     with open(target, "w", encoding="utf-8") as file:
         file.write(text[:4000] + "\n")
+
+if release:
+    write(f"{folder}/WhatToTest.fr-FR.txt", release["title"], release["items"], " :")
+    write(f"{folder}/WhatToTest.en-US.txt", release["en"]["title"], release["en"]["items"], ":")
 PY
 }
 write || echo "Notes de TestFlight non écrites."

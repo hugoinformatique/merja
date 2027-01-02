@@ -16,7 +16,20 @@
         "title": "Vos outils, reconnus dès l’ouverture",
         "body": "Juste après le lancement, le menu Nouvelle session pouvait dire « à installer » pour un outil déjà installé."
       }
-    ]
+    ],
+    "en": {
+      "title": "Your server, from the iPhone alone",
+      "items": [
+        {
+          "title": "Set up a server without a computer",
+          "body": "Merja offers the machines it finds, or takes an IP address. It connects, installs the agent and links the iPhone, with no QR code."
+        },
+        {
+          "title": "Your tools, recognized from the start",
+          "body": "Right after launch, the New session menu could say “to install” for a tool that was already installed."
+        }
+      ]
+    }
   },
   {
     "version": "1.2.0",
@@ -35,7 +48,20 @@
         "title": "Près de l’horloge, sur Windows",
         "body": "L’icône suit vos agents et ouvre le panneau d’un clic. Fermer la fenêtre laisse Merja veiller."
       }
-    ]
+    ],
+    "en": {
+      "title": "Merja comes to Windows",
+      "items": [
+        {
+          "title": "Merja on your PC",
+          "body": "The same app installs on Windows 10 and 11, without administrator rights. Your secrets stay in Credential Manager."
+        },
+        {
+          "title": "Next to the clock, on Windows",
+          "body": "The icon follows your agents and opens the panel in one click. Close the window and Merja keeps watch."
+        }
+      ]
+    }
   },
   {
     "version": "1.1.1",
@@ -48,7 +74,16 @@
         "title": "Plus de sous-agent fantôme",
         "body": "Un sous-agent coupé en plein travail ne reste plus affiché « en cours », et la fin de la session s’annonce bien. Mettez aussi l’agent à jour."
       }
-    ]
+    ],
+    "en": {
+      "title": "Stopped subagents are really stopped",
+      "items": [
+        {
+          "title": "No more ghost subagents",
+          "body": "A subagent cut off mid-work no longer stays “running”, and the end of the session is announced. Update the agent too."
+        }
+      ]
+    }
   },
   {
     "version": "1.1.0",
@@ -105,7 +140,44 @@
         "title": "Les commandes de Mistral Vibe",
         "body": "La conversation montre de nouveau ce qu’ont répondu les commandes terminées."
       }
-    ]
+    ],
+    "en": {
+      "title": "Better agents, with fewer tokens",
+      "items": [
+        {
+          "title": "The right reasoning from the start",
+          "body": "Merja suggests a level based on your request, and says why. Your saved setting stays selected."
+        },
+        {
+          "title": "Wait without going in circles",
+          "body": "An agent waiting for checks, a port or another agent ends its turn. Merja wakes it up when it is ready."
+        },
+        {
+          "title": "Carry on in a new session",
+          "body": "The agent writes a recap, you review it, and a fresh session starts from there. With the same AI or another one."
+        },
+        {
+          "title": "The text of your PDFs",
+          "body": "The AI gets the text of an attached PDF, with the original for tables and diagrams. It answers faster."
+        },
+        {
+          "title": "See what was checked",
+          "body": "After a change, a line tells which tests and checks really ran. A button runs the missing ones."
+        },
+        {
+          "title": "The weight of a session",
+          "body": "A project’s page shows what the AI loads before any work. Turn off a skill or an MCP server you don’t need there."
+        },
+        {
+          "title": "Lighter screenshots",
+          "body": "Claude Code and Codex read screenshots in a smaller size when their model sees them just as well. Your files don’t change."
+        },
+        {
+          "title": "Mistral Vibe commands",
+          "body": "The conversation shows again what finished commands answered."
+        }
+      ]
+    }
   },
   {
     "version": "0.8.0",
@@ -145,7 +217,32 @@
         "title": "Fichiers joints effacés à temps",
         "body": "Le serveur les efface au bout de sept jours, même si vous n’en joignez plus."
       }
-    ]
+    ],
+    "en": {
+      "title": "Notifications with nothing to set up",
+      "items": [
+        {
+          "title": "Notified even with the app closed",
+          "body": "Allow notifications, that’s all. Your server encrypts each message, and Merja’s relay passes it to Apple without being able to read it."
+        },
+        {
+          "title": "Your consent before dictating",
+          "body": "Your voice only goes to a service once you agree. Without that, the iPhone transcribes on its own."
+        },
+        {
+          "title": "Help and privacy within reach",
+          "body": "Settings lead to help, the privacy policy and the terms of use."
+        },
+        {
+          "title": "Your sounds stay selected",
+          "body": "The sounds screen shows your choice when you come back to it."
+        },
+        {
+          "title": "Attached files deleted on time",
+          "body": "The server deletes them after seven days, even if you stop attaching any."
+        }
+      ]
+    }
   },
   {
     "version": "0.7.0",
@@ -204,7 +301,44 @@
         "title": "Une question vous prévient toujours",
         "body": "Elle sonne même quand l’activité en direct est affichée."
       }
-    ]
+    ],
+    "en": {
+      "title": "Your server in your pocket, and discreet sounds",
+      "items": [
+        {
+          "title": "Discreet sounds",
+          "body": "When a message leaves, or an agent needs you, finishes or gets stuck. Five styles made for Merja, or none, in Settings."
+        },
+        {
+          "title": "Prepare the server without the Mac",
+          "body": "Install your tools, connect an account or GitHub, choose skills and add a project from the iPhone."
+        },
+        {
+          "title": "Update the server’s agent",
+          "body": "In Server status, once this version is installed. If the new one doesn’t hold, the old one comes back by itself."
+        },
+        {
+          "title": "Name your working copies",
+          "body": "Give a copy a name and a note from its menu. Its sessions use them, on all your devices."
+        },
+        {
+          "title": "Choose when to be notified",
+          "body": "Always, only when the app is open, or never. Also with a long press on the icon."
+        },
+        {
+          "title": "The new logo everywhere",
+          "body": "In the Dynamic Island, on the Lock Screen, in widgets and on the watch."
+        },
+        {
+          "title": "Dictate with a photo attached",
+          "body": "The microphone stays next to the send buttons."
+        },
+        {
+          "title": "A question always notifies you",
+          "body": "It rings even when the Live Activity is shown."
+        }
+      ]
+    }
   },
   {
     "version": "0.6.0",
@@ -274,7 +408,52 @@
         "title": "Le terminal reprend sa taille",
         "body": "Ouvrir une session sur l’iPhone ne la laisse plus rétrécie sur le Mac."
       }
-    ]
+    ],
+    "en": {
+      "title": "The right account at the right time, and chat for all your agents",
+      "items": [
+        {
+          "title": "Choose the right account",
+          "body": "When you open a session, see what each account has left. Merja suggests the one whose remainder would soon be lost, you decide."
+        },
+        {
+          "title": "Chat with all your agents",
+          "body": "An agent started by hand or by another program can also be read and driven in chat."
+        },
+        {
+          "title": "Mistral Vibe and Gemini in chat",
+          "body": "Read their answers and write to them as you do with Claude Code or Codex."
+        },
+        {
+          "title": "Attach any kind of file",
+          "body": "PDF, archive or text, up to 100 MB per file."
+        },
+        {
+          "title": "Manage your accounts",
+          "body": "In Settings, add an account found on the server, rename it or forget it."
+        },
+        {
+          "title": "Your active projects on top",
+          "body": "Projects where an agent is working move to the top of the sidebar. The others sit behind a button."
+        },
+        {
+          "title": "Copies always up to date",
+          "body": "A copy starts from the main branch on GitHub, read again just before."
+        },
+        {
+          "title": "The app is now called Merja",
+          "body": "Your servers, your settings and your open terminals come along."
+        },
+        {
+          "title": "The agent doesn’t change without you",
+          "body": "Merja asks before replacing the server’s agent, and lets you go back to the previous version."
+        },
+        {
+          "title": "The terminal gets its size back",
+          "body": "Opening a session on the iPhone no longer leaves it narrow on the Mac."
+        }
+      ]
+    }
   },
   {
     "version": "0.5.0",
@@ -393,7 +572,84 @@
         "title": "Les captures des pull requests",
         "body": "Celles collées dans une description ou un commentaire GitHub s’ouvrent par un lien. Elles disparaissaient."
       }
-    ]
+    ],
+    "en": {
+      "title": "Schedule your agents, rewind and find every conversation",
+      "items": [
+        {
+          "title": "Answer from the menu bar",
+          "body": "Click Merja’s icon: answer, write or start a request without leaving what you’re doing."
+        },
+        {
+          "title": "Schedule a task",
+          "body": "The server sends your request at the set time, with your devices off. Try a review every Monday morning."
+        },
+        {
+          "title": "Rewind",
+          "body": "Your files go back to how they were before a request. You first see what changes. The conversation does not go back."
+        },
+        {
+          "title": "Find a conversation",
+          "body": "Search for a few words (⌘⇧F on the Mac, Agents page on the iPhone), then reopen the conversation."
+        },
+        {
+          "title": "Hand over a GitHub issue",
+          "body": "An agent handles it in a copy of the project and prepares a pull request. Your issues sit next to the pull requests."
+        },
+        {
+          "title": "Look back on your day",
+          "body": "Conversations, commits and usage gathered day by day. The iPhone can also remind you in the evening."
+        },
+        {
+          "title": "Keep your favorite requests",
+          "body": "Save the sentences you use often, then add them from the message field."
+        },
+        {
+          "title": "Your agents on your wrist",
+          "body": "On Apple Watch, dictate a message, answer a question, allow when the rules permit it."
+        },
+        {
+          "title": "Carry on from the notification",
+          "body": "When an agent is done, write or dictate what comes next without opening Merja."
+        },
+        {
+          "title": "Annotate before showing",
+          "body": "“Show the agent” opens the screenshot: circle the spot, add a remark, send."
+        },
+        {
+          "title": "Talk hands-free",
+          "body": "Say your request, listen to the answer, carry on. Menu of a session, then Hands-free."
+        },
+        {
+          "title": "Ask Siri",
+          "body": "Say “Ask an agent with Merja” or “Last answer from Merja”, without opening the app."
+        },
+        {
+          "title": "A shorter icon menu",
+          "body": "Right-click lets you open or quit Merja. Sessions are now in the panel."
+        },
+        {
+          "title": "Clearer differences",
+          "body": "Each added or removed line carries its sign, in the chat, in reviews and when rewinding."
+        },
+        {
+          "title": "Voice allows nothing",
+          "body": "In hands-free mode, a permission is read aloud, then waits for your finger. Siri refuses if Merja’s Face ID lock is on."
+        },
+        {
+          "title": "Issues treated as data",
+          "body": "The text of an issue is kept apart from your instructions. The risk is lower, not gone: read it before handing it over."
+        },
+        {
+          "title": "The tab bar comes back",
+          "body": "It no longer stays folded when you return from a conversation."
+        },
+        {
+          "title": "Screenshots in pull requests",
+          "body": "Those pasted in a GitHub description or comment open through a link. They used to disappear."
+        }
+      ]
+    }
   },
   {
     "version": "0.4.0",
@@ -451,7 +707,44 @@
         "title": "Voir l’app en cours de développement",
         "body": "Ouvrez-la depuis sa conversation ou son projet sans la rendre publique, et joignez une capture d’un toucher."
       }
-    ]
+    ],
+    "en": {
+      "title": "Show images, dictate your requests and put several agents to work",
+      "items": [
+        {
+          "title": "Attach images to the chat",
+          "body": "Show instead of describing: up to ten images per message, added in the chat or pasted into a terminal on the Mac."
+        },
+        {
+          "title": "Switch from one server to another",
+          "body": "The menu at the top of the sidebar changes server and counts what is waiting for you on the others."
+        },
+        {
+          "title": "Dictate your requests",
+          "body": "Your voice becomes text to review. On the Mac: ⌘D, with the service chosen in Settings. The iPhone can transcribe on its own."
+        },
+        {
+          "title": "Line up requests",
+          "body": "They leave one by one, app closed or not, and resume when the account’s limit is lifted. On the Mac, ⌘Enter."
+        },
+        {
+          "title": "Give each agent a copy",
+          "body": "Each agent works on its own branch without disturbing the others. Choose it when opening a session."
+        },
+        {
+          "title": "Put a team of agents to work",
+          "body": "One agent starts others, each in its own copy, then reviews and brings their work together. Choose it when opening a session."
+        },
+        {
+          "title": "Review before committing",
+          "body": "See file by file what the agent changed, then commit what you have read, from its session."
+        },
+        {
+          "title": "See the app being developed",
+          "body": "Open it from its conversation or its project without making it public, and attach a screenshot in one tap."
+        }
+      ]
+    }
   },
   {
     "version": "0.3.0",
@@ -482,6 +775,27 @@
         "title": "Penser à l’app iPhone",
         "body": "La configuration d’un serveur se termine en vous la rappelant."
       }
-    ]
+    ],
+    "en": {
+      "title": "The iPhone finds your server by itself",
+      "items": [
+        {
+          "title": "Connect your iPhone in one tap",
+          "body": "Your server introduces itself on the home screen, through Tailscale."
+        },
+        {
+          "title": "Know when a version is out",
+          "body": "The app announces it when it opens, and opens TestFlight."
+        },
+        {
+          "title": "Understand a search with no answer",
+          "body": "When the search for an update gets no answer, Merja explains why more clearly."
+        },
+        {
+          "title": "Remember the iPhone app",
+          "body": "Setting up a server ends by reminding you of it."
+        }
+      ]
+    }
   }
 ]

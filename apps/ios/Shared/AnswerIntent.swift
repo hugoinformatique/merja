@@ -6,17 +6,17 @@ import WidgetKit
 
 /// Répond à un agent depuis la Dynamic Island, l'écran verrouillé ou un widget, sans ouvrir l'app.
 struct AnswerIntent: LiveActivityIntent {
-  static let title: LocalizedStringResource = "Répondre à un agent"
+  static let title: LocalizedStringResource = "Répondre à un agent" // fr : lu par iOS, traduit dans Localizable.xcstrings
   static let isDiscoverable = false
   /// Téléphone verrouillé : Face ID d'abord. Autoriser une commande n'est jamais anodin.
   static var authenticationPolicy: IntentAuthenticationPolicy { .requiresAuthentication }
 
-  @Parameter(title: "Serveur") var link: String
-  @Parameter(title: "Session") var session: String
-  @Parameter(title: "Demande") var request: String
-  @Parameter(title: "Réponse") var reply: String
-  @Parameter(title: "Libellé") var label: String
-  @Parameter(title: "Autorise") var allows: Bool
+  @Parameter(title: "Serveur") var link: String // fr : lu par iOS, traduit dans Localizable.xcstrings
+  @Parameter(title: "Session") var session: String // fr : lu par iOS, traduit dans Localizable.xcstrings
+  @Parameter(title: "Demande") var request: String // fr : lu par iOS, traduit dans Localizable.xcstrings
+  @Parameter(title: "Réponse") var reply: String // fr : lu par iOS, traduit dans Localizable.xcstrings
+  @Parameter(title: "Libellé") var label: String // fr : lu par iOS, traduit dans Localizable.xcstrings
+  @Parameter(title: "Autorise") var allows: Bool // fr : lu par iOS, traduit dans Localizable.xcstrings
 
   init() {}
 
@@ -39,7 +39,7 @@ struct AnswerIntent: LiveActivityIntent {
 nonisolated enum Answer {
   static func send(link: String, session: String, request: String, reply: String, label: String, allows: Bool) async {
     // Un bouton dessiné avant le réglage peut rester à l'écran : la règle se vérifie aussi au départ.
-    guard !(allows && Choice.asksFace) else { return await Island.note(.failed("Ouvrez Merja pour autoriser"), link) }
+    guard !(allows && Choice.asksFace) else { return await Island.note(.failed(tr("Ouvrez Merja pour autoriser")), link) }
     guard let api = Access.api(link), let reply = try? MerjaAPI.decode(ChatReply.self, from: Data(reply.utf8)) else { return }
     await Island.note(.sending(label), link)
     do {
@@ -49,7 +49,7 @@ nonisolated enum Answer {
       // Déjà réglée ailleurs : l'état à jour suffit à le dire.
       await refresh(link, api)
     } catch {
-      await Island.note(.failed((error as? Failure)?.what ?? "La réponse n’est pas partie"), link)
+      await Island.note(.failed((error as? Failure)?.what ?? tr("La réponse n’est pas partie")), link)
     }
     WidgetCenter.shared.reloadAllTimelines()
   }

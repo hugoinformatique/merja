@@ -6,15 +6,17 @@ extension Wait {
   public func sentence(now: Date = .now, zone: TimeZone = .current) -> String {
     let what: String
     switch event {
-    case .checks: what = "Attend la fin des contrôles de la PR\u{a0}\(target)"
-    case .port: what = "Attend que le port\u{a0}\(target) réponde"
-    case .session: what = "Attend que «\u{a0}\(target)\u{a0}» ait fini"
-    case .command: what = "Attend la fin de «\u{a0}\(target)\u{a0}»"
-    case .unknown: return "Attend un signal"
+    case .checks: what = tr("Attend la fin des contrôles de la PR\u{a0}\(target)")
+    case .port: what = tr("Attend que le port\u{a0}\(target) réponde")
+    case .session: what = tr("Attend que «\u{a0}\(target)\u{a0}» ait fini")
+    case .command: what = tr("Attend la fin de «\u{a0}\(target)\u{a0}»")
+    case .unknown: return tr("Attend un signal")
     }
-    let when = Format.when(ms: untilMs, now: now, zone: zone).replacing("à ", with: "à\u{a0}")
     // « jusqu’à 17:40 » le jour même, « jusqu’à demain à 09:00 » ensuite.
-    return "\(what), \(when.hasPrefix("à") ? "jusqu’\(when)" : "jusqu’à \(when)")"
+    let calendar = Format.calendar(zone)
+    let end = Format.date(ms: untilMs)
+    if Format.days(from: now, to: end, calendar) == 0 { return tr("\(what), jusqu’à\u{a0}\(Format.clock(end, zone))") }
+    return tr("\(what), jusqu’à \(Format.when(ms: untilMs, now: now, zone: zone).replacing("à ", with: "à\u{a0}"))") // fr : l'espace insécable du français
   }
 }
 
@@ -40,7 +42,7 @@ extension Session {
   }
 
   /// Dit à la place de « terminé » ou du repos.
-  public static let resuming = "Reprendra seul"
+  public static var resuming: String { tr("Reprendra seul") }
 }
 
 extension MerjaAPI {

@@ -22,7 +22,7 @@ struct WaitingList: View {
           Text(status(queue)).font(.footnote).foregroundStyle(queue.hold == .limit || queue.hold == .failed ? Ink.danger : Ink.soft)
             .frame(maxWidth: .infinity, alignment: .leading)
           if queue.hold != .closed {
-            Button(isPaused ? "Reprendre" : "Mettre en pause") { run { try await conversation.pause(!isPaused) } }
+            Button(isPaused ? tr("Reprendre") : tr("Mettre en pause")) { run { try await conversation.pause(!isPaused) } }
               .font(.footnote.weight(.semibold)).frame(minHeight: 44)
           }
         }
@@ -33,7 +33,7 @@ struct WaitingList: View {
       .padding(.vertical, 6)
       .glassEffect(.regular, in: .rect(cornerRadius: 24))
       .transition(.move(edge: .bottom).combined(with: .opacity))
-      .accessibilityElement(children: .contain).accessibilityLabel("À la suite")
+      .accessibilityElement(children: .contain).accessibilityLabel(tr("À la suite"))
     } else if session.limited, isOpen, let queue, queue.items.isEmpty {
       Comeback(conversation: conversation, session: session)
     }
@@ -41,12 +41,12 @@ struct WaitingList: View {
 
   private func status(_ queue: Queue) -> String {
     switch queue.hold {
-    case .limit: queue.resumesAtMs.map { "Limite atteinte, reprise \(Format.when(ms: $0))" } ?? "Limite atteinte, reprise au retour du compte"
-    case .paused: "Suite en pause"
-    case .closed: "La suite attend la réouverture"
-    case .question: "La suite attend votre réponse"
-    case .failed: "Dernier envoi incertain : vérifiez la conversation, puis reprenez"
-    case nil, .unknown: "Part quand \(session.toolName) a fini"
+    case .limit: queue.resumesAtMs.map { tr("Limite atteinte, reprise \(Format.when(ms: $0))") } ?? tr("Limite atteinte, reprise au retour du compte")
+    case .paused: tr("Suite en pause")
+    case .closed: tr("La suite attend la réouverture")
+    case .question: tr("La suite attend votre réponse")
+    case .failed: tr("Dernier envoi incertain : vérifiez la conversation, puis reprenez")
+    case nil, .unknown: tr("Part quand \(session.toolName) a fini")
     }
   }
 
@@ -67,7 +67,7 @@ struct WaitingList: View {
           Menu { choices(item) } label: {
             Image(systemName: "ellipsis").foregroundStyle(Ink.soft).frame(width: 44, height: 44).contentShape(.rect)
           }
-          .buttonStyle(.plain).accessibilityLabel("Actions sur la demande \(index + 1)")
+          .buttonStyle(.plain).accessibilityLabel(tr("Actions sur la demande \(index + 1)"))
         }
         .padding(.leading, 18).padding(.trailing, 6)
         .contentShape(.rect).contextMenu { choices(item) }
@@ -78,7 +78,7 @@ struct WaitingList: View {
 
   private func label(_ item: QueuedMessage) -> String {
     if item.recap { return Carryover.queued }
-    if item.resume { return "Reprendre le travail arrêté" }
+    if item.resume { return tr("Reprendre le travail arrêté") }
     if !item.text.isEmpty { return item.text }
     let joined = [(item.images.count, "image", "images"), (item.files.count, "fichier", "fichiers")]
     return Format.list(joined.filter { $0.0 > 0 }.map { Format.plural($0.0, $0.1, $0.2) })
@@ -86,10 +86,10 @@ struct WaitingList: View {
 
   @ViewBuilder private func choices(_ item: QueuedMessage) -> some View {
     if isOpen {
-      if item.isRewritable { Button("Modifier", systemImage: "pencil") { run { try await conversation.edit(item) } } }
-      if item.isSendable { Button("Envoyer maintenant", systemImage: "arrow.up") { run { try await conversation.sendNow(item) } } }
+      if item.isRewritable { Button(tr("Modifier"), systemImage: "pencil") { run { try await conversation.edit(item) } } }
+      if item.isSendable { Button(tr("Envoyer maintenant"), systemImage: "arrow.up") { run { try await conversation.sendNow(item) } } }
     }
-    Button("Retirer de la suite", systemImage: "trash", role: .destructive) { run { try await conversation.unqueue(item) } }
+    Button(tr("Retirer de la suite"), systemImage: "trash", role: .destructive) { run { try await conversation.unqueue(item) } }
   }
 
   private func run(_ action: @escaping () async throws -> Void) {
@@ -113,8 +113,8 @@ private struct Comeback: View {
 
   var body: some View {
     HStack(spacing: 8) {
-      Text("Limite du compte atteinte").font(.footnote).foregroundStyle(Ink.danger).frame(maxWidth: .infinity, alignment: .leading)
-      Button(until.map { "Reprendre \(Format.when(ms: $0))" } ?? "Reprendre à son retour") {
+      Text(tr("Limite du compte atteinte")).font(.footnote).foregroundStyle(Ink.danger).frame(maxWidth: .infinity, alignment: .leading)
+      Button(until.map { tr("Reprendre \(Format.when(ms: $0))") } ?? tr("Reprendre à son retour")) {
         Haptics.tick()
         Task { await model.attempt { try await conversation.enqueue("Continue", resume: true) } }
       }

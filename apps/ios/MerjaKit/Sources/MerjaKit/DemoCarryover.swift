@@ -6,12 +6,15 @@ import Foundation
 extension DemoServer {
   static let long = "demo-4"
 
-  private static let written = """
-  But : des totaux de facture justes, au centime près
-  Fait : la TVA est calculée ligne par ligne
-  Reste à faire : relire l’arrondi du total
-  Contrôles : npm test
-  """
+  private static var written: String {
+    tr(
+      """
+      But : des totaux de facture justes, au centime près
+      Fait : la TVA est calculée ligne par ligne
+      Reste à faire : relire l’arrondi du total
+      Contrôles : npm test
+      """)
+  }
 
   /// `nil` : la demande est pour le reste de la démonstration.
   func carryAnswer(_ request: WireRequest, _ path: [String]) throws -> Data? {
@@ -54,7 +57,7 @@ extension DemoServer {
           accountId: origin.accountId, continues: id, cwd: origin.cwd, kind: origin.kind, model: origin.model, name: topic.title, prompt: topic.request))
       }
       settleTopic(id)
-      if action == .stay { said(id, SendMessage(files: [], images: [], text: "Continuez ici.")) }
+      if action == .stay { said(id, SendMessage(files: [], images: [], text: tr("Continuez ici."))) }
       return try answer(TopicOutcome(session: opened))
     default: return nil
     }
@@ -81,7 +84,7 @@ extension DemoServer {
 
   func propose(_ id: String, _ text: String) {
     change(id) { $0.items.append(self.item(($0.items.last?.order ?? 0) + 1, .user(.init(images: 0, text: text)))) }
-    topics[id] = SessionTopic(createdAtMs: now, request: text, title: "Lettre aux clients")
+    topics[id] = SessionTopic(createdAtMs: now, request: text, title: tr("Lettre aux clients"))
     if let index = sessions.firstIndex(where: { $0.id == id }) { sessions[index].topic = true }
     announce(.sessions, id)
   }

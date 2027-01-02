@@ -172,7 +172,7 @@ public struct ServerSetup: Sendable {
       throw Task.isCancelled ? .cancelled : .noticeUnreadable("\(error)")
     }
     guard let build = notice.builds[arch] else { throw .releaseMissing(arch) }
-    guard let url = Self.secure(build.url) else { throw .noticeUnreadable("adresse refusée") }
+    guard let url = Self.secure(build.url) else { throw .noticeUnreadable(tr("adresse refusée")) }
 
     // Vrai une fois la signature acceptée : avant, le fichier n'est jamais exécuté.
     var trusted = false

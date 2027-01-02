@@ -31,9 +31,9 @@ public enum Attached {
   }
 
   /// Ce que l'agent écrit après le chemin d'un PDF dont il a extrait le texte.
-  static let original = " (original, seulement si le texte ne suffit pas)"
+  static let original = " (original, seulement si le texte ne suffit pas)" // fr : écrit par l’agent dans le message, relu ici
   /// De même après un PDF sans texte.
-  static let unread = " (aucun texte à extraire, à ouvrir tel quel)"
+  static let unread = " (aucun texte à extraire, à ouvrir tel quel)" // fr : écrit par l’agent dans le message, relu ici
 
   /// Sépare d'un message les chemins que l'agent a ajoutés à la fin : `…/files/<session>/<32 hexa>/<nom>`.
   public static func sent(_ text: String) -> (text: String, files: [Sent]) {
@@ -47,7 +47,7 @@ public enum Attached {
       lines.removeLast()
     }
     // L'agent annonce les fichiers d'un message sans texte : l'annonce ne se répète pas.
-    if !found.isEmpty, lines.last == "Fichier joint :" || lines.last == "Fichiers joints :" { lines.removeLast() }
+    if !found.isEmpty, lines.last == "Fichier joint :" || lines.last == "Fichiers joints :" { lines.removeLast() } // fr : annonce écrite par l’agent, relue ici
     // Chaque envoi a son dossier : un `.md` joint par l'utilisateur n'est jamais à côté d'un autre.
     let paths = Set(found.map(\.path))
     let files = found

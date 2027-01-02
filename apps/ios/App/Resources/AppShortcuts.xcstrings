@@ -1,0 +1,125 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Demander à un agent avec ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Ask an agent with ${applicationName}",
+              "Ask ${applicationName}",
+              "Send a request with ${applicationName}",
+              "Ask ${session} in ${applicationName}"
+            ]
+          }
+        },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Demander à un agent avec ${applicationName}",
+              "Demander à ${applicationName}",
+              "Envoyer une demande avec ${applicationName}",
+              "Demander à ${session} dans ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Dernière réponse de ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Last reply from ${applicationName}",
+              "What did ${applicationName} say",
+              "Last reply from ${session} in ${applicationName}"
+            ]
+          }
+        },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Dernière réponse de ${applicationName}",
+              "Que répond ${applicationName}",
+              "Dernière réponse de ${session} dans ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Que font mes agents dans ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "What are my agents doing in ${applicationName}",
+              "${applicationName} status"
+            ]
+          }
+        },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Que font mes agents dans ${applicationName}",
+              "État de ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Nouvelle session ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "New ${applicationName} session",
+              "Start an agent with ${applicationName}"
+            ]
+          }
+        },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Nouvelle session ${applicationName}",
+              "Lancer un agent avec ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Ouvrir ${target} dans ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Open ${target} in ${applicationName}"
+            ]
+          }
+        },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Ouvrir ${target} dans ${applicationName}"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

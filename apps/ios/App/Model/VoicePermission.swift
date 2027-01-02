@@ -30,11 +30,11 @@ enum VoicePermission {
     guard let top = await top() else { return nil }
     return await withCheckedContinuation { waiting in
       let alert = UIAlertController(
-        title: "Envoyer votre voix à \(place) ?",
-        message: "L’enregistrement passe par votre serveur, puis \(place) le transcrit selon ses propres règles. Sinon, l’iPhone transcrit seul et rien ne part. Vous pourrez changer d’avis dans Réglages, Dictée.",
+        title: tr("Envoyer votre voix à \(place) ?"),
+        message: tr("L’enregistrement passe par votre serveur, puis \(place) le transcrit selon ses propres règles. Sinon, l’iPhone transcrit seul et rien ne part. Vous pourrez changer d’avis dans Réglages, Dictée."),
         preferredStyle: .alert)
-      alert.addAction(UIAlertAction(title: "Envoyer à \(place)", style: .default) { _ in waiting.resume(returning: true) })
-      alert.addAction(UIAlertAction(title: "Transcrire sur l’iPhone", style: .cancel) { _ in waiting.resume(returning: false) })
+      alert.addAction(UIAlertAction(title: tr("Envoyer à \(place)"), style: .default) { _ in waiting.resume(returning: true) })
+      alert.addAction(UIAlertAction(title: tr("Transcrire sur l’iPhone"), style: .cancel) { _ in waiting.resume(returning: false) })
       top.present(alert, animated: true)
       // Refusée par iOS, la question n'aura jamais de réponse.
       if alert.presentingViewController == nil { waiting.resume(returning: nil) }
@@ -61,5 +61,5 @@ enum MerjaPage {
   static let help = URL(string: "https://merja.app/aide/")!
 
   /// Lu avant de relier un serveur : c'est le bouton de liaison qui vaut accord.
-  static let notice = "Ce que vous écrivez, dictez ou joignez va sur ce serveur, puis à l’éditeur de l’outil IA que vous y utilisez, comme Anthropic ou OpenAI. En reliant ce serveur, vous acceptez cet envoi et les [conditions d’utilisation](\(terms.absoluteString)). Tout est détaillé dans la [politique de confidentialité](\(privacy.absoluteString))."
+  static let notice = tr("Ce que vous écrivez, dictez ou joignez va sur ce serveur, puis à l’éditeur de l’outil IA que vous y utilisez, comme Anthropic ou OpenAI. En reliant ce serveur, vous acceptez cet envoi et les [conditions d’utilisation](\(terms.absoluteString)). Tout est détaillé dans la [politique de confidentialité](\(privacy.absoluteString)).")
 }

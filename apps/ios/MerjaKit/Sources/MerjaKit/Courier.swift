@@ -22,7 +22,7 @@ public actor Courier {
   public func deliver(_ parcel: WristParcel, through api: MerjaAPI?, guarded: Bool) async -> WristOutcome {
     if let flight = flights[parcel.id] { return await flight.value }
     if let note = notes.first(where: { $0.id == parcel.id }) { return note.outcome ?? .uncertain }
-    guard let api else { return .refused("Ce serveur n’est plus relié à l’iPhone") }
+    guard let api else { return .refused(tr("Ce serveur n’est plus relié à l’iPhone")) }
     let flight = Task { await post(parcel, api, guarded) }
     flights[parcel.id] = flight
     let outcome = await flight.value
@@ -45,9 +45,9 @@ public actor Courier {
 
     if case .reply(let request, let reply) = parcel.action {
       guard let ask = live?.ask, ask.session == session.id, ask.request == request else {
-        return .refused("La demande a changé. Regardez sur l’iPhone")
+        return .refused(tr("La demande a changé. Regardez sur l’iPhone"))
       }
-      guard Self.permits(ask, reply, guarded: guarded) else { return .refused("Répondez sur l’iPhone") }
+      guard Self.permits(ask, reply, guarded: guarded) else { return .refused(tr("Répondez sur l’iPhone")) }
     }
 
     note(parcel.id, nil)

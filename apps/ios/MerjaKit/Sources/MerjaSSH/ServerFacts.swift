@@ -64,7 +64,7 @@ public struct ServerFacts: Equatable, Sendable {
     done
     for tool in curl wget b2sum; do command -v "$tool" >/dev/null 2>&1 && v "$tool" yes; done
     v end yes
-    """
+    """ // fr : script lancé sur le serveur
 
   /// `nil` si le script n'est pas allé au bout : compte sans shell, par exemple.
   public init?(_ text: String) {

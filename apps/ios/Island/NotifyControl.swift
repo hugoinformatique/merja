@@ -9,8 +9,8 @@ struct NotifyControl: ControlWidget {
     StaticControlConfiguration(kind: NotifyMode.control, provider: NotifyProvider()) { mode in
       ControlWidgetButton(action: NotifyModeIntent()) { Label(mode.label, systemImage: mode.symbol) }
     }
-    .displayName("Notifications de Merja")
-    .description("Toujours, app ouverte ou jamais.")
+    .displayName("Notifications de Merja") // fr : lu par iOS, traduit dans Localizable.xcstrings
+    .description("Toujours, app ouverte ou jamais.") // fr : lu par iOS, traduit dans Localizable.xcstrings
   }
 }
 

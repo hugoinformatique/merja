@@ -116,7 +116,7 @@ final class QuickActions: NSObject, UIWindowSceneDelegate {
 
   @discardableResult private static func run(_ type: String) -> Bool {
     guard type.hasPrefix("notify."), let mode = NotifyMode(rawValue: String(type.dropFirst("notify.".count))) else { return false }
-    AppModel.shared.confirmation = "Notifications : \(mode.label)"
+    AppModel.shared.confirmation = tr("Notifications : \(mode.label)")
     Task { await IslandKeeper.shared.apply(mode) }
     return true
   }

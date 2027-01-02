@@ -41,11 +41,11 @@ struct DropMark: View {
 nonisolated extension LiveMood {
   var words: String {
     switch self {
-    case .asking: "vous attend"
-    case .working: "au travail"
-    case .limited: "limite atteinte"
-    case .done: "a terminé"
-    case .unknown: "état inconnu"
+    case .asking: tr("vous attend")
+    case .working: tr("au travail")
+    case .limited: tr("limite atteinte")
+    case .done: tr("a terminé")
+    case .unknown: tr("état inconnu")
     }
   }
 

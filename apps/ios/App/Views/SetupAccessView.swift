@@ -26,7 +26,7 @@ struct SetupAccess: View {
         Section {
           HStack(spacing: 12) {
             ProgressView()
-            Text("Connexion au serveur")
+            Text(tr("Connexion au serveur"))
           }
           .accessibilityElement(children: .combine)
         }
@@ -37,7 +37,7 @@ struct SetupAccess: View {
           // Une identité qui change ne se réessaie pas.
           FailureView(failure: failure, retry: retry)
           if let detail = failure.detail, let page = TailscaleLogin.page(in: detail) {
-            Button("Ouvrir la page de Tailscale") { openURL(page) }.listButton()
+            Button(tr("Ouvrir la page de Tailscale")) { openURL(page) }.listButton()
           }
         }
         .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
@@ -47,10 +47,10 @@ struct SetupAccess: View {
           // Pas de `textContentType(.username)` : iOS proposerait de garder ce couple dans ses mots de passe.
           // Pas de `LabeledContent` non plus : VoiceOver lirait le nom du champ deux fois.
           HStack {
-            Text("Utilisateur").accessibilityHidden(true)
-            TextField("Utilisateur", text: $flow.user, prompt: .hint("root, ubuntu…"))
+            Text(tr("Utilisateur")).accessibilityHidden(true)
+            TextField(tr("Utilisateur"), text: $flow.user, prompt: .hint(tr("root, ubuntu…")))
               .textInputAutocapitalization(.never).autocorrectionDisabled()
-              .multilineTextAlignment(.trailing).accessibilityLabel("Utilisateur")
+              .multilineTextAlignment(.trailing).accessibilityLabel(tr("Utilisateur"))
           }
           .frame(minHeight: 44)
         }
@@ -60,11 +60,11 @@ struct SetupAccess: View {
       if let fingerprint = flow.probe?.fingerprint {
         Section {
           VStack(alignment: .leading, spacing: 4) {
-            Text("Empreinte du serveur")
+            Text(tr("Empreinte du serveur"))
             Text(fingerprint).font(.caption.monospaced()).foregroundStyle(Ink.soft).textSelection(.enabled)
           }
           .accessibilityElement(children: .combine)
-        } footer: { Note("À comparer avec celle de votre hébergeur s’il la donne.") }
+        } footer: { Note(tr("À comparer avec celle de votre hébergeur s’il la donne.")) }
         .listRowBackground(Ink.card)
       }
     }
@@ -78,9 +78,9 @@ struct SetupAccess: View {
   @ViewBuilder private var secret: some View {
     if !isOpen, methods.contains(.password), methods.contains(.publicKey) {
       Section {
-        Picker("Se connecter avec", selection: $prefersKey) {
-          Text("Mot de passe").tag(false)
-          Text("Clé").tag(true)
+        Picker(tr("Se connecter avec"), selection: $prefersKey) {
+          Text(tr("Mot de passe")).tag(false)
+          Text(tr("Clé")).tag(true)
         }
         .pickerStyle(.segmented)
       }
@@ -88,29 +88,29 @@ struct SetupAccess: View {
     }
     if !isOpen, usesKey, let key = flow.key {
       Section {
-        Text(key.publicLine).font(.caption.monospaced()).textSelection(.enabled).accessibilityLabel("Clé publique de cet iPhone")
-        CopyRow(text: key.publicLine, label: "Copier la clé")
-      } header: { SectionTitle("Clé de cet iPhone") } footer: {
-        Note("Collez-la dans le panneau de votre hébergeur à la création du serveur. Ou ajoutez-la au fichier ~/.ssh/authorized_keys.")
+        Text(key.publicLine).font(.caption.monospaced()).textSelection(.enabled).accessibilityLabel(tr("Clé publique de cet iPhone"))
+        CopyRow(text: key.publicLine, label: tr("Copier la clé"))
+      } header: { SectionTitle(tr("Clé de cet iPhone")) } footer: {
+        Note(tr("Collez-la dans le panneau de votre hébergeur à la création du serveur. Ou ajoutez-la au fichier ~/.ssh/authorized_keys."))
       }
       .listRowBackground(Ink.card)
     } else if !isOpen, methods.contains(.password) {
       Section {
         HStack {
-          Text("Mot de passe").accessibilityHidden(true)
-          SecureField("Mot de passe", text: $password, prompt: .hint("celui du serveur"))
-            .textContentType(.password).multilineTextAlignment(.trailing).accessibilityLabel("Mot de passe")
+          Text(tr("Mot de passe")).accessibilityHidden(true)
+          SecureField(tr("Mot de passe"), text: $password, prompt: .hint(tr("celui du serveur")))
+            .textContentType(.password).multilineTextAlignment(.trailing).accessibilityLabel(tr("Mot de passe"))
             .submitLabel(.go).onSubmit(connect)
         }
         .frame(minHeight: 44)
-      } footer: { Note("Merja ne l’enregistre pas.") }
+      } footer: { Note(tr("Merja ne l’enregistre pas.")) }
       .listRowBackground(Ink.card)
     }
     if isOpen || !methods.isEmpty {
       Section {
         Button(action: connect) {
           if flow.isOpening { ProgressView().frame(maxWidth: .infinity) } else {
-            Text(isOpen ? "Continuer" : usesKey ? "La clé est ajoutée" : "Se connecter").frame(maxWidth: .infinity)
+            Text(isOpen ? tr("Continuer") : usesKey ? tr("La clé est ajoutée") : tr("Se connecter")).frame(maxWidth: .infinity)
           }
         }
         .listButton().disabled(!isReady)

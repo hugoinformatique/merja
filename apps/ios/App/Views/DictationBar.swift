@@ -10,15 +10,15 @@ struct DictationBar: View {
 
   var body: some View {
     HStack(spacing: 8) {
-      round("Abandonner la dictée", "xmark", nil, "join") { dictation.cancel() }
+      round(tr("Abandonner la dictée"), "xmark", nil, "join") { dictation.cancel() }
       middle
         .frame(maxWidth: .infinity, minHeight: 50)
         .padding(.horizontal, 18)
         .glassEffect(.regular, in: .rect(cornerRadius: 25))
         .glassEffectID("field", in: glass)
       switch dictation.step {
-      case .recording: round("Terminer la dictée", "checkmark", Ink.accent, "action", finish)
-      case .failed: round("Réessayer", "arrow.clockwise", Ink.accent, "action", retry)
+      case .recording: round(tr("Terminer la dictée"), "checkmark", Ink.accent, "action", finish)
+      case .failed: round(tr("Réessayer"), "arrow.clockwise", Ink.accent, "action", retry)
       default: EmptyView()
       }
     }
@@ -28,17 +28,17 @@ struct DictationBar: View {
     switch dictation.step {
     case .recording(let since):
       HStack(spacing: 12) {
-        if dictation.isSilent { Text("Le micro n’entend rien").font(.subheadline).lineLimit(1) }
+        if dictation.isSilent { Text(tr("Le micro n’entend rien")).font(.subheadline).lineLimit(1) }
         Wave(levels: dictation.levels)
         Text(since, style: .timer).font(.subheadline).monospacedDigit().foregroundStyle(Ink.soft).frame(width: 44, alignment: .trailing)
       }
       .accessibilityElement(children: .combine)
-      .accessibilityLabel(dictation.isSilent ? "Le micro n’entend rien" : "Enregistrement en cours")
-    case .failed: Text("Votre dictée est gardée").font(.subheadline).foregroundStyle(Ink.soft).frame(maxWidth: .infinity, alignment: .leading)
+      .accessibilityLabel(dictation.isSilent ? tr("Le micro n’entend rien") : tr("Enregistrement en cours"))
+    case .failed: Text(tr("Votre dictée est gardée")).font(.subheadline).foregroundStyle(Ink.soft).frame(maxWidth: .infinity, alignment: .leading)
     default:
       HStack(spacing: 10) {
         ProgressView()
-        Text(dictation.step == .asking ? "Ouverture du micro" : "Transcription en cours").font(.subheadline).foregroundStyle(Ink.soft)
+        Text(dictation.step == .asking ? tr("Ouverture du micro") : tr("Transcription en cours")).font(.subheadline).foregroundStyle(Ink.soft)
         Spacer(minLength: 0)
       }
       .accessibilityElement(children: .combine)

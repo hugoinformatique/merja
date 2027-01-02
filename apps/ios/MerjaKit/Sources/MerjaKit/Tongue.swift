@@ -110,8 +110,10 @@ public struct Phrase: ExpressibleByStringInterpolation, Sendable {
 }
 
 /// La phrase dans la langue affichée. Sans traduction, elle reste en français : `scripts/phrases.mjs` refuse ce cas.
-public func tr(_ phrase: Phrase) -> String {
-  Phrase.fill(Tongue.current.table.phrases[phrase.key] ?? phrase.template, phrase.values)
+/// `sense` sépare deux emplois d'un même mot français qu'une autre langue distingue : « Terminer » une session, ou une étape.
+public func tr(_ phrase: Phrase, sense: StaticString? = nil) -> String {
+  let key = sense.map { "\(phrase.key) [\($0)]" } ?? phrase.key
+  return Phrase.fill(Tongue.current.table.phrases[key] ?? phrase.template, phrase.values)
 }
 
 /// Une phrase accordée avec un nombre. `many` porte toutes les valeurs ; une autre langue peut avoir plus de deux formes.

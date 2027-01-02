@@ -55,22 +55,22 @@ struct SearchResultsList: View {
     if !local.isEmpty {
       Section {
         ForEach(local) { session in NavigationLink(value: Route.session(session.id)) { SessionRow(session: session, line: store.line(session.id)) }.rowCard() }
-      } header: { SectionTitle("Sessions") }
+      } header: { SectionTitle(tr("Sessions")) }
     }
     if asksServer {
       Section {
         switch answer.flatMap({ $0.words == words ? $0.result : nil }) {
         case .success(let results)?:
-          if results.conversations.isEmpty { Text("Aucune conversation ne contient ces mots").foregroundStyle(Ink.soft).rowCard() }
+          if results.conversations.isEmpty { Text(tr("Aucune conversation ne contient ces mots")).foregroundStyle(Ink.soft).rowCard() }
           ForEach(results.conversations, id: \.conversationId) { row($0).rowCard() }
         case .failure(let failure)?: FailureView(failure: failure).bare()
-        case nil: HStack(spacing: 8) { ProgressView(); Text("Recherche dans les conversations").foregroundStyle(Ink.soft) }.rowCard()
+        case nil: HStack(spacing: 8) { ProgressView(); Text(tr("Recherche dans les conversations")).foregroundStyle(Ink.soft) }.rowCard()
         }
-      } header: { SectionTitle("Dans les conversations") } footer: {
-        if case .success(let results)? = answer?.result, results.partial { Note("Les plus anciennes n’ont pas été lues") }
+      } header: { SectionTitle(tr("Dans les conversations")) } footer: {
+        if case .success(let results)? = answer?.result, results.partial { Note(tr("Les plus anciennes n’ont pas été lues")) }
       }
     } else if local.isEmpty {
-      Quiet(title: "Aucune session ne correspond", message: store.can("search") ? "À partir de trois lettres, les conversations sont lues aussi." : "Essayez un autre mot.").bare()
+      Quiet(title: tr("Aucune session ne correspond"), message: store.can("search") ? tr("À partir de trois lettres, les conversations sont lues aussi.") : tr("Essayez un autre mot.")).bare()
     }
   }
 
@@ -78,11 +78,11 @@ struct SearchResultsList: View {
     Button { open(found) } label: {
       VStack(alignment: .leading, spacing: 4) {
         HStack(alignment: .firstTextBaseline) {
-          Text(found.name ?? "Conversation sans nom").font(.body.weight(.semibold)).lineLimit(2)
+          Text(found.name ?? tr("Conversation sans nom")).font(.body.weight(.semibold)).lineLimit(2)
           Spacer(minLength: 8)
           if opening == found.conversationId { ProgressView() }
         }
-        Text("\(found.kind.toolName), \(place(found)), \(found.lastAtMs.map { Format.ago(ms: $0) } ?? "date indisponible")").font(.subheadline).foregroundStyle(Ink.soft).lineLimit(2)
+        Text("\(found.kind.toolName), \(place(found)), \(found.lastAtMs.map { Format.ago(ms: $0) } ?? tr("date indisponible"))").font(.subheadline).foregroundStyle(Ink.soft).lineLimit(2)
         if let hit = found.hits.first { Text(excerpt(hit)).font(.subheadline).lineLimit(3) }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
@@ -91,13 +91,13 @@ struct SearchResultsList: View {
     }
     .buttonStyle(.plain)
     .accessibilityElement(children: .combine)
-    .accessibilityHint(found.sessionId.flatMap(store.session) == nil ? "Rouvre la conversation" : "Ouvre la session")
+    .accessibilityHint(found.sessionId.flatMap(store.session) == nil ? tr("Rouvre la conversation") : tr("Ouvre la session"))
   }
 
   private func place(_ found: FoundConversation) -> String {
     if let name = found.folder.flatMap(store.worktrees.name(at:)) { return name }
     let folder = found.projectPath ?? found.folder
-    return store.projects?.first { $0.path == folder }?.name ?? folder.map { Format.name(of: $0) } ?? "dossier indisponible"
+    return store.projects?.first { $0.path == folder }?.name ?? folder.map { Format.name(of: $0) } ?? tr("dossier indisponible")
   }
 
   /// Le mot trouvé ressort, et reste visible sur un écran étroit.
@@ -105,7 +105,7 @@ struct SearchResultsList: View {
     // Les sauts de ligne d'une réponse feraient des trous dans l'extrait.
     func flat(_ text: String) -> String { text.replacingOccurrences(of: "\\s*\n\\s*", with: " ", options: .regularExpression) }
     let before = flat(hit.before.count > 40 ? "…\(hit.before.suffix(40))" : hit.before)
-    var text = AttributedString("\(hit.speaker == .user ? "Vous" : "L’agent") : ")
+    var text = AttributedString(tr(hit.speaker == .user ? "Vous : " : "L’agent : "))
     text.foregroundColor = Ink.soft
     var matched = AttributedString(hit.matched)
     matched.font = .subheadline.weight(.bold)

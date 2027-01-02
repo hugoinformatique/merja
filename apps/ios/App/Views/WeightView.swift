@@ -23,7 +23,7 @@ struct WeightView: View {
     List {
       if choices.count > 1, let choice {
         Section {
-          Picker("Outil", selection: Binding { choice } set: { picked = $0 }) { ForEach(choices) { Text($0.name).tag($0) } }.pickerStyle(.menu).rowCard()
+          Picker(tr("Outil"), selection: Binding { choice } set: { picked = $0 }) { ForEach(choices) { Text($0.name).tag($0) } }.pickerStyle(.menu).rowCard()
         }
       }
       Loaded(value: weight, failure: failure, retry: read) { weight in
@@ -33,7 +33,7 @@ struct WeightView: View {
             ForEach(weight.unused.prefix(3), id: \.item.name) { found in
               VStack(alignment: .leading, spacing: 8) {
                 Text(WeightWords.neverUsed(found.item, sessions)).font(.subheadline)
-                Button("Couper ici") { cut(found.kind, found.item, off: true) }.buttonStyle(.bordered).tint(Ink.accent)
+                Button(tr("Couper ici")) { cut(found.kind, found.item, off: true) }.buttonStyle(.bordered).tint(Ink.accent)
               }
               .padding(.vertical, 4).rowCard()
             }
@@ -112,7 +112,7 @@ private struct Summary: View {
       Button(action: measure) {
         HStack(spacing: 8) {
           if isBusy { ProgressView() }
-          Text(isBusy ? "Mesure en cours" : weight.measuredAtMs == nil ? "Mesurer" : "Mesurer de nouveau")
+          Text(isBusy ? tr("Mesure en cours") : weight.measuredAtMs == nil ? tr("Mesurer") : tr("Mesurer de nouveau"))
         }
         .frame(maxWidth: .infinity)
       }
@@ -163,7 +163,7 @@ private struct ItemRows: View {
         Toggle(isOn: Binding { !item.off } set: { cut(item, !$0) }) { label(item) }.tint(Ink.action)
       } else { label(item) }
     }
-    if listed.count < part.items.count { Button("Voir les \(part.items.count - listed.count) autres") { showsAll = true } }
+    if listed.count < part.items.count { Button(tr("Voir les \(part.items.count - listed.count) autres")) { showsAll = true } }
   }
 
   private func label(_ item: WeightItem) -> some View {

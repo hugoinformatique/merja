@@ -13,15 +13,15 @@ struct SignInRequest: Identifiable {
   static func account(_ account: Account) -> Self {
     .init(
       door: .account(account.id), title: account.shownName,
-      help: account.tool == .codex ? "Copiez le code, puis collez-le dans la page qui s’ouvre." : "Autorisez l’accès dans la page. Copiez le code qu’elle affiche, revenez ici et collez-le.", former: account)
+      help: account.tool == .codex ? tr("Copiez le code, puis collez-le dans la page qui s’ouvre.") : tr("Autorisez l’accès dans la page. Copiez le code qu’elle affiche, revenez ici et collez-le."), former: account)
   }
-  static var github: Self { .init(door: .github, title: "GitHub", help: "Copiez le code, puis collez-le dans la page qui s’ouvre.") }
+  static var github: Self { .init(door: .github, title: "GitHub", help: tr("Copiez le code, puis collez-le dans la page qui s’ouvre.")) }
   static func mcp(_ server: McpHealth) -> Self {
     .init(
       door: .mcp(account: server.accountId, name: server.name), title: server.name,
-      help: "Autorisez l’accès dans la page. Copiez ensuite l’adresse de la page obtenue, même si elle affiche une erreur, et collez-la ici.")
+      help: tr("Autorisez l’accès dans la page. Copiez ensuite l’adresse de la page obtenue, même si elle affiche une erreur, et collez-la ici."))
   }
-  static var needs: Self { .init(door: .needs, title: "Préparer le serveur", help: "Tapez votre mot de passe du serveur, puis retour. Rien ne s’affiche pendant la saisie, et Merja ne l’enregistre pas.") }
+  static var needs: Self { .init(door: .needs, title: tr("Préparer le serveur"), help: tr("Tapez votre mot de passe du serveur, puis retour. Rien ne s’affiche pendant la saisie, et Merja ne l’enregistre pas.")) }
 }
 
 extension View {
@@ -59,7 +59,7 @@ private struct SignInView: View {
       .frame(maxWidth: .infinity)
       .background(Ink.page)
       .navigationTitle(request.title).toolbarTitleDisplayMode(.inline)
-      .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fermer", systemImage: "xmark") { dismiss() } } }
+      .toolbar { ToolbarItem(placement: .cancellationAction) { Button(tr("Fermer"), systemImage: "xmark") { dismiss() } } }
     }
     // Un glissement de trop ferait tout recommencer.
     .interactiveDismissDisabled(session != nil && !isDone)
@@ -78,14 +78,14 @@ private struct SignInView: View {
   @ViewBuilder private var guide: some View {
     if let failure { FailureView(failure: failure) { await start() } } else if isDone {
       VStack(alignment: .leading, spacing: 14) {
-        Label(request.door == .needs ? "Le serveur est complet" : "Connexion réussie", systemImage: "checkmark.circle.fill").font(.headline).foregroundStyle(Ink.ok)
-        Button { dismiss() } label: { Text("Terminer").frame(maxWidth: .infinity) }.listButton()
+        Label(request.door == .needs ? tr("Le serveur est complet") : tr("Connexion réussie"), systemImage: "checkmark.circle.fill").font(.headline).foregroundStyle(Ink.ok)
+        Button { dismiss() } label: { Text(tr("Terminer", sense: "c'est fini")).frame(maxWidth: .infinity) }.listButton()
       }
       .frame(maxWidth: .infinity, alignment: .leading)
     } else {
       VStack(alignment: .leading, spacing: 14) {
         Text(request.help).font(.subheadline).foregroundStyle(Ink.soft).fixedSize(horizontal: false, vertical: true)
-        if let code { Text(code).font(.title2.monospaced().weight(.semibold)).textSelection(.enabled).accessibilityLabel("Code \(code)") }
+        if let code { Text(code).font(.title2.monospaced().weight(.semibold)).textSelection(.enabled).accessibilityLabel(tr("Code \(code)")) }
         if request.door != .needs { actions }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
@@ -94,11 +94,11 @@ private struct SignInView: View {
 
   private var actions: some View {
     HStack(spacing: 10) {
-      Button(action: openPage) { Text(code == nil ? "Ouvrir la page" : "Copier le code et ouvrir la page").frame(maxWidth: .infinity) }
+      Button(action: openPage) { Text(code == nil ? tr("Ouvrir la page") : tr("Copier le code et ouvrir la page")).frame(maxWidth: .infinity) }
         .listButton().disabled(address == nil)
       if code == nil {
         if hasPasted {
-          Button("Valider") {
+          Button(tr("Valider")) {
             link?.type([13])
             hasPasted = false
           }

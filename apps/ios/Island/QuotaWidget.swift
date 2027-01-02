@@ -30,8 +30,8 @@ nonisolated struct QuotaProvider: TimelineProvider {
 struct QuotaWidget: Widget {
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: "quota", provider: QuotaProvider()) { QuotaWidgetView(entry: $0) }
-      .configurationDisplayName("Limites")
-      .description("Ce qui reste à vos comptes Claude et Codex.")
+      .configurationDisplayName("Limites") // fr : lu par iOS, traduit dans Localizable.xcstrings
+      .description("Ce qui reste à vos comptes Claude et Codex.") // fr : lu par iOS, traduit dans Localizable.xcstrings
       .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular])
   }
 }
@@ -56,11 +56,11 @@ struct QuotaWidgetView: View {
       case .accessoryCircular:
         SwiftUI.Gauge(value: tightest.rest, in: 0...100) { Text(tightest.short) } currentValueLabel: { Text("\(Int(tightest.rest.rounded()))") }
           .gaugeStyle(.accessoryCircular)
-          .accessibilityLabel("Reste \(Format.percent(tightest.rest)) à \(first.name) sur \(tightest.name)")
+          .accessibilityLabel(tr("Reste \(Format.percent(tightest.rest)) à \(first.name) sur \(tightest.name)"))
       case .accessoryRectangular:
         VStack(alignment: .leading, spacing: 2) {
           Text(first.name).font(.headline).lineLimit(1).widgetAccentable()
-          ForEach(first.windows, id: \.minutes) { Text("\($0.short) : reste \(Format.percent($0.rest))") }
+          ForEach(first.windows, id: \.minutes) { Text(tr("\($0.short) : reste \(Format.percent($0.rest))")) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
       default:
@@ -75,7 +75,7 @@ struct QuotaWidgetView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
       }
     } else {
-      Text("Aucune limite connue").font(.subheadline).foregroundStyle(Ink.soft)
+      Text(tr("Aucune limite connue")).font(.subheadline).foregroundStyle(Ink.soft)
     }
   }
 }
@@ -95,11 +95,11 @@ private struct One: View {
           VStack(alignment: .leading, spacing: 5) {
             if isWide {
               Text(Format.percent(window.rest)).font(.title.weight(.semibold)).monospacedDigit()
-              Text("restent sur \(window.name)").font(.footnote).foregroundStyle(Ink.soft).lineLimit(1).minimumScaleFactor(0.8)
+              Text(tr("restent sur \(window.name)")).font(.footnote).foregroundStyle(Ink.soft).lineLimit(1).minimumScaleFactor(0.8)
             } else { Figures(label: window.name, window: window) }
             Bar(window: window)
             if isWide, let reset = window.resetsAtMs {
-              Text("Se renouvelle \(Format.when(ms: reset))").font(.caption).foregroundStyle(Ink.soft).lineLimit(1).minimumScaleFactor(0.8)
+              Text(tr("Se renouvelle \(Format.when(ms: reset))")).font(.caption).foregroundStyle(Ink.soft).lineLimit(1).minimumScaleFactor(0.8)
             }
           }
           .frame(maxWidth: .infinity, alignment: .leading)
@@ -145,7 +145,7 @@ private struct Meter: View {
       Bar(window: window)
     }
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel("\(label) : \(window.spoken)")
+    .accessibilityLabel(tr("\(label) : \(window.spoken)"))
   }
 }
 
@@ -177,5 +177,5 @@ private struct Bar: View {
 }
 
 nonisolated extension Quota.Window {
-  fileprivate var spoken: String { "reste \(Format.percent(rest)) sur \(name)" }
+  fileprivate var spoken: String { tr("reste \(Format.percent(rest)) sur \(name)") }
 }

@@ -40,32 +40,32 @@ struct NewSessionView: View {
       Form {
         if talks {
           Section {
-            TextField("Première demande", text: $message, prompt: .hint("Décrivez la tâche"), axis: .vertical).lineLimit(4...12).focused($isWriting)
-              .accessibilityLabel("Première demande")
-          } footer: { Note("Vous pouvez aussi commencer sans rien demander.") }
+            TextField(tr("Première demande"), text: $message, prompt: .hint(tr("Décrivez la tâche")), axis: .vertical).lineLimit(4...12).focused($isWriting)
+              .accessibilityLabel(tr("Première demande"))
+          } footer: { Note(tr("Vous pouvez aussi commencer sans rien demander.")) }
             .listRowBackground(Ink.card)
         }
         Section {
-          Picker("Outil", selection: $tool) {
+          Picker(tr("Outil"), selection: $tool) {
             ForEach(choices, id: \.id) { Text($0.name).tag($0.id) }
           }
-          Picker("Dossier", selection: $folder) {
-            Text("Dossier personnel").tag(String?.none)
+          Picker(tr("Dossier"), selection: $folder) {
+            Text(tr("Dossier personnel")).tag(String?.none)
             if let folder, store.projects?.contains(where: { $0.path == folder }) != true { Text(store.worktrees.name(at: folder) ?? Format.name(of: folder)).tag(String?.some(folder)) }
             ForEach(recent) { Text($0.name).tag(String?.some($0.path)) }
           }
           .pickerStyle(.navigationLink)
         }
           .listRowBackground(Ink.card)
-        if kind != .shell { EffortPicker(pick: $pick, tool: choices.first { $0.id == tool }?.name ?? "l’outil") }
+        if kind != .shell { EffortPicker(pick: $pick, tool: choices.first { $0.id == tool }?.name ?? tr("l’outil")) }
         if talks, let owner = ToolId(rawValue: tool), accounts(owner).count > 1 { choice(owner) }
         if places.count > 1 {
           Section {
-            Picker("Façon de travailler", selection: Binding { place } set: { wished = $0 }) {
+            Picker(tr("Façon de travailler"), selection: Binding { place } set: { wished = $0 }) {
               ForEach(places, id: \.self) { Text(words(of: $0)).tag($0) }
             }
             if place == .copy {
-              TextField("Nom de la copie", text: $copy, prompt: .hint("Nom de la copie, facultatif")).accessibilityLabel("Nom de la copie, facultatif")
+              TextField(tr("Nom de la copie"), text: $copy, prompt: .hint(tr("Nom de la copie, facultatif"))).accessibilityLabel(tr("Nom de la copie, facultatif"))
             }
           } footer: { Note(hint) }
             .listRowBackground(Ink.card)
@@ -75,7 +75,7 @@ struct NewSessionView: View {
             FailureView(failure: failure)
             // Dépôt distant illisible : l'utilisateur peut choisir de partir de ce que le serveur a déjà.
             if failure.code == "fetch_failed", place == .copy, let branch = git?.branch {
-              Button("Partir de \(branch) en local") { start(from: branch) }.disabled(isStarting)
+              Button(tr("Partir de \(branch) en local")) { start(from: branch) }.disabled(isStarting)
             }
           }
           .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
@@ -84,11 +84,11 @@ struct NewSessionView: View {
       .page()
       // Clavier ouvert, un menu ramène l’écran au champ de la demande : ce qu’il vient d’ajouter plus bas ne se verrait pas.
       .scrollDismissesKeyboard(.immediately)
-      .navigationTitle("Nouvelle session").toolbarTitleDisplayMode(.inline)
+      .navigationTitle(tr("Nouvelle session")).toolbarTitleDisplayMode(.inline)
       .toolbar {
-        ToolbarItem(placement: .cancellationAction) { Button("Fermer", systemImage: "xmark") { dismiss() } }
+        ToolbarItem(placement: .cancellationAction) { Button(tr("Fermer"), systemImage: "xmark") { dismiss() } }
         ToolbarItem(placement: .confirmationAction) {
-          Button { start() } label: { if isStarting { ProgressView() } else { Text(kind == .shell ? "Ouvrir" : "Lancer").foregroundStyle(.white) } }
+          Button { start() } label: { if isStarting { ProgressView() } else { Text(kind == .shell ? tr("Ouvrir") : tr("Lancer")).foregroundStyle(.white) } }
             .prominent().disabled(isStarting)
         }
       }
@@ -116,24 +116,28 @@ struct NewSessionView: View {
   }
 
   private func words(of place: Place) -> String {
-    switch place { case .here: "Sur place"; case .copy: "Dans une copie"; case .team: "En équipe" }
+    switch place { case .here: tr("Sur place"); case .copy: tr("Dans une copie"); case .team: tr("En équipe") }
   }
   private var hint: String {
     switch place {
-    case .here: "L’agent modifie directement les fichiers du projet."
-    case .copy: "L’agent a ses propres fichiers et sa branche, à partir \(startFrom).\((git?.changes ?? 0) > 0 ? " Vos modifications en cours n’y sont pas." : "")"
-    case .team: "L’agent peut en lancer d’autres, chacun dans sa copie, puis relire et réunir leur travail."
+    case .here: tr("L’agent modifie directement les fichiers du projet.")
+    case .copy: [copyStart, (git?.changes ?? 0) > 0 ? tr("Vos modifications en cours n’y sont pas.") : nil].compactMap(\.self).joined(separator: " ")
+    case .team: tr("L’agent peut en lancer d’autres, chacun dans sa copie, puis relire et réunir leur travail.")
     }
   }
 
   /// Un agent qui sait le faire relit d'abord GitHub.
-  private var startFrom: String { store.can("projects.copies.base") ? "de la branche principale de GitHub, relue juste avant" : "du dernier commit" }
+  private var copyStart: String {
+    store.can("projects.copies.base")
+      ? tr("L’agent a ses propres fichiers et sa branche, à partir de la branche principale de GitHub, relue juste avant.")
+      : tr("L’agent a ses propres fichiers et sa branche, à partir du dernier commit.")
+  }
 
   private var choices: [(id: String, name: String)] {
     let known = (store.tools ?? []).filter(\.installed).map { (id: $0.id.rawValue, name: $0.name) }
     let others = (store.assistants ?? []).filter(\.installed).map { (id: $0.id, name: $0.name) }
     // Tant que la liste n'est pas lue, rien ne dit qu'un outil manque.
-    return (store.tools == nil ? [("claude", "Claude Code"), ("codex", "Codex")] : known) + others + [("shell", "Terminal")]
+    return (store.tools == nil ? [("claude", "Claude Code"), ("codex", "Codex")] : known) + others + [("shell", tr("Terminal"))]
   }
 
   /// Les projets où l'on a travaillé le plus récemment d'abord.
@@ -163,7 +167,7 @@ struct NewSessionView: View {
             picked = account.id
           } label: {
             HStack(spacing: 12) {
-              AccountRow(account: account, windows: store.windows(of: account), note: account.id == advised ? "Conseillé. \(advice.words())" : advice.words())
+              AccountRow(account: account, windows: store.windows(of: account), note: account.id == advised ? tr("Conseillé. \(advice.words())") : advice.words())
               Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(Ink.accent).opacity(account.id == chosen ? 1 : 0).accessibilityHidden(true)
             }
           }
@@ -171,7 +175,7 @@ struct NewSessionView: View {
           .accessibilityAddTraits(account.id == chosen ? .isSelected : [])
         }
       }
-    } header: { SectionTitle("Compte") }
+    } header: { SectionTitle(tr("Compte")) }
       .listRowBackground(Ink.card)
   }
 

@@ -45,28 +45,33 @@ struct AnnotateView: View {
   private var session: Session? { sessions.first { $0.id == chosen } ?? sessions.first }
   private var hasWork: Bool { !strokes.isEmpty || !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
+  private var strokesSpoken: String {
+    let traits = strokes.isEmpty ? tr("Aucun trait") : Format.plural(strokes.count, "trait", "traits")
+    return framing.zoom > 1.05 ? tr("\(traits), agrandie") : traits
+  }
+
   var body: some View {
     NavigationStack {
       sheet
         .padding(.horizontal, 12).padding(.vertical, 8)
         .background(Ink.page)
         .safeAreaBar(edge: .bottom, spacing: 0) { bar }
-        .navigationTitle("Annoter")
+        .navigationTitle(tr("Annoter"))
         .toolbarTitleDisplayMode(.inline)
         .toolbar {
           ToolbarItem(placement: .cancellationAction) {
-            Button("Fermer", systemImage: "xmark") { if hasWork || dictation.isActive { isLeaving = true } else { dismiss() } }
+            Button(tr("Fermer"), systemImage: "xmark") { if hasWork || dictation.isActive { isLeaving = true } else { dismiss() } }
               .disabled(isSending)
-              .confirmationDialog("Abandonner cette annotation ?", isPresented: $isLeaving, titleVisibility: .visible) {
-                Button("Abandonner", role: .destructive) {
+              .confirmationDialog(tr("Abandonner cette annotation ?"), isPresented: $isLeaving, titleVisibility: .visible) {
+                Button(tr("Abandonner"), role: .destructive) {
                   dictation.cancel()
                   dismiss()
                 }
               }
           }
           ToolbarItemGroup(placement: .topBarTrailing) {
-            Button("Annuler le dernier trait", systemImage: "arrow.uturn.backward") { _ = strokes.popLast() }.disabled(strokes.isEmpty)
-            Button("Tout effacer", systemImage: "trash") { strokes = [] }.disabled(strokes.isEmpty)
+            Button(tr("Annuler le dernier trait"), systemImage: "arrow.uturn.backward") { _ = strokes.popLast() }.disabled(strokes.isEmpty)
+            Button(tr("Tout effacer"), systemImage: "trash") { strokes = [] }.disabled(strokes.isEmpty)
           }
         }
     }
@@ -103,9 +108,9 @@ struct AnnotateView: View {
     }
     .clipped()
     .accessibilityElement()
-    .accessibilityLabel("Capture de la page \(capture.page)")
-    .accessibilityValue((strokes.isEmpty ? "Aucun trait" : Format.plural(strokes.count, "trait", "traits")) + (framing.zoom > 1.05 ? ", agrandie" : ""))
-    .accessibilityHint("Se dessine avec un doigt, s’agrandit et se déplace avec deux")
+    .accessibilityLabel(tr("Capture de la page \(capture.page)"))
+    .accessibilityValue(strokesSpoken)
+    .accessibilityHint(tr("Se dessine avec un doigt, s’agrandit et se déplace avec deux"))
     .accessibilityAddTraits(.isImage)
     .accessibilityIdentifier("annotation")
   }
@@ -114,10 +119,10 @@ struct AnnotateView: View {
     VStack(alignment: .leading, spacing: 8) {
       if sessions.count > 1, let session {
         Menu {
-          Picker("Agent", selection: Binding { session.id } set: { chosen = $0 }) { ForEach(sessions) { Text($0.name).tag($0.id) } }
+          Picker(tr("Agent"), selection: Binding { session.id } set: { chosen = $0 }) { ForEach(sessions) { Text($0.name).tag($0.id) } }
         } label: {
           HStack(spacing: 6) {
-            Text("Pour \(session.name)").lineLimit(1)
+            Text(tr("Pour \(session.name)")).lineLimit(1)
             Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.semibold)).foregroundStyle(Ink.soft)
           }
           .font(.subheadline.weight(.medium)).foregroundStyle(Color.primary)
@@ -138,16 +143,16 @@ struct AnnotateView: View {
   private var field: some View {
     HStack(alignment: .bottom, spacing: 8) {
       HStack(alignment: .bottom, spacing: 0) {
-        TextField("Remarque", text: $note, prompt: .hint(size.isAccessibilitySize ? "Remarque" : "Une remarque, facultative"), axis: .vertical)
+        TextField(tr("Remarque"), text: $note, prompt: .hint(size.isAccessibilitySize ? tr("Remarque") : tr("Une remarque, facultative")), axis: .vertical)
           .lineLimit(1...4).focused($isWriting)
           .padding(.leading, 18).padding(.vertical, 13)
           .frame(minHeight: 50)
-          .accessibilityLabel("Remarque")
+          .accessibilityLabel(tr("Remarque"))
         Button {
           isWriting = false
           dictation.start(visit.store, write: add)
         } label: { Image(systemName: "mic").font(.body.weight(.medium)).frame(width: 48, height: 50).contentShape(.rect) }
-          .buttonStyle(.plain).accessibilityLabel("Dicter la remarque")
+          .buttonStyle(.plain).accessibilityLabel(tr("Dicter la remarque"))
       }
       .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 25))
       .glassEffectID("field", in: glass)
@@ -159,7 +164,7 @@ struct AnnotateView: View {
       .glassEffectID("action", in: glass)
       .buttonStyle(.plain)
       .disabled(isSending || session == nil)
-      .accessibilityLabel("Envoyer")
+      .accessibilityLabel(tr("Envoyer"))
     }
   }
 

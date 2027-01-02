@@ -30,22 +30,22 @@ public enum Car {
   ///   - folders: le nom du worktree de chaque session qui en a un.
   ///   - failure: la dernière lecture a échoué : mieux vaut le dire qu'afficher une liste périmée.
   public static func list(locked: Bool, hasServer: Bool, sessions: [Session]?, failure: Failure?, folders: [String: String] = [:]) -> List {
-    if locked { return .notice(Notice("Merja est verrouillé par Face ID", "Rien n’est disponible en voiture")) }
-    if !hasServer { return .notice(Notice("Aucun serveur relié", "Reliez-le depuis l’iPhone, à l’arrêt")) }
+    if locked { return .notice(Notice(tr("Merja est verrouillé par Face ID"), tr("Rien n’est disponible en voiture"))) }
+    if !hasServer { return .notice(Notice(tr("Aucun serveur relié"), tr("Reliez-le depuis l’iPhone, à l’arrêt"))) }
     if let failure { return .notice(notice(failure)) }
-    guard let sessions else { return .notice(Notice("Chargement")) }
+    guard let sessions else { return .notice(Notice(tr("Chargement"))) }
     let open = sessions.filter { $0.kind.talks && $0.state == .running }.sorted {
       $0.waiting != $1.waiting ? $0.waiting : ($0.lastActivityMs ?? $0.createdAtMs) > ($1.lastActivityMs ?? $1.createdAtMs)
     }
-    if open.isEmpty { return .notice(Notice("Aucune conversation ouverte", "Lancez un agent depuis l’iPhone ou le Mac")) }
+    if open.isEmpty { return .notice(Notice(tr("Aucune conversation ouverte"), tr("Lancez un agent depuis l’iPhone ou le Mac"))) }
     return .conversations(open.prefix(most).map { session in
-      Line(id: session.id, name: session.name, detail: session.waiting ? "Vous attend" : session.working == true ? "Au travail" : session.resumesAlone ? Session.resuming : folders[session.id] ?? session.place)
+      Line(id: session.id, name: session.name, detail: session.waiting ? tr("Vous attend") : session.working == true ? tr("Au travail") : session.resumesAlone ? Session.resuming : folders[session.id] ?? session.place)
     })
   }
 
   /// Ce qui a arrêté la conversation ou la lecture, en deux lignes.
   public static func notice(_ failure: Failure) -> Notice {
-    Notice(failure.what, failure.isOffline ? "Vérifiez Tailscale sur l’iPhone" : "À régler sur l’iPhone, à l’arrêt")
+    Notice(failure.what, failure.isOffline ? tr("Vérifiez Tailscale sur l’iPhone") : tr("À régler sur l’iPhone, à l’arrêt"))
   }
 
   /// Les étapes affichées. CarPlay n'en accepte pas plus de cinq.
@@ -56,20 +56,20 @@ public enum Car {
 
     public func title(tool: String) -> String {
       switch self {
-      case .listening: "Merja écoute"
-      case .working: "\(tool) travaille"
-      case .speaking: "Merja parle"
-      case .paused: "En pause"
-      case .decide: "À décider sur l’iPhone, à l’arrêt"
+      case .listening: tr("Merja écoute")
+      case .working: tr("\(tool) travaille")
+      case .speaking: tr("Merja parle")
+      case .paused: tr("En pause")
+      case .decide: tr("À décider sur l’iPhone, à l’arrêt")
       }
     }
 
     /// Le geste qu'offre l'étape, en plus d'arrêter. Aucun ne répond à une demande.
     public var action: String? {
       switch self {
-      case .listening: "J’ai fini"
-      case .speaking: "Interrompre"
-      case .paused: "Reprendre"
+      case .listening: tr("J’ai fini")
+      case .speaking: tr("Interrompre")
+      case .paused: tr("Reprendre")
       case .working, .decide: nil
       }
     }

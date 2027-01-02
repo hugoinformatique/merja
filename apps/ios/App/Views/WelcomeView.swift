@@ -11,13 +11,13 @@ struct WelcomeView: View {
       VStack(alignment: .leading, spacing: 28) {
         DropMark(mood: .working, size: 64).padding(.top, 48)
         VStack(alignment: .leading, spacing: 10) {
-          Text("Vos agents travaillent, vous gardez la main").font(.largeTitle.weight(.bold)).fixedSize(horizontal: false, vertical: true)
-          Text("Merja montre ce que font Claude Code et Codex sur votre serveur, et vous laisse répondre d’un geste.").font(.title3).foregroundStyle(Ink.soft)
+          Text(tr("Vos agents travaillent, vous gardez la main")).font(.largeTitle.weight(.bold)).fixedSize(horizontal: false, vertical: true)
+          Text(tr("Merja montre ce que font Claude Code et Codex sur votre serveur, et vous laisse répondre d’un geste.")).font(.title3).foregroundStyle(Ink.soft)
         }
         Search()
         VStack(alignment: .leading, spacing: 6) {
-          Text("Il ne le trouve pas ?").font(.headline)
-          Text("Si Merja n’y est pas encore, configurez-le d’ici. Sinon, scannez le code affiché par l’app Mac, ou par merja-agent pair sur le serveur.").foregroundStyle(Ink.soft)
+          Text(tr("Il ne le trouve pas ?")).font(.headline)
+          Text(tr("Si Merja n’y est pas encore, configurez-le d’ici. Sinon, scannez le code affiché par l’app Mac, ou par merja-agent pair sur le serveur.")).foregroundStyle(Ink.soft)
         }
       }
       .padding(.horizontal, 22).padding(.bottom, 24)
@@ -26,9 +26,9 @@ struct WelcomeView: View {
     .background(Ink.page)
     .safeAreaBar(edge: .bottom) {
       VStack(spacing: 10) {
-        Button { model.configure() } label: { Text("Configurer un serveur").frame(maxWidth: .infinity) }.prominent()
-        Button { model.sheet = .scanner } label: { Text("Scanner le code").frame(maxWidth: .infinity) }.buttonStyle(.glass)
-        Button { model.open(.demo) } label: { Text("Essayer la démonstration").frame(maxWidth: .infinity, minHeight: 32) }.buttonStyle(.borderless)
+        Button { model.configure() } label: { Text(tr("Configurer un serveur")).frame(maxWidth: .infinity) }.prominent()
+        Button { model.sheet = .scanner } label: { Text(tr("Scanner le code")).frame(maxWidth: .infinity) }.buttonStyle(.glass)
+        Button { model.open(.demo) } label: { Text(tr("Essayer la démonstration")).frame(maxWidth: .infinity, minHeight: 32) }.buttonStyle(.borderless)
       }
       .controlSize(.extraLarge).padding(.horizontal, 22).padding(.vertical, 12)
     }
@@ -42,7 +42,7 @@ struct WelcomeView: View {
     var body: some View {
       VStack(alignment: .leading, spacing: 14) {
         if !doorbell.offers.isEmpty {
-          Text(doorbell.offers.count == 1 ? "Serveur trouvé" : "Serveurs trouvés").font(.headline)
+          Text(doorbell.offers.count == 1 ? tr("Serveur trouvé") : tr("Serveurs trouvés")).font(.headline)
           ForEach(doorbell.offers, id: \.fingerprint) { link in
             Button { model.sheet = .found(link) } label: {
               HStack {
@@ -51,23 +51,23 @@ struct WelcomeView: View {
                   Text(link.host).font(.caption.monospaced()).foregroundStyle(Ink.soft)
                 }
                 Spacer()
-                Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Ink.soft)
+                Image(systemName: "chevron.forward").font(.caption.weight(.semibold)).foregroundStyle(Ink.soft)
               }
               .frame(minHeight: 44).contentShape(.rect)
             }
             .buttonStyle(.plain)
           }
         } else if doorbell.state == .noTailscale {
-          Text("Connectez Tailscale sur cet iPhone").font(.headline)
-          Text("Avec le même compte que le serveur. Merja le trouvera ensuite tout seul.").foregroundStyle(Ink.soft)
-          Button("Ouvrir Tailscale") { Task { await openTailscale() } }.buttonStyle(.glass).controlSize(.large)
+          Text(tr("Connectez Tailscale sur cet iPhone")).font(.headline)
+          Text(tr("Avec le même compte que le serveur. Merja le trouvera ensuite tout seul.")).foregroundStyle(Ink.soft)
+          Button(tr("Ouvrir Tailscale")) { Task { await openTailscale() } }.buttonStyle(.glass).controlSize(.large)
         } else {
           HStack(spacing: 12) {
             ProgressView()
-            Text("Merja cherche votre serveur").font(.headline)
+            Text(tr("Merja cherche votre serveur")).font(.headline)
           }
           .accessibilityElement(children: .combine)
-          Text("Cela peut prendre une minute s’il est déjà configuré avec l’app Mac. Laissez cet écran ouvert.").foregroundStyle(Ink.soft)
+          Text(tr("Cela peut prendre une minute s’il est déjà configuré avec l’app Mac. Laissez cet écran ouvert.")).foregroundStyle(Ink.soft)
         }
       }
       .padding(20).frame(maxWidth: .infinity, alignment: .leading).card(26)
@@ -93,8 +93,8 @@ struct ScannerView: View {
       ZStack {
         if DataScannerViewController.isSupported, DataScannerViewController.isAvailable { Scanner { read($0) }.ignoresSafeArea() } else {
           VStack(alignment: .leading, spacing: 8) {
-            Text("L’appareil photo n’est pas disponible").font(.headline)
-            Text("Autorisez-le dans Réglages, Merja. Vous pouvez aussi copier le lien affiché sous le code, puis le coller ici.").foregroundStyle(Ink.soft)
+            Text(tr("L’appareil photo n’est pas disponible")).font(.headline)
+            Text(tr("Autorisez-le dans Réglages, Merja. Vous pouvez aussi copier le lien affiché sous le code, puis le coller ici.")).foregroundStyle(Ink.soft)
           }
           .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).padding(24).background(Ink.page)
         }
@@ -113,8 +113,8 @@ struct ScannerView: View {
         }
         .padding(16)
       }
-      .navigationTitle("Scanner le code").toolbarTitleDisplayMode(.inline)
-      .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fermer", systemImage: "xmark") { dismiss() } } }
+      .navigationTitle(tr("Scanner le code")).toolbarTitleDisplayMode(.inline)
+      .toolbar { ToolbarItem(placement: .cancellationAction) { Button(tr("Fermer"), systemImage: "xmark") { dismiss() } } }
     }
   }
 
@@ -170,12 +170,12 @@ struct PairingView: View {
     VStack(alignment: .leading, spacing: 20) {
       DropMark(mood: .working, size: 48)
       VStack(alignment: .leading, spacing: 8) {
-        Text(isFound ? "Est-ce bien votre serveur ?" : "Relier cet iPhone à \(link.name)").font(.title.weight(.bold)).fixedSize(horizontal: false, vertical: true)
-        Text("Cet iPhone pourra ouvrir des terminaux, répondre aux agents et lire vos projets sur ce serveur. L’accès se retire à tout moment, depuis le Mac ou un autre appareil autorisé.").foregroundStyle(Ink.soft)
+        Text(isFound ? tr("Est-ce bien votre serveur ?") : tr("Relier cet iPhone à \(link.name)")).font(.title.weight(.bold)).fixedSize(horizontal: false, vertical: true)
+        Text(tr("Cet iPhone pourra ouvrir des terminaux, répondre aux agents et lire vos projets sur ce serveur. L’accès se retire à tout moment, depuis le Mac ou un autre appareil autorisé.")).foregroundStyle(Ink.soft)
       }
       VStack(alignment: .leading, spacing: 2) {
         if isFound { Text(link.name).font(.title3.weight(.semibold)) }
-        Text("\(link.host), port \(String(link.port))").font(.footnote.monospaced()).foregroundStyle(Ink.soft)
+        Text(tr("\(link.host), port \(String(link.port))")).font(.footnote.monospaced()).foregroundStyle(Ink.soft)
       }
       .accessibilityElement(children: .combine)
       Text(LocalizedStringKey(MerjaPage.notice))
@@ -183,9 +183,9 @@ struct PairingView: View {
       if let failure { FailureView(failure: failure) }
       Spacer(minLength: 0)
       VStack(spacing: 10) {
-        Button { Task { await claim() } } label: { if isLinking { ProgressView().frame(maxWidth: .infinity) } else { Text(isFound ? "Oui, relier" : "Relier").frame(maxWidth: .infinity) } }
+        Button { Task { await claim() } } label: { if isLinking { ProgressView().frame(maxWidth: .infinity) } else { Text(isFound ? tr("Oui, relier") : tr("Relier")).frame(maxWidth: .infinity) } }
           .prominent().disabled(isLinking)
-        Button { dismiss() } label: { Text(isFound ? "Ce n’est pas lui" : "Annuler").frame(maxWidth: .infinity) }.buttonStyle(.glass).disabled(isLinking)
+        Button { dismiss() } label: { Text(isFound ? tr("Ce n’est pas lui") : tr("Annuler")).frame(maxWidth: .infinity) }.buttonStyle(.glass).disabled(isLinking)
       }
       .controlSize(.extraLarge)
     }

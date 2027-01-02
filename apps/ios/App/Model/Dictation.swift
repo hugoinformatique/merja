@@ -197,7 +197,7 @@ private nonisolated enum OnDevice {
     request.requiresOnDeviceRecognition = true
     request.shouldReportPartialResults = false
     request.addsPunctuation = true
-    request.contextualStrings = ["Claude Code", "Codex", "commit", "worktree", "pull request", "API", "branche"]
+    request.contextualStrings = ["Claude Code", "Codex", "commit", "worktree", "pull request", "API", Tongue.current == .fr ? "branche" : "branch"]
     let once = Once()
     let said: String = try await withCheckedThrowingContinuation { answer in
       recognizer.recognitionTask(with: request) { result, error in

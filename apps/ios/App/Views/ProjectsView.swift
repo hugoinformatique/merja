@@ -12,15 +12,15 @@ struct ProjectsView: View {
       List {
         Loaded(value: store.projects, failure: store.failures[.projects], retry: { await store.read(.projects) }) { projects in
           let found = sorted(projects)
-          if projects.isEmpty { Quiet(title: "Aucun projet", message: "Ajoutez-en un avec le bouton +, depuis GitHub ou à partir de rien.").bare() } else if found.isEmpty { ContentUnavailableView.search(text: search).bare() }
+          if projects.isEmpty { Quiet(title: tr("Aucun projet"), message: tr("Ajoutez-en un avec le bouton +, depuis GitHub ou à partir de rien.")).bare() } else if found.isEmpty { ContentUnavailableView.search(text: search).bare() }
           Section { ForEach(found) { project in NavigationLink(value: Route.project(project.id)) { ProjectRow(project: project, working: working(in: project)) }.rowCard() } }
         }
       }
       .listStyle(.insetGrouped).page()
-      .searchable(text: $search, prompt: "Chercher un projet")
+      .searchable(text: $search, prompt: tr("Chercher un projet"))
       .refreshable { await store.read(.projects) }
-      .navigationTitle("Projets")
-      .toolbar { Button("Ajouter un projet", systemImage: "plus") { isAdding = true } }
+      .navigationTitle(tr("Projets"))
+      .toolbar { Button(tr("Ajouter un projet"), systemImage: "plus") { isAdding = true } } // fr : « plus » est un nom de symbole
       .sheet(isPresented: $isAdding) { AddProjectView { made in model.paths[.projects] = [.project(made)] }.environment(model).environment(store).tint(Ink.accent) }
       .navigationDestination(for: Route.self) { Destination(route: $0) }
     }
@@ -48,9 +48,9 @@ private struct ProjectRow: View {
           if working > 0 { LivingDrop(size: 18) }
         }
         if let git = project.git {
-          Label(git.branch ?? "Détaché", systemImage: "arrow.triangle.branch").font(.subheadline).foregroundStyle(Ink.soft).lineLimit(1).labelIconToTitleSpacing(4)
+          Label(git.branch ?? tr("Détaché"), systemImage: "arrow.triangle.branch").font(.subheadline).foregroundStyle(Ink.soft).lineLimit(1).labelIconToTitleSpacing(4)
           if let commit = git.lastCommit { Text(commit.subject).font(.subheadline).foregroundStyle(Ink.soft).lineLimit(1) }
-        } else { Text("Sans historique Git").font(.subheadline).foregroundStyle(Ink.soft) }
+        } else { Text(tr("Sans historique Git")).font(.subheadline).foregroundStyle(Ink.soft) }
       }
       Spacer(minLength: 8)
       VStack(alignment: .trailing, spacing: 3) {
@@ -95,7 +95,7 @@ struct ProjectView: View {
         if !sites.isEmpty {
           Section {
             ForEach(sites, id: \.port) { site in Button { visit = SiteVisit(site, store: store) } label: { SiteRow(site: site) }.buttonStyle(.plain).rowCard() }
-          } header: { SectionTitle("Apps en développement") }
+          } header: { SectionTitle(tr("Apps en développement")) }
         }
         let sessions = (store.sessions ?? []).filter { $0.belongs(to: project.path) }.byTeam
         if !sessions.isEmpty {
@@ -104,7 +104,7 @@ struct ProjectView: View {
               NavigationLink(value: Route.session(session.id)) { SessionRow(session: session, line: store.line(session.id)) }
                 .padding(.leading, sessions.contains { $0.id == session.lead } ? 22 : 0).rowCard()
             }
-          } header: { SectionTitle("Sessions ici") }
+          } header: { SectionTitle(tr("Sessions ici")) }
         }
         if store.can("projects.weight") {
           Section { NavigationLink(value: Route.weight(project: id)) { Label(WeightWords.title, systemImage: "scalemass") }.rowCard() }
@@ -112,17 +112,17 @@ struct ProjectView: View {
         if !project.files.isEmpty {
           Section {
             if store.can("projects.commit") {
-              NavigationLink(value: Route.review(project: id, folder: nil, session: nil)) { Label("Relire et enregistrer", systemImage: "checklist").foregroundStyle(Ink.accent) }.rowCard()
+              NavigationLink(value: Route.review(project: id, folder: nil, session: nil)) { Label(tr("Relire et enregistrer"), systemImage: "checklist").foregroundStyle(Ink.accent) }.rowCard()
             }
             ForEach(project.files, id: \.path) { ChangedRow(file: $0).rowCard() }
-            if project.filesTruncated { Text("La suite se lit sur le serveur.").font(.footnote).foregroundStyle(Ink.soft).rowCard() }
-          } header: { SectionTitle("Pas encore enregistré", count: project.files.count) }
+            if project.filesTruncated { Text(tr("La suite se lit sur le serveur.")).font(.footnote).foregroundStyle(Ink.soft).rowCard() }
+          } header: { SectionTitle(tr("Pas encore enregistré"), count: project.files.count) }
         }
         if let commits = graph?.commits, !commits.isEmpty {
-          Section { ForEach(commits.prefix(25), id: \.commit.hash) { CommitRow(entry: $0).rowCard() } } header: { SectionTitle("Derniers commits") }
+          Section { ForEach(commits.prefix(25), id: \.commit.hash) { CommitRow(entry: $0).rowCard() } } header: { SectionTitle(tr("Derniers commits")) }
         }
         if let local = branches?.filter({ !$0.remote }), local.count > 1 {
-          Section { ForEach(local, id: \.name) { BranchRow(branch: $0).rowCard() } } header: { SectionTitle("Branches", count: local.count) }
+          Section { ForEach(local, id: \.name) { BranchRow(branch: $0).rowCard() } } header: { SectionTitle(tr("Branches"), count: local.count) }
         }
         // Une copie seule se montre si elle porte un nom ou une note : c'est ici qu'ils se retirent.
         if project.worktrees.count > 1 || project.worktrees.contains(where: { labelled($0.path) }) {
@@ -132,9 +132,9 @@ struct ProjectView: View {
               VStack(alignment: .leading, spacing: 1) {
                 if let name = detail?.name {
                   Text(name).font(.body)
-                  Text(copy.branch ?? "Détaché").font(.subheadline).foregroundStyle(Ink.soft)
+                  Text(copy.branch ?? tr("Détaché")).font(.subheadline).foregroundStyle(Ink.soft)
                 } else {
-                  Text(copy.branch ?? "Détaché").font(.body)
+                  Text(copy.branch ?? tr("Détaché")).font(.body)
                 }
                 Text(copy.path).font(.caption).foregroundStyle(Ink.soft).lineLimit(1).truncationMode(.head)
                 if let note = detail?.note { Text(note).font(.footnote).foregroundStyle(Ink.soft).lineLimit(2) }
@@ -143,7 +143,7 @@ struct ProjectView: View {
               .swipeActions { actions(copy, tint: true) }
               .contextMenu { actions(copy, tint: false) }
             }
-          } header: { SectionTitle("Copies de travail") }
+          } header: { SectionTitle(tr("Copies de travail")) }
         }
       }
     }
@@ -151,7 +151,7 @@ struct ProjectView: View {
     .navigationTitle(detail?.name ?? id).toolbarTitleDisplayMode(.inline)
     .toolbar {
       ToolbarItem(placement: .topBarTrailing) {
-        Button("Nouvelle session ici", systemImage: "plus") { model.sheet = .newSession(folder: detail?.path, draft: "") }.prominent().disabled(detail == nil)
+        Button(tr("Nouvelle session ici"), systemImage: "plus") { model.sheet = .newSession(folder: detail?.path, draft: "") }.prominent().disabled(detail == nil) // fr : « plus » est un nom de symbole
       }
     }
     .refreshable { await read() }
@@ -164,9 +164,9 @@ struct ProjectView: View {
       WorktreeLabelForm(project: id, path: copy.path, automatic: copy.automatic, opened: copy.opened).environment(store).environment(model).tint(Ink.accent)
     }
     .onChange(of: store.projects) { Task { await read() } }
-    .confirmationDialog("Retirer la copie « \(removing.map(name) ?? "") » ?", isPresented: Binding { removing != nil } set: { if !$0 { removing = nil } }, titleVisibility: .visible, presenting: removing) { copy in
-      Button("Retirer la copie", role: .destructive) { remove(copy) }
-    } message: { _ in Text("Son dossier est effacé du serveur, avec les fichiers que Git ignore. Rien n’est retiré si elle contient du travail non enregistré, et sa branche reste si elle n’est pas fusionnée.") }
+    .confirmationDialog(tr("Retirer la copie « \(removing.map(name) ?? "") » ?"), isPresented: Binding { removing != nil } set: { if !$0 { removing = nil } }, titleVisibility: .visible, presenting: removing) { copy in
+      Button(tr("Retirer la copie"), role: .destructive) { remove(copy) }
+    } message: { _ in Text(tr("Son dossier est effacé du serveur, avec les fichiers que Git ignore. Rien n’est retiré si elle contient du travail non enregistré, et sa branche reste si elle n’est pas fusionnée.")) }
   }
 
   private func automaticName(_ copy: Worktree) -> String { copy.branch ?? Format.name(of: copy.path) }
@@ -178,21 +178,21 @@ struct ProjectView: View {
   }
 
   @ViewBuilder private func actions(_ copy: Worktree, tint: Bool) -> some View {
-    Button("Session ici", systemImage: "plus") { model.sheet = .newSession(folder: copy.path, draft: "") }.tint(tint ? Ink.accent : nil)
+    Button(tr("Session ici"), systemImage: "plus") { model.sheet = .newSession(folder: copy.path, draft: "") }.tint(tint ? Ink.accent : nil) // fr : « plus » est un nom de symbole
     // Sans la note actuelle sous les yeux, l'enregistrer l'effacerait : rien tant qu'elle n'est pas lue.
     if store.can("projects.labels"), let detail = store.worktrees.detail(id, copy.path) {
-      Button("Nom et note", systemImage: "pencil") {
+      Button(tr("Nom et note"), systemImage: "pencil") {
         labelling = Labelling(path: copy.path, automatic: automaticName(copy), opened: WorktreeLabel(name: detail.name, note: detail.note))
       }.tint(tint ? Ink.action : nil)
       if !tint, detail.name != nil {
-        Button("Revenir au nom automatique", systemImage: "arrow.uturn.backward") { restore(copy) }
+        Button(tr("Revenir au nom automatique"), systemImage: "arrow.uturn.backward") { restore(copy) }
       }
     }
     if !copy.main, store.can("projects.commit") {
-      Button("Relire et enregistrer", systemImage: "checklist") { model.paths[model.tab, default: []].append(.review(project: id, folder: copy.path, session: nil)) }.tint(tint ? Ink.water : nil)
+      Button(tr("Relire et enregistrer"), systemImage: "checklist") { model.paths[model.tab, default: []].append(.review(project: id, folder: copy.path, session: nil)) }.tint(tint ? Ink.water : nil)
     }
     if !copy.main, store.can("projects.copies") {
-      Button("Retirer", systemImage: "trash", role: tint ? nil : .destructive) { removing = copy }.tint(tint ? Ink.danger : nil)
+      Button(tr("Retirer"), systemImage: "trash", role: tint ? nil : .destructive) { removing = copy }.tint(tint ? Ink.danger : nil)
     }
   }
 
@@ -230,9 +230,9 @@ struct ProjectView: View {
       VStack(alignment: .leading, spacing: 6) {
         if let name {
           Text(name).font(.headline)
-          Label(git.branch ?? "Détaché", systemImage: "arrow.triangle.branch").font(.subheadline).foregroundStyle(Ink.soft).labelIconToTitleSpacing(4)
+          Label(git.branch ?? tr("Détaché"), systemImage: "arrow.triangle.branch").font(.subheadline).foregroundStyle(Ink.soft).labelIconToTitleSpacing(4)
         } else {
-          Label(git.branch ?? "Détaché", systemImage: "arrow.triangle.branch").font(.headline).labelIconToTitleSpacing(6)
+          Label(git.branch ?? tr("Détaché"), systemImage: "arrow.triangle.branch").font(.headline).labelIconToTitleSpacing(6)
         }
         Text(sentence).font(.subheadline).foregroundStyle(git.conflicted > 0 ? Ink.danger : Ink.soft)
       }
@@ -240,12 +240,12 @@ struct ProjectView: View {
     }
 
     private var sentence: String {
-      if git.conflicted > 0 { return "\(Format.plural(git.conflicted, "fichier en conflit", "fichiers en conflit")) à régler" }
+      if git.conflicted > 0 { return tr("\(Format.plural(git.conflicted, "fichier en conflit", "fichiers en conflit")) à régler") }
       var parts: [String] = []
       if git.changes > 0 { parts.append(Format.plural(git.changes, "fichier modifié", "fichiers modifiés")) }
-      if let ahead = git.ahead, ahead > 0 { parts.append("\(Format.plural(ahead, "commit", "commits")) à envoyer") }
-      if let behind = git.behind, behind > 0 { parts.append("\(Format.plural(behind, "commit", "commits")) à récupérer") }
-      if parts.isEmpty { return git.upstream == nil ? "Rien à enregistrer. Branche jamais envoyée." : "À jour avec le dépôt distant" }
+      if let ahead = git.ahead, ahead > 0 { parts.append(tr("\(Format.plural(ahead, "commit", "commits")) à envoyer")) }
+      if let behind = git.behind, behind > 0 { parts.append(tr("\(Format.plural(behind, "commit", "commits")) à récupérer")) }
+      if parts.isEmpty { return git.upstream == nil ? tr("Rien à enregistrer. Branche jamais envoyée.") : tr("À jour avec le dépôt distant") }
       return Format.list(parts)
     }
   }
@@ -276,21 +276,21 @@ private struct WorktreeLabelForm: View {
     NavigationStack {
       Form {
         Section {
-          TextField("Nom", text: $name, prompt: .hint(automatic)).accessibilityLabel("Nom")
-        } footer: { Note("Sans nom, le nom automatique est affiché.") }
+          TextField(tr("Nom"), text: $name, prompt: .hint(automatic)).accessibilityLabel(tr("Nom"))
+        } footer: { Note(tr("Sans nom, le nom automatique est affiché.")) }
           .listRowBackground(Ink.card)
         Section {
-          TextField("Note", text: $note, prompt: .hint("Note"), axis: .vertical).lineLimit(3...10).accessibilityLabel("Note")
+          TextField(tr("Note"), text: $note, prompt: .hint(tr("Note")), axis: .vertical).lineLimit(3...10).accessibilityLabel(tr("Note"))
         }
         .listRowBackground(Ink.card)
         if let failure { Section { FailureView(failure: failure) }.listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
       }
       .page()
-      .navigationTitle("Nom et note").toolbarTitleDisplayMode(.inline)
+      .navigationTitle(tr("Nom et note")).toolbarTitleDisplayMode(.inline)
       .toolbar {
-        ToolbarItem(placement: .cancellationAction) { Button("Fermer", systemImage: "xmark") { dismiss() } }
+        ToolbarItem(placement: .cancellationAction) { Button(tr("Fermer"), systemImage: "xmark") { dismiss() } }
         ToolbarItem(placement: .confirmationAction) {
-          Button { save() } label: { if isSaving { ProgressView() } else { Text("Enregistrer").foregroundStyle(.white) } }
+          Button { save() } label: { if isSaving { ProgressView() } else { Text(tr("Enregistrer")).foregroundStyle(.white) } }
             .prominent().disabled(isSaving || store.link != .online)
         }
       }
@@ -334,19 +334,19 @@ private struct ChangedRow: View {
     .accessibilityElement(children: .combine)
   }
 
-  private var word: String { file.staged ? "\(file.change.word), prêt" : file.change.word }
+  private var word: String { file.staged ? tr("\(file.change.word), prêt") : file.change.word }
 }
 
 extension ChangeKind {
   var word: String {
     switch self {
-    case .added: "ajouté"
-    case .modified: "modifié"
-    case .deleted: "supprimé"
-    case .renamed: "renommé"
-    case .untracked: "nouveau"
-    case .conflicted: "en conflit"
-    case .unknown: "changé"
+    case .added: tr("ajouté")
+    case .modified: tr("modifié")
+    case .deleted: tr("supprimé")
+    case .renamed: tr("renommé")
+    case .untracked: tr("nouveau")
+    case .conflicted: tr("en conflit")
+    case .unknown: tr("changé")
     }
   }
 }
@@ -363,7 +363,7 @@ private struct CommitRow: View {
       }
       .font(.subheadline).foregroundStyle(Ink.soft)
     }
-    .contextMenu { Button("Copier l’identifiant", systemImage: "doc.on.doc") { UIPasteboard.general.string = entry.commit.hash } }
+    .contextMenu { Button(tr("Copier l’identifiant"), systemImage: "doc.on.doc") { UIPasteboard.general.string = entry.commit.hash } }
     .accessibilityElement(children: .combine)
   }
 }
@@ -378,7 +378,7 @@ private struct BranchRow: View {
         if let commit = branch.lastCommit { Text(commit.subject).font(.caption).foregroundStyle(Ink.soft).lineLimit(1) }
       }
       Spacer(minLength: 8)
-      if branch.current { Text("active").font(.subheadline).foregroundStyle(Ink.soft) } else if let commit = branch.lastCommit { Text(Format.ago(ms: commit.committedAtMs)).font(.subheadline).foregroundStyle(Ink.soft) }
+      if branch.current { Text(tr("active")).font(.subheadline).foregroundStyle(Ink.soft) } else if let commit = branch.lastCommit { Text(Format.ago(ms: commit.committedAtMs)).font(.subheadline).foregroundStyle(Ink.soft) }
     }
     .accessibilityElement(children: .combine)
   }

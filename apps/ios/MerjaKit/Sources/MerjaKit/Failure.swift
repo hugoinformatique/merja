@@ -19,213 +19,217 @@ public struct Failure: Error, Hashable, Sendable {
   /// L'appareil a été révoqué, ou le certificat a changé : réessayer ne servirait à rien.
   public var isFinal: Bool { code == "unauthorized" || code == "certificate_changed" }
 
-  public var what: String { Self.words[code]?.0 ?? "Le serveur a refusé cette action" }
-  public var fix: String { Self.words[code]?.1 ?? "Réessayez. Si cela se répète, regardez depuis l’app Mac." }
+  public var what: String { Self.words(code)?.0 ?? tr("Le serveur a refusé cette action") }
+  public var fix: String { Self.words(code)?.1 ?? tr("Réessayez. Si cela se répète, regardez depuis l’app Mac.") }
 
-  static let words: [String: (String, String)] = [
-    "invalid_tool": ("Cet outil ne peut pas être programmé", "Choisissez Claude Code ou Codex."),
-    "invalid_timezone": ("Le serveur ne connaît pas ce fuseau horaire", "Vérifiez le fuseau réglé sur cet appareil."),
-    "invalid_days": ("Aucun jour choisi", "Choisissez au moins un jour."),
-    "invalid_time": ("Cette heure n’est pas lisible", "Indiquez une heure."),
-    "invalid_day": ("Ce jour n’existe pas", "Choisissez un autre jour."),
-    "time_passed": ("Cette heure est passée", "Modifiez la tâche et choisissez une heure à venir."),
-    "too_many_routines": ("Cinquante tâches au plus", "Supprimez-en une avant d’en programmer une autre."),
-    "routine_not_found": ("Cette tâche n’existe plus", "Elle a été supprimée, peut-être depuis un autre appareil."),
-    "still_running": ("Le passage précédent dure encore", "Attendez qu’il finisse, ou répondez-lui dans sa session."),
-    "invalid_name": ("Ce nom ne convient pas", "Écrivez un nom de 80 caractères au plus."),
-    "invalid_request_text": ("Cette demande ne peut pas être envoyée", "Elle est vide ou trop longue."),
-    "prompt_not_found": ("Cette demande n’existe plus", "Elle a été supprimée, peut-être depuis un autre appareil."),
-    "too_many_prompts": ("Deux cents demandes au plus", "Supprimez-en avant d’en enregistrer une autre."),
-    "invalid_project_path": ("Ce projet ne convient pas", "Choisissez un projet de la liste."),
-    "conversation_not_found": ("Cette conversation n’est plus sur le serveur", "Son journal a été supprimé. Relancez la recherche."),
-    "folder_missing": ("Le dossier de cette conversation n’existe plus", "Elle ne peut pas être rouverte sans lui."),
-    "folder_not_found": ("Ce dossier n’existe plus", "Choisissez un autre projet."),
-    "query_too_short": ("La recherche est trop courte", "Tapez au moins trois caractères."),
-    "query_too_long": ("La recherche est trop longue", "Gardez quelques mots, deux cents caractères au plus."),
-    "restore_blocked": ("Le retour est bloqué", "Un fichier que Merja ne garde pas occupe la place d’un fichier à rétablir. Déplacez-le, puis réessayez."),
-    "restore_failed": ("Le retour n’a pas pu se faire", "Le détail technique dit dans quel état sont vos fichiers. Vérifiez-les avant de continuer."),
-    "point_not_found": ("Cet état n’est plus gardé", "Revenez à la liste et choisissez-en un autre."),
-    "points_unsupported": ("Cette session ne garde pas d’état", "Seules les sessions Claude Code et Codex le font."),
-    "points_too_large": ("Ce dépôt est trop gros", "Ajoutez au fichier « .gitignore » ce qui n’a pas à être suivi, puis réessayez."),
-    "issue_not_found": ("GitHub ne montre pas ce ticket", "Il a pu être supprimé ou déplacé. Revenez à la liste."),
-    "issue_in_progress": ("Une session s’occupe déjà de ce ticket", "Ouvrez-la, ou terminez-la avant d’en lancer une autre."),
-    "offline": ("Le serveur ne répond pas", "Vérifiez que Tailscale est connecté sur cet iPhone et que le serveur est allumé."),
-    "timeout": ("Le serveur met trop de temps à répondre", "Réessayez dans un instant."),
-    "invalid_response": ("La réponse du serveur est illisible", "Mettez à jour Merja sur l’iPhone et sur le serveur."),
-    "certificate_changed": ("L’identité du serveur a changé", "S’il vient d’être réinstallé, retirez-le dans les réglages puis reliez-le de nouveau. Sinon, ne continuez pas."),
-    "unauthorized": ("Cet iPhone n’est plus autorisé", "Reliez-le de nouveau : tapez merja-agent pair sur le serveur, ou passez par l’app Mac, dans Appareils autorisés."),
-    "pairing_refused": ("Ce code n’est plus valable", "Il sert une seule fois et expire en cinq minutes. Demandez-en un nouveau."),
-    "not_merja": ("Ce code ne vient pas de Merja", "Affichez-le avec merja-agent pair sur le serveur, ou depuis l’app Mac, dans Appareils autorisés."),
-    "link_newer": ("Ce code demande une version plus récente", "Mettez à jour Merja sur cet iPhone, puis réessayez."),
-    "link_damaged": ("Ce lien est incomplet", "Copiez-le de nouveau, en entier."),
-    "vault_failed": ("Le Trousseau de l’iPhone refuse l’accès", "Déverrouillez l’iPhone, puis réessayez."),
-    "release_unreachable": ("La version publiée n’a pas pu être lue", "Vérifiez que le serveur a accès à Internet, puis réessayez."),
-    "release_missing": ("Rien n’est publié pour ce serveur", "Son processeur n’a pas de version prête. Mettez l’agent à jour depuis l’app Mac."),
-    "release_unknown": ("Cet agent ne sait pas où trouver sa mise à jour", "Il a été compilé à la main. Mettez-le à jour depuis l’app Mac."),
-    "signature_refused": ("La mise à jour a été refusée", "Sa signature n’est pas celle de Merja. Rien n’a été installé."),
-    "already_installed": ("Cette version est déjà installée", "Il n’y a rien à faire."),
-    "update_running": ("Une mise à jour est déjà en cours", "Attendez qu’elle finisse, puis réessayez."),
-    "update_unknown": ("Le serveur n’a pas dit comment la mise à jour s’est finie", "Regardez la version affichée ici dans un instant."),
-    "no_previous_version": ("Aucune version précédente n’est gardée", "Le serveur n’a que celle qui tourne."),
-    "not_installed": ("Cet agent n’a pas été installé par Merja", "Mettez-le à jour comme vous l’avez installé."),
-    "binary_rejected": ("La nouvelle version ne démarre pas sur ce serveur", "Rien n’a changé : l’agent actuel tourne toujours."),
-    "curl_missing": ("Il manque « curl » sur ce serveur", "Installez-le depuis un terminal, puis réessayez."),
-    "bank_empty": ("Ce dépôt ne contient aucune skill", "Une skill est un dossier avec un fichier SKILL.md. Essayez un autre dépôt."),
-    "bank_not_found": ("Ce dépôt est introuvable", "Vérifiez l’adresse. Un dépôt privé ne peut pas être lu."),
-    "bank_slow": ("Le téléchargement prend plus de temps que prévu", "Il continue sur votre serveur. Réessayez dans un moment."),
-    "bank_too_big": ("Ce dépôt est trop gros", "Merja s’arrête à 300 Mo, pour ne pas remplir votre serveur."),
-    "bank_unreachable": ("GitHub ne répond pas", "Votre serveur n’a pas pu le joindre. Réessayez dans un moment."),
-    "finding_not_fixable": ("Ce réglage se retire à la main", "Ouvrez un terminal et modifiez le fichier indiqué."),
-    "finding_not_found": ("Ce réglage a changé entre-temps", "La liste vient d’être relue. Rien n’a été modifié."),
-    "git_missing": ("Git manque sur votre serveur", "Merja s’en sert pour lire les banques de skills. La ligne Outils IA des réglages montre la commande à lancer."),
-    "github_signed_out": ("GitHub demande une nouvelle connexion", "Reconnectez-vous dans l’onglet Relectures."),
-    "invalid_clone_url": ("Cette adresse de dépôt n’est pas reconnue", "Utilisez une adresse comme https://github.com/nom/projet ou git@github.com:nom/projet.git."),
-    "invalid_project_name": ("Ce nom de dossier n’est pas possible", "Utilisez des lettres, des chiffres, des points et des tirets."),
-    "invalid_root": ("Ce dossier ne peut pas contenir vos projets", "Choisissez un dossier situé dans votre dossier personnel, par exemple ~/projets."),
-    "invalid_skill": ("Cette skill est mal formée", "Son auteur doit la corriger. Rien n’a été installé."),
-    "invalid_source": ("Cette adresse ne désigne pas un dépôt GitHub", "Collez l’adresse de sa page, par exemple https://github.com/anthropics/skills."),
-    "mcp_not_found": ("Ce serveur MCP n’est plus dans vos réglages", "Vérifiez de nouveau les connexions pour relire la liste."),
-    "no_tool": ("Aucun outil choisi", "Choisissez Claude Code ou Codex, puis réessayez."),
-    "outside_home": ("Le dossier des skills mène hors de votre dossier personnel", "Merja n’écrit que chez vous. Vérifiez ce lien sur le serveur."),
-    "preview_expired": ("Cette skill vient de changer", "Revenez à la liste et ouvrez-la de nouveau pour voir la version actuelle."),
-    "project_exists": ("Un dossier porte déjà ce nom", "Choisissez un autre nom."),
-    "response_too_large": ("Le serveur a renvoyé une réponse anormalement longue", "Merja l’a refusée. Si cela se répète, vérifiez ce serveur."),
-    "skill_exists": ("Une autre skill porte déjà ce nom", "Merja ne l’a pas touchée. Renommez ou retirez la vôtre sur le serveur, puis réessayez."),
-    "skill_modified": ("Cette skill a été modifiée sur le serveur", "Merja n’y a pas touché. Revenez à la liste et rouvrez-la pour décider."),
-    "skill_too_big": ("Cette skill est trop grosse", "Merja s’arrête à 500 fichiers et 25 Mo. Rien n’a été installé."),
-    "unknown_assistant": ("Cet outil n’est plus proposé par Merja", "Il reste utilisable dans un terminal du serveur."),
-    "unsafe_skill": ("Merja refuse cette skill", "Elle contient des liens ou des fichiers qui pourraient agir hors de son dossier. Rien n’a été installé."),
-    "route_not_found": ("L’agent de ce serveur ne sait pas encore faire cela", "Mettez-le à jour dans les réglages, à la ligne État du serveur."),
-    "mic_denied": ("Merja n’a pas accès au micro", "Autorisez-le dans les réglages d’iOS, à la page de Merja."),
-    "mic_failed": ("Le micro ne s’ouvre pas", "Terminez l’appel ou fermez l’app qui l’utilise, puis réessayez."),
-    "nothing_heard": ("Rien n’a été entendu", "Parlez plus près du micro, puis réessayez."),
-    "speech_denied": ("Merja ne peut pas utiliser la reconnaissance vocale", "Autorisez-la dans les réglages d’iOS, à la page de Merja, ou choisissez un service de dictée."),
-    "speech_unavailable": ("Cet iPhone ne sait pas transcrire seul", "Choisissez un service dans les réglages de Merja, à la ligne Dictée."),
-    "speech_failed": ("L’iPhone n’a pas pu transcrire", "Réessayez, ou choisissez un service dans les réglages de Merja, à la ligne Dictée."),
-    "voice_not_set": ("Aucun service de dictée n’est choisi", "Choisissez-en un dans les réglages, à la ligne Dictée."),
-    "voice_bad_url": ("Cette adresse n’est pas utilisable", "Indiquez une adresse complète, par exemple http://127.0.0.1:8080."),
-    "voice_not_encrypted": ("Cette adresse n’est pas chiffrée", "Sans https, Merja n’accepte que votre serveur, son réseau local et Tailscale."),
-    "voice_key_missing": ("Ce service demande une clé", "Créez-la sur le site du service, puis collez-la ici."),
-    "voice_key_refused": ("Le service refuse cette clé", "Vérifiez qu’elle est entière, active et créée pour l’API."),
-    "voice_not_found": ("Aucune transcription à cette adresse", "Vérifiez le port, et le nom du modèle s’il est rempli."),
-    "voice_too_long": ("Cet enregistrement est trop long", "Dictez en plusieurs fois, cinq minutes au plus."),
-    "voice_limited": ("Le service refuse d’en faire plus pour l’instant", "Vérifiez le crédit de votre compte chez lui, ou attendez un peu."),
-    "voice_failed": ("Le service de dictée a échoué", "Réessayez. Si cela continue, consultez la page d’état du service."),
-    "voice_unreachable": ("Le service de dictée ne répond pas", "Merja l’appelle depuis votre serveur : vérifiez que le service tourne et que le serveur peut le joindre."),
-    "voice_too_slow": ("La transcription prend trop de temps", "Dictez moins long, ou choisissez un modèle plus léger sur votre serveur de transcription."),
-    "voice_unreadable": ("Le service a répondu autre chose qu’un texte", "Vérifiez que l’adresse mène à un service de transcription."),
-    "invalid_audio": ("Cet enregistrement est illisible", "Dictez de nouveau."),
-    "invalid_image": ("Cette image ne peut pas être jointe", "Merja accepte les images PNG, JPEG, GIF, HEIC et WebP."),
-    "too_many_images": ("Dix images au plus par message", "Envoyez les suivantes dans un autre message."),
-    "too_many_files": ("Dix fichiers au plus par message", "Envoyez les suivants dans un autre message."),
-    "file_too_large": ("Ce fichier est trop gros", "Cent mégaoctets au plus par fichier."),
-    "file_unreadable": ("Ce fichier ne peut pas être lu", "Enregistrez-le sur l’iPhone, puis joignez-le de nouveau."),
-    "file_not_found": ("Un fichier joint n’est plus sur le serveur", "Retirez-le, puis joignez-le de nouveau."),
-    "session_files_full": ("Cette session garde déjà trop de fichiers", "Ouvrez une nouvelle session pour en joindre d’autres."),
-    "upload_interrupted": ("Le fichier n’est pas arrivé en entier", "Vérifiez la liaison, puis joignez-le de nouveau."),
-    "message_left": ("Une demande est apparue pendant l’envoi", "Votre message est resté dans le terminal, sans être envoyé. Ouvrez-le pour l’envoyer ou l’effacer."),
-    "terminal_only": ("Cette demande se règle dans le terminal", "Ouvrez le terminal de la session."),
-    "conversation_ambiguous": ("Plusieurs conversations peuvent être celle de ce terminal", "Merja ne devine pas. Continuez dans le terminal."),
-    "account_exists": ("Ce compte existe déjà", "Choisissez un autre nom, ou un autre dossier."),
-    "invalid_label": ("Ce nom ne convient pas", "Écrivez au moins un caractère."),
-    "invalid_worktree_label": ("Ce nom ou cette note est trop long", "80 caractères au plus pour le nom, 2\u{202F}000 pour la note."),
-    "labels_unreadable": ("Les noms ne peuvent pas être enregistrés", "Le fichier projects.json du serveur est illisible. Réparez-le, puis réessayez."),
-    "queue_full": ("Trop de demandes à la suite", "Retirez-en, ou attendez que les premières soient parties."),
-    "queue_sending": ("Cette demande est en train de partir", "Elle apparaît dans la conversation dans un instant."),
-    "queued_message_not_found": ("Cette demande est déjà partie", "Regardez la conversation : elle y apparaît."),
-    "image_not_found": ("Une image jointe n’est plus sur le serveur", "Retirez-la, puis joignez-la de nouveau."),
-    "not_a_git_repository": ("Ce projet n’est pas suivi par Git", "Une copie de travail a besoin d’un dépôt Git avec au moins un commit."),
-    "no_commit": ("Ce projet n’a encore aucun commit", "Enregistrez un premier commit, ou travaillez sur place."),
-    "invalid_copy_name": ("Ce nom ne convient pas à une copie", "Il faut au moins une lettre ou un chiffre."),
-    "branch_in_use": ("Cette branche est déjà ouverte dans un autre dossier", "Choisissez un autre nom pour la copie."),
-    "branch_exists": ("Une branche porte déjà ce nom", "Choisissez un autre nom pour la copie."),
-    "folder_exists": ("Un dossier porte déjà ce nom", "Choisissez un autre nom pour la copie."),
-    "base_not_found": ("La branche de départ est introuvable", "Vérifiez les branches du projet sur le serveur."),
-    "fetch_failed": ("Le dépôt distant n’a pas pu être lu", "Rien n’a été créé. Vérifiez la connexion et vos identifiants Git sur le serveur."),
-    "copy_has_processes": ("Des programmes tournent encore dans cette copie", "Arrêtez-les, puis réessayez."),
-    "copy_failed": ("Git a refusé l’opération", "Le détail ci-dessous vient de Git."),
-    "copy_not_found": ("Cette copie n’existe plus", "La liste se met à jour dans un instant."),
-    "copy_in_use": ("Une session est ouverte dans cette copie", "Terminez-la, puis réessayez."),
-    "copy_has_changes": ("Cette copie contient du travail non enregistré", "Enregistrez-le dans un commit ou annulez-le, puis réessayez."),
-    "copy_has_commits": ("Cette copie contient des commits qui ne sont sur aucune branche", "Créez une branche à cet endroit, puis réessayez."),
-    "changes_moved": ("Les fichiers ont changé depuis votre lecture", "Rien n’a été enregistré. Relisez-les, puis réessayez."),
-    "commit_refused": ("Le commit est refusé", "Rien n’a été enregistré. Voici ce que répond Git :"),
-    "commit_too_slow": ("Le commit prend trop de temps", "Les contrôles du projet n’ont pas fini en cinq minutes. Rien n’a été enregistré."),
-    "git_identity_missing": ("Git ne sait pas à quel nom enregistrer", "Dans un terminal du serveur, lancez « git config --global user.name » suivi de votre nom, puis « git config --global user.email » suivi de votre adresse."),
-    "invalid_message": ("Le message du commit ne convient pas", "Écrivez une phrase sur ce que ces modifications changent."),
-    "merge_in_progress": ("Une fusion est à terminer", "Terminez-la dans le terminal, ou demandez-le à l’agent."),
-    "no_files": ("Aucun fichier choisi", "Choisissez au moins un fichier à enregistrer."),
-    "team_unavailable": ("Cet outil ne peut pas diriger une équipe", "Choisissez Claude Code ou Codex."),
-    "app_not_found": ("Cette app ne tourne plus sur le serveur", "Demandez à l’agent de la relancer."),
-    "app_unreachable": ("L’app ne répond pas", "Elle s’est peut-être arrêtée, ou elle redémarre. Réessayez, ou demandez à l’agent de la relancer."),
-    "site_port_unavailable": ("L’iPhone n’a pas pu ouvrir de passage vers cette app", "Fermez cet écran, puis rouvrez-la."),
-    "session_not_found": ("Cette session n’existe plus", "Elle a été terminée, peut-être depuis un autre appareil."),
-    "recap_unavailable": ("Impossible de continuer d’ici", "Cette session n’a pas de conversation que Merja puisse lire."),
-    "recap_empty": ("Il n’y a rien à reprendre", "La conversation n’a encore aucun message."),
-    "topic_not_found": ("Cette proposition n’est plus là", "Elle a été réglée depuis un autre appareil, ou par un nouveau message."),
-    "session_starting": ("La session n’est pas encore prête", "Attendez un instant, ou regardez le terminal : l’outil y pose peut-être une question."),
-    "session_running": ("Un programme tourne encore dans ce terminal", "Quittez-le, puis rouvrez la session."),
-    "session_busy": ("La session travaille encore", "Attendez qu’elle ait fini, ou répondez à sa question, puis réessayez."),
-    "session_interrupted": ("Cette session est interrompue", "Rouvrez-la pour continuer."),
-    "request_closed": ("Cette demande a déjà reçu une réponse", "Elle a été réglée dans le terminal ou depuis un autre appareil."),
-    "request_pending": ("Une question attend votre réponse", "Répondez-y avant d’envoyer un nouveau message."),
-    "chat_unavailable": ("Le chat n’est pas disponible pour cette session", "Continuez dans le terminal : la session y est intacte."),
-    "tool_closed": ("L’outil est fermé dans cette session", "Rouvrez-la pour continuer la conversation."),
-    "tool_not_installed": ("Cet outil n’est pas installé sur le serveur", "Installez-le dans les réglages, à la ligne Outils IA."),
-    "tool_updating": ("Cet outil est en cours de mise à jour", "Réessayez dans un instant."),
-    "tmux_missing": ("Le moteur de terminaux est introuvable", "Réinstallez l’agent depuis l’app Mac."),
-    "account_not_found": ("Ce compte a été retiré de Merja", "Choisissez un autre compte, ou ajoutez-le de nouveau dans les réglages, à la ligne Comptes."),
-    "account_logged_out": ("Ce compte est déconnecté", "Reconnectez-le dans les réglages, à la ligne Comptes."),
-    "same_account": ("La session utilise déjà ce compte", "Choisissez un autre compte."),
-    "wrong_account": ("Ce compte ne convient pas à cette session", "Choisissez un compte du même outil."),
-    "conversation_diverged": ("La conversation a continué séparément sous l’autre compte", "Merja ne l’écrase pas. La session garde son compte actuel."),
-    "project_not_found": ("Ce projet est introuvable", "Son dossier a été déplacé ou supprimé sur le serveur."),
-    "pull_changed": ("Cette pull request a changé entre-temps", "Relisez les nouveaux commits avant de décider."),
-    "github_refused": ("GitHub a refusé cette action", "Regardez les règles du dépôt et vos droits, puis réessayez."),
-    "github_tool_missing": ("L’outil de GitHub manque sur le serveur", "Installez-le dans l’onglet Relectures."),
-    "not_on_github": ("Ce projet n’est pas relié à GitHub", "Son dépôt distant n’est pas sur github.com."),
-    "pull_not_found": ("Cette pull request est introuvable", "Elle a été retirée, ou votre compte ne peut plus la lire."),
-    "tool_refused": ("L’outil a refusé cette action", "Réessayez, ou regardez dans le terminal."),
-    "sessions_open": ("Des sessions utilisent encore cet outil", "Terminez-les, puis relancez la mise à jour."),
-    "already_running": ("Cette action est déjà en cours", "Attendez qu’elle se termine."),
-    "chat_not_ready": ("La conversation n’est pas encore prête", "Réessayez dans un instant."),
-    "too_slow": ("Le serveur met trop de temps à répondre", "Réessayez dans un instant."),
-    "effort_unavailable": ("Ce réglage n’est pas disponible ici", "L’outil de cette session ne permet pas de le changer depuis Merja."),
-    "invalid_effort": ("Ce niveau n’existe pas pour ce modèle", "Refermez la liste, rouvrez-la et choisissez un des niveaux proposés."),
-    "effort_needs_default": ("Ce niveau deviendrait votre réglage", "Confirmez le changement pour qu’il soit aussi gardé pour vos prochaines sessions."),
-    "effort_unchanged_screen": ("Le niveau n’a pas changé", "L’écran de l’outil n’était pas celui attendu, Merja n’a rien modifié. Ouvrez le terminal pour voir ce qu’il affiche, puis réessayez."),
-    "bad_push_key": ("Cette clé n’est pas une clé d’envoi Apple", "Choisissez le fichier AuthKey_….p8 téléchargé depuis votre compte développeur."),
-    "push_not_registered": ("Cet iPhone n’est pas encore inscrit", "Autorisez les notifications, puis réessayez."),
-    "seal_failed": ("Le contenu n’a pas pu être déchiffré", "Reliez de nouveau cet iPhone au serveur."),
+  /// Ce qui s'est passé, puis ce qu'il faut faire. Un `switch` : seule la phrase demandée est traduite.
+  static func words(_ code: String) -> (String, String)? {
+    switch code {
+    case "invalid_tool": (tr("Cet outil ne peut pas être programmé"), tr("Choisissez Claude Code ou Codex."))
+    case "invalid_timezone": (tr("Le serveur ne connaît pas ce fuseau horaire"), tr("Vérifiez le fuseau réglé sur cet appareil."))
+    case "invalid_days": (tr("Aucun jour choisi"), tr("Choisissez au moins un jour."))
+    case "invalid_time": (tr("Cette heure n’est pas lisible"), tr("Indiquez une heure."))
+    case "invalid_day": (tr("Ce jour n’existe pas"), tr("Choisissez un autre jour."))
+    case "time_passed": (tr("Cette heure est passée"), tr("Modifiez la tâche et choisissez une heure à venir."))
+    case "too_many_routines": (tr("Cinquante tâches au plus"), tr("Supprimez-en une avant d’en programmer une autre."))
+    case "routine_not_found": (tr("Cette tâche n’existe plus"), tr("Elle a été supprimée, peut-être depuis un autre appareil."))
+    case "still_running": (tr("Le passage précédent dure encore"), tr("Attendez qu’il finisse, ou répondez-lui dans sa session."))
+    case "invalid_name": (tr("Ce nom ne convient pas"), tr("Écrivez un nom de 80 caractères au plus."))
+    case "invalid_request_text": (tr("Cette demande ne peut pas être envoyée"), tr("Elle est vide ou trop longue."))
+    case "prompt_not_found": (tr("Cette demande n’existe plus"), tr("Elle a été supprimée, peut-être depuis un autre appareil."))
+    case "too_many_prompts": (tr("Deux cents demandes au plus"), tr("Supprimez-en avant d’en enregistrer une autre."))
+    case "invalid_project_path": (tr("Ce projet ne convient pas"), tr("Choisissez un projet de la liste."))
+    case "conversation_not_found": (tr("Cette conversation n’est plus sur le serveur"), tr("Son journal a été supprimé. Relancez la recherche."))
+    case "folder_missing": (tr("Le dossier de cette conversation n’existe plus"), tr("Elle ne peut pas être rouverte sans lui."))
+    case "folder_not_found": (tr("Ce dossier n’existe plus"), tr("Choisissez un autre projet."))
+    case "query_too_short": (tr("La recherche est trop courte"), tr("Tapez au moins trois caractères."))
+    case "query_too_long": (tr("La recherche est trop longue"), tr("Gardez quelques mots, deux cents caractères au plus."))
+    case "restore_blocked": (tr("Le retour est bloqué"), tr("Un fichier que Merja ne garde pas occupe la place d’un fichier à rétablir. Déplacez-le, puis réessayez."))
+    case "restore_failed": (tr("Le retour n’a pas pu se faire"), tr("Le détail technique dit dans quel état sont vos fichiers. Vérifiez-les avant de continuer."))
+    case "point_not_found": (tr("Cet état n’est plus gardé"), tr("Revenez à la liste et choisissez-en un autre."))
+    case "points_unsupported": (tr("Cette session ne garde pas d’état"), tr("Seules les sessions Claude Code et Codex le font."))
+    case "points_too_large": (tr("Ce dépôt est trop gros"), tr("Ajoutez au fichier « .gitignore » ce qui n’a pas à être suivi, puis réessayez."))
+    case "issue_not_found": (tr("GitHub ne montre pas ce ticket"), tr("Il a pu être supprimé ou déplacé. Revenez à la liste."))
+    case "issue_in_progress": (tr("Une session s’occupe déjà de ce ticket"), tr("Ouvrez-la, ou terminez-la avant d’en lancer une autre."))
+    case "offline": (tr("Le serveur ne répond pas"), tr("Vérifiez que Tailscale est connecté sur cet iPhone et que le serveur est allumé."))
+    case "timeout": (tr("Le serveur met trop de temps à répondre"), tr("Réessayez dans un instant."))
+    case "invalid_response": (tr("La réponse du serveur est illisible"), tr("Mettez à jour Merja sur l’iPhone et sur le serveur."))
+    case "certificate_changed": (tr("L’identité du serveur a changé"), tr("S’il vient d’être réinstallé, retirez-le dans les réglages puis reliez-le de nouveau. Sinon, ne continuez pas."))
+    case "unauthorized": (tr("Cet iPhone n’est plus autorisé"), tr("Reliez-le de nouveau : tapez merja-agent pair sur le serveur, ou passez par l’app Mac, dans Appareils autorisés."))
+    case "pairing_refused": (tr("Ce code n’est plus valable"), tr("Il sert une seule fois et expire en cinq minutes. Demandez-en un nouveau."))
+    case "not_merja": (tr("Ce code ne vient pas de Merja"), tr("Affichez-le avec merja-agent pair sur le serveur, ou depuis l’app Mac, dans Appareils autorisés."))
+    case "link_newer": (tr("Ce code demande une version plus récente"), tr("Mettez à jour Merja sur cet iPhone, puis réessayez."))
+    case "link_damaged": (tr("Ce lien est incomplet"), tr("Copiez-le de nouveau, en entier."))
+    case "vault_failed": (tr("Le Trousseau de l’iPhone refuse l’accès"), tr("Déverrouillez l’iPhone, puis réessayez."))
+    case "release_unreachable": (tr("La version publiée n’a pas pu être lue"), tr("Vérifiez que le serveur a accès à Internet, puis réessayez."))
+    case "release_missing": (tr("Rien n’est publié pour ce serveur"), tr("Son processeur n’a pas de version prête. Mettez l’agent à jour depuis l’app Mac."))
+    case "release_unknown": (tr("Cet agent ne sait pas où trouver sa mise à jour"), tr("Il a été compilé à la main. Mettez-le à jour depuis l’app Mac."))
+    case "signature_refused": (tr("La mise à jour a été refusée"), tr("Sa signature n’est pas celle de Merja. Rien n’a été installé."))
+    case "already_installed": (tr("Cette version est déjà installée"), tr("Il n’y a rien à faire."))
+    case "update_running": (tr("Une mise à jour est déjà en cours"), tr("Attendez qu’elle finisse, puis réessayez."))
+    case "update_unknown": (tr("Le serveur n’a pas dit comment la mise à jour s’est finie"), tr("Regardez la version affichée ici dans un instant."))
+    case "no_previous_version": (tr("Aucune version précédente n’est gardée"), tr("Le serveur n’a que celle qui tourne."))
+    case "not_installed": (tr("Cet agent n’a pas été installé par Merja"), tr("Mettez-le à jour comme vous l’avez installé."))
+    case "binary_rejected": (tr("La nouvelle version ne démarre pas sur ce serveur"), tr("Rien n’a changé : l’agent actuel tourne toujours."))
+    case "curl_missing": (tr("Il manque « curl » sur ce serveur"), tr("Installez-le depuis un terminal, puis réessayez."))
+    case "bank_empty": (tr("Ce dépôt ne contient aucune skill"), tr("Une skill est un dossier avec un fichier SKILL.md. Essayez un autre dépôt."))
+    case "bank_not_found": (tr("Ce dépôt est introuvable"), tr("Vérifiez l’adresse. Un dépôt privé ne peut pas être lu."))
+    case "bank_slow": (tr("Le téléchargement prend plus de temps que prévu"), tr("Il continue sur votre serveur. Réessayez dans un moment."))
+    case "bank_too_big": (tr("Ce dépôt est trop gros"), tr("Merja s’arrête à 300 Mo, pour ne pas remplir votre serveur."))
+    case "bank_unreachable": (tr("GitHub ne répond pas"), tr("Votre serveur n’a pas pu le joindre. Réessayez dans un moment."))
+    case "finding_not_fixable": (tr("Ce réglage se retire à la main"), tr("Ouvrez un terminal et modifiez le fichier indiqué."))
+    case "finding_not_found": (tr("Ce réglage a changé entre-temps"), tr("La liste vient d’être relue. Rien n’a été modifié."))
+    case "git_missing": (tr("Git manque sur votre serveur"), tr("Merja s’en sert pour lire les banques de skills. La ligne Outils IA des réglages montre la commande à lancer."))
+    case "github_signed_out": (tr("GitHub demande une nouvelle connexion"), tr("Reconnectez-vous dans l’onglet Relectures."))
+    case "invalid_clone_url": (tr("Cette adresse de dépôt n’est pas reconnue"), tr("Utilisez une adresse comme https://github.com/nom/projet ou git@github.com:nom/projet.git."))
+    case "invalid_project_name": (tr("Ce nom de dossier n’est pas possible"), tr("Utilisez des lettres, des chiffres, des points et des tirets."))
+    case "invalid_root": (tr("Ce dossier ne peut pas contenir vos projets"), tr("Choisissez un dossier situé dans votre dossier personnel, par exemple ~/projets."))
+    case "invalid_skill": (tr("Cette skill est mal formée"), tr("Son auteur doit la corriger. Rien n’a été installé."))
+    case "invalid_source": (tr("Cette adresse ne désigne pas un dépôt GitHub"), tr("Collez l’adresse de sa page, par exemple https://github.com/anthropics/skills."))
+    case "mcp_not_found": (tr("Ce serveur MCP n’est plus dans vos réglages"), tr("Vérifiez de nouveau les connexions pour relire la liste."))
+    case "no_tool": (tr("Aucun outil choisi"), tr("Choisissez Claude Code ou Codex, puis réessayez."))
+    case "outside_home": (tr("Le dossier des skills mène hors de votre dossier personnel"), tr("Merja n’écrit que chez vous. Vérifiez ce lien sur le serveur."))
+    case "preview_expired": (tr("Cette skill vient de changer"), tr("Revenez à la liste et ouvrez-la de nouveau pour voir la version actuelle."))
+    case "project_exists": (tr("Un dossier porte déjà ce nom"), tr("Choisissez un autre nom."))
+    case "response_too_large": (tr("Le serveur a renvoyé une réponse anormalement longue"), tr("Merja l’a refusée. Si cela se répète, vérifiez ce serveur."))
+    case "skill_exists": (tr("Une autre skill porte déjà ce nom"), tr("Merja ne l’a pas touchée. Renommez ou retirez la vôtre sur le serveur, puis réessayez."))
+    case "skill_modified": (tr("Cette skill a été modifiée sur le serveur"), tr("Merja n’y a pas touché. Revenez à la liste et rouvrez-la pour décider."))
+    case "skill_too_big": (tr("Cette skill est trop grosse"), tr("Merja s’arrête à 500 fichiers et 25 Mo. Rien n’a été installé."))
+    case "unknown_assistant": (tr("Cet outil n’est plus proposé par Merja"), tr("Il reste utilisable dans un terminal du serveur."))
+    case "unsafe_skill": (tr("Merja refuse cette skill"), tr("Elle contient des liens ou des fichiers qui pourraient agir hors de son dossier. Rien n’a été installé."))
+    case "route_not_found": (tr("L’agent de ce serveur ne sait pas encore faire cela"), tr("Mettez-le à jour dans les réglages, à la ligne État du serveur."))
+    case "mic_denied": (tr("Merja n’a pas accès au micro"), tr("Autorisez-le dans les réglages d’iOS, à la page de Merja."))
+    case "mic_failed": (tr("Le micro ne s’ouvre pas"), tr("Terminez l’appel ou fermez l’app qui l’utilise, puis réessayez."))
+    case "nothing_heard": (tr("Rien n’a été entendu"), tr("Parlez plus près du micro, puis réessayez."))
+    case "speech_denied": (tr("Merja ne peut pas utiliser la reconnaissance vocale"), tr("Autorisez-la dans les réglages d’iOS, à la page de Merja, ou choisissez un service de dictée."))
+    case "speech_unavailable": (tr("Cet iPhone ne sait pas transcrire seul"), tr("Choisissez un service dans les réglages de Merja, à la ligne Dictée."))
+    case "speech_failed": (tr("L’iPhone n’a pas pu transcrire"), tr("Réessayez, ou choisissez un service dans les réglages de Merja, à la ligne Dictée."))
+    case "voice_not_set": (tr("Aucun service de dictée n’est choisi"), tr("Choisissez-en un dans les réglages, à la ligne Dictée."))
+    case "voice_bad_url": (tr("Cette adresse n’est pas utilisable"), tr("Indiquez une adresse complète, par exemple http://127.0.0.1:8080."))
+    case "voice_not_encrypted": (tr("Cette adresse n’est pas chiffrée"), tr("Sans https, Merja n’accepte que votre serveur, son réseau local et Tailscale."))
+    case "voice_key_missing": (tr("Ce service demande une clé"), tr("Créez-la sur le site du service, puis collez-la ici."))
+    case "voice_key_refused": (tr("Le service refuse cette clé"), tr("Vérifiez qu’elle est entière, active et créée pour l’API."))
+    case "voice_not_found": (tr("Aucune transcription à cette adresse"), tr("Vérifiez le port, et le nom du modèle s’il est rempli."))
+    case "voice_too_long": (tr("Cet enregistrement est trop long"), tr("Dictez en plusieurs fois, cinq minutes au plus."))
+    case "voice_limited": (tr("Le service refuse d’en faire plus pour l’instant"), tr("Vérifiez le crédit de votre compte chez lui, ou attendez un peu."))
+    case "voice_failed": (tr("Le service de dictée a échoué"), tr("Réessayez. Si cela continue, consultez la page d’état du service."))
+    case "voice_unreachable": (tr("Le service de dictée ne répond pas"), tr("Merja l’appelle depuis votre serveur : vérifiez que le service tourne et que le serveur peut le joindre."))
+    case "voice_too_slow": (tr("La transcription prend trop de temps"), tr("Dictez moins long, ou choisissez un modèle plus léger sur votre serveur de transcription."))
+    case "voice_unreadable": (tr("Le service a répondu autre chose qu’un texte"), tr("Vérifiez que l’adresse mène à un service de transcription."))
+    case "invalid_audio": (tr("Cet enregistrement est illisible"), tr("Dictez de nouveau."))
+    case "invalid_image": (tr("Cette image ne peut pas être jointe"), tr("Merja accepte les images PNG, JPEG, GIF, HEIC et WebP."))
+    case "too_many_images": (tr("Dix images au plus par message"), tr("Envoyez les suivantes dans un autre message."))
+    case "too_many_files": (tr("Dix fichiers au plus par message"), tr("Envoyez les suivants dans un autre message."))
+    case "file_too_large": (tr("Ce fichier est trop gros"), tr("Cent mégaoctets au plus par fichier."))
+    case "file_unreadable": (tr("Ce fichier ne peut pas être lu"), tr("Enregistrez-le sur l’iPhone, puis joignez-le de nouveau."))
+    case "file_not_found": (tr("Un fichier joint n’est plus sur le serveur"), tr("Retirez-le, puis joignez-le de nouveau."))
+    case "session_files_full": (tr("Cette session garde déjà trop de fichiers"), tr("Ouvrez une nouvelle session pour en joindre d’autres."))
+    case "upload_interrupted": (tr("Le fichier n’est pas arrivé en entier"), tr("Vérifiez la liaison, puis joignez-le de nouveau."))
+    case "message_left": (tr("Une demande est apparue pendant l’envoi"), tr("Votre message est resté dans le terminal, sans être envoyé. Ouvrez-le pour l’envoyer ou l’effacer."))
+    case "terminal_only": (tr("Cette demande se règle dans le terminal"), tr("Ouvrez le terminal de la session."))
+    case "conversation_ambiguous": (tr("Plusieurs conversations peuvent être celle de ce terminal"), tr("Merja ne devine pas. Continuez dans le terminal."))
+    case "account_exists": (tr("Ce compte existe déjà"), tr("Choisissez un autre nom, ou un autre dossier."))
+    case "invalid_label": (tr("Ce nom ne convient pas"), tr("Écrivez au moins un caractère."))
+    case "invalid_worktree_label": (tr("Ce nom ou cette note est trop long"), tr("80 caractères au plus pour le nom, 2\u{202F}000 pour la note."))
+    case "labels_unreadable": (tr("Les noms ne peuvent pas être enregistrés"), tr("Le fichier projects.json du serveur est illisible. Réparez-le, puis réessayez."))
+    case "queue_full": (tr("Trop de demandes à la suite"), tr("Retirez-en, ou attendez que les premières soient parties."))
+    case "queue_sending": (tr("Cette demande est en train de partir"), tr("Elle apparaît dans la conversation dans un instant."))
+    case "queued_message_not_found": (tr("Cette demande est déjà partie"), tr("Regardez la conversation : elle y apparaît."))
+    case "image_not_found": (tr("Une image jointe n’est plus sur le serveur"), tr("Retirez-la, puis joignez-la de nouveau."))
+    case "not_a_git_repository": (tr("Ce projet n’est pas suivi par Git"), tr("Une copie de travail a besoin d’un dépôt Git avec au moins un commit."))
+    case "no_commit": (tr("Ce projet n’a encore aucun commit"), tr("Enregistrez un premier commit, ou travaillez sur place."))
+    case "invalid_copy_name": (tr("Ce nom ne convient pas à une copie"), tr("Il faut au moins une lettre ou un chiffre."))
+    case "branch_in_use": (tr("Cette branche est déjà ouverte dans un autre dossier"), tr("Choisissez un autre nom pour la copie."))
+    case "branch_exists": (tr("Une branche porte déjà ce nom"), tr("Choisissez un autre nom pour la copie."))
+    case "folder_exists": (tr("Un dossier porte déjà ce nom"), tr("Choisissez un autre nom pour la copie."))
+    case "base_not_found": (tr("La branche de départ est introuvable"), tr("Vérifiez les branches du projet sur le serveur."))
+    case "fetch_failed": (tr("Le dépôt distant n’a pas pu être lu"), tr("Rien n’a été créé. Vérifiez la connexion et vos identifiants Git sur le serveur."))
+    case "copy_has_processes": (tr("Des programmes tournent encore dans cette copie"), tr("Arrêtez-les, puis réessayez."))
+    case "copy_failed": (tr("Git a refusé l’opération"), tr("Le détail ci-dessous vient de Git."))
+    case "copy_not_found": (tr("Cette copie n’existe plus"), tr("La liste se met à jour dans un instant."))
+    case "copy_in_use": (tr("Une session est ouverte dans cette copie"), tr("Terminez-la, puis réessayez."))
+    case "copy_has_changes": (tr("Cette copie contient du travail non enregistré"), tr("Enregistrez-le dans un commit ou annulez-le, puis réessayez."))
+    case "copy_has_commits": (tr("Cette copie contient des commits qui ne sont sur aucune branche"), tr("Créez une branche à cet endroit, puis réessayez."))
+    case "changes_moved": (tr("Les fichiers ont changé depuis votre lecture"), tr("Rien n’a été enregistré. Relisez-les, puis réessayez."))
+    case "commit_refused": (tr("Le commit est refusé"), tr("Rien n’a été enregistré. Voici ce que répond Git :"))
+    case "commit_too_slow": (tr("Le commit prend trop de temps"), tr("Les contrôles du projet n’ont pas fini en cinq minutes. Rien n’a été enregistré."))
+    case "git_identity_missing": (tr("Git ne sait pas à quel nom enregistrer"), tr("Dans un terminal du serveur, lancez « git config --global user.name » suivi de votre nom, puis « git config --global user.email » suivi de votre adresse."))
+    case "invalid_message": (tr("Le message du commit ne convient pas"), tr("Écrivez une phrase sur ce que ces modifications changent."))
+    case "merge_in_progress": (tr("Une fusion est à terminer"), tr("Terminez-la dans le terminal, ou demandez-le à l’agent."))
+    case "no_files": (tr("Aucun fichier choisi"), tr("Choisissez au moins un fichier à enregistrer."))
+    case "team_unavailable": (tr("Cet outil ne peut pas diriger une équipe"), tr("Choisissez Claude Code ou Codex."))
+    case "app_not_found": (tr("Cette app ne tourne plus sur le serveur"), tr("Demandez à l’agent de la relancer."))
+    case "app_unreachable": (tr("L’app ne répond pas"), tr("Elle s’est peut-être arrêtée, ou elle redémarre. Réessayez, ou demandez à l’agent de la relancer."))
+    case "site_port_unavailable": (tr("L’iPhone n’a pas pu ouvrir de passage vers cette app"), tr("Fermez cet écran, puis rouvrez-la."))
+    case "session_not_found": (tr("Cette session n’existe plus"), tr("Elle a été terminée, peut-être depuis un autre appareil."))
+    case "recap_unavailable": (tr("Impossible de continuer d’ici"), tr("Cette session n’a pas de conversation que Merja puisse lire."))
+    case "recap_empty": (tr("Il n’y a rien à reprendre"), tr("La conversation n’a encore aucun message."))
+    case "topic_not_found": (tr("Cette proposition n’est plus là"), tr("Elle a été réglée depuis un autre appareil, ou par un nouveau message."))
+    case "session_starting": (tr("La session n’est pas encore prête"), tr("Attendez un instant, ou regardez le terminal : l’outil y pose peut-être une question."))
+    case "session_running": (tr("Un programme tourne encore dans ce terminal"), tr("Quittez-le, puis rouvrez la session."))
+    case "session_busy": (tr("La session travaille encore"), tr("Attendez qu’elle ait fini, ou répondez à sa question, puis réessayez."))
+    case "session_interrupted": (tr("Cette session est interrompue"), tr("Rouvrez-la pour continuer."))
+    case "request_closed": (tr("Cette demande a déjà reçu une réponse"), tr("Elle a été réglée dans le terminal ou depuis un autre appareil."))
+    case "request_pending": (tr("Une question attend votre réponse"), tr("Répondez-y avant d’envoyer un nouveau message."))
+    case "chat_unavailable": (tr("Le chat n’est pas disponible pour cette session"), tr("Continuez dans le terminal : la session y est intacte."))
+    case "tool_closed": (tr("L’outil est fermé dans cette session"), tr("Rouvrez-la pour continuer la conversation."))
+    case "tool_not_installed": (tr("Cet outil n’est pas installé sur le serveur"), tr("Installez-le dans les réglages, à la ligne Outils IA."))
+    case "tool_updating": (tr("Cet outil est en cours de mise à jour"), tr("Réessayez dans un instant."))
+    case "tmux_missing": (tr("Le moteur de terminaux est introuvable"), tr("Réinstallez l’agent depuis l’app Mac."))
+    case "account_not_found": (tr("Ce compte a été retiré de Merja"), tr("Choisissez un autre compte, ou ajoutez-le de nouveau dans les réglages, à la ligne Comptes."))
+    case "account_logged_out": (tr("Ce compte est déconnecté"), tr("Reconnectez-le dans les réglages, à la ligne Comptes."))
+    case "same_account": (tr("La session utilise déjà ce compte"), tr("Choisissez un autre compte."))
+    case "wrong_account": (tr("Ce compte ne convient pas à cette session"), tr("Choisissez un compte du même outil."))
+    case "conversation_diverged": (tr("La conversation a continué séparément sous l’autre compte"), tr("Merja ne l’écrase pas. La session garde son compte actuel."))
+    case "project_not_found": (tr("Ce projet est introuvable"), tr("Son dossier a été déplacé ou supprimé sur le serveur."))
+    case "pull_changed": (tr("Cette pull request a changé entre-temps"), tr("Relisez les nouveaux commits avant de décider."))
+    case "github_refused": (tr("GitHub a refusé cette action"), tr("Regardez les règles du dépôt et vos droits, puis réessayez."))
+    case "github_tool_missing": (tr("L’outil de GitHub manque sur le serveur"), tr("Installez-le dans l’onglet Relectures."))
+    case "not_on_github": (tr("Ce projet n’est pas relié à GitHub"), tr("Son dépôt distant n’est pas sur github.com."))
+    case "pull_not_found": (tr("Cette pull request est introuvable"), tr("Elle a été retirée, ou votre compte ne peut plus la lire."))
+    case "tool_refused": (tr("L’outil a refusé cette action"), tr("Réessayez, ou regardez dans le terminal."))
+    case "sessions_open": (tr("Des sessions utilisent encore cet outil"), tr("Terminez-les, puis relancez la mise à jour."))
+    case "already_running": (tr("Cette action est déjà en cours"), tr("Attendez qu’elle se termine."))
+    case "chat_not_ready": (tr("La conversation n’est pas encore prête"), tr("Réessayez dans un instant."))
+    case "too_slow": (tr("Le serveur met trop de temps à répondre"), tr("Réessayez dans un instant."))
+    case "effort_unavailable": (tr("Ce réglage n’est pas disponible ici"), tr("L’outil de cette session ne permet pas de le changer depuis Merja."))
+    case "invalid_effort": (tr("Ce niveau n’existe pas pour ce modèle"), tr("Refermez la liste, rouvrez-la et choisissez un des niveaux proposés."))
+    case "effort_needs_default": (tr("Ce niveau deviendrait votre réglage"), tr("Confirmez le changement pour qu’il soit aussi gardé pour vos prochaines sessions."))
+    case "effort_unchanged_screen": (tr("Le niveau n’a pas changé"), tr("L’écran de l’outil n’était pas celui attendu, Merja n’a rien modifié. Ouvrez le terminal pour voir ce qu’il affiche, puis réessayez."))
+    case "bad_push_key": (tr("Cette clé n’est pas une clé d’envoi Apple"), tr("Choisissez le fichier AuthKey_….p8 téléchargé depuis votre compte développeur."))
+    case "push_not_registered": (tr("Cet iPhone n’est pas encore inscrit"), tr("Autorisez les notifications, puis réessayez."))
+    case "seal_failed": (tr("Le contenu n’a pas pu être déchiffré"), tr("Reliez de nouveau cet iPhone au serveur."))
     // Configuration d'un serveur depuis l'iPhone.
-    "ssh_unreachable": ("Le serveur ne répond pas", "Vérifiez l’adresse, que le serveur est allumé et que cet iPhone est sur le même réseau ou sur Tailscale."),
-    "ssh_timeout": ("Le serveur met trop de temps à répondre", "Réessayez. Si Tailscale demande une confirmation, ouvrez la page proposée."),
-    "ssh_not_ssh": ("Cette adresse ne répond pas comme un serveur SSH", "Vérifiez l’adresse et le port."),
-    "ssh_host_key_changed": ("L’identité du serveur a changé", "Ne continuez pas. Rien de secret n’a été envoyé. Vérifiez auprès de votre hébergeur."),
-    "ssh_password_refused": ("Mot de passe refusé", "Vérifiez l’utilisateur et le mot de passe. Certains hébergeurs interdisent le mot de passe pour root."),
-    "ssh_key_refused": ("La clé de cet iPhone est refusée", "Vérifiez qu’elle est ajoutée pour cet utilisateur, puis réessayez."),
-    "ssh_access_refused": ("Le serveur refuse l’accès", "Vérifiez l’utilisateur et les règles d’accès de Tailscale."),
-    "ssh_no_method": ("Ce serveur n’accepte ni mot de passe ni clé", "Autorisez l’un des deux dans sa configuration SSH, puis réessayez."),
-    "ssh_interrupted": ("La connexion a été coupée", "Reconnectez-vous."),
-    "ssh_incompatible": ("Ce chiffrement n’est pas connu de Merja", "Le serveur doit proposer une clé ed25519 ou ECDSA et AES-GCM. Un système récent le fait."),
-    "ssh_too_large": ("La réponse du serveur est beaucoup trop longue", "Regardez ce qu’il affiche à la connexion, puis réessayez."),
-    "ssh_cancelled": ("Connexion annulée", "Réessayez quand vous voulez."),
-    "setup_no_shell": ("Ce compte n’ouvre pas de terminal", "Choisissez un utilisateur qui peut lancer des commandes."),
-    "setup_unsupported": ("Merja ne s’installe pas sur ce système", "Il faut un Linux 64 bits, sur processeur Intel, AMD ou ARM."),
-    "setup_b2sum": ("Un outil de vérification manque sur le serveur", "Installez le paquet coreutils, puis réessayez."),
-    "setup_notice": ("La dernière version de Merja est introuvable", "Vérifiez la connexion de cet iPhone, puis réessayez."),
-    "setup_release_missing": ("Merja n’existe pas encore pour ce processeur", "Réessayez après une prochaine version."),
-    "setup_download": ("Le téléchargement a échoué", "Vérifiez la connexion du serveur et de cet iPhone, puis réessayez."),
-    "setup_signature": ("Le fichier téléchargé n’est pas celui de Merja", "Il n’a pas été lancé. Réessayez depuis un autre réseau."),
-    "setup_pair": ("L’agent déjà installé n’a pas répondu", "Tapez merja-agent pair dans un terminal du serveur, puis scannez le code."),
-    "setup_version": ("Une autre version de Merja est déjà installée", "Elle n’a pas été touchée. Réessayez pour relier ce serveur."),
-    "setup_install": ("L’installation a échoué", "Réessayez. Le détail technique dit ce que le serveur a répondu."),
-    "setup_cancelled": ("Installation annulée", "Merja retire ce qu’il avait copié, si la connexion le permet."),
-    "setup_no_address": ("Merja n’écoute pas encore sur Tailscale", "Connectez Tailscale sur le serveur, puis réessayez."),
-    "setup_unreachable": ("L’iPhone ne joint pas encore Merja", "Connectez Tailscale sur cet iPhone avec le même compte que le serveur, puis réessayez."),
-    "tailscale_invalid": ("Ce n’est pas une clé Tailscale", "Copiez la clé entière. Elle commence par tskey-client- ou tskey-api-."),
-    "tailscale_refused": ("Tailscale refuse cette clé", "Vérifiez qu’elle peut lire les machines et qu’elle n’a pas expiré."),
-    "tailscale_unreachable": ("Tailscale ne répond pas", "Vérifiez la connexion de cet iPhone, puis réessayez."),
-    "tailscale_unreadable": ("La réponse de Tailscale est illisible", "Saisissez plutôt l’adresse du serveur."),
-  ]
+    case "ssh_unreachable": (tr("Le serveur ne répond pas"), tr("Vérifiez l’adresse, que le serveur est allumé et que cet iPhone est sur le même réseau ou sur Tailscale."))
+    case "ssh_timeout": (tr("Le serveur met trop de temps à répondre"), tr("Réessayez. Si Tailscale demande une confirmation, ouvrez la page proposée."))
+    case "ssh_not_ssh": (tr("Cette adresse ne répond pas comme un serveur SSH"), tr("Vérifiez l’adresse et le port."))
+    case "ssh_host_key_changed": (tr("L’identité du serveur a changé"), tr("Ne continuez pas. Rien de secret n’a été envoyé. Vérifiez auprès de votre hébergeur."))
+    case "ssh_password_refused": (tr("Mot de passe refusé"), tr("Vérifiez l’utilisateur et le mot de passe. Certains hébergeurs interdisent le mot de passe pour root."))
+    case "ssh_key_refused": (tr("La clé de cet iPhone est refusée"), tr("Vérifiez qu’elle est ajoutée pour cet utilisateur, puis réessayez."))
+    case "ssh_access_refused": (tr("Le serveur refuse l’accès"), tr("Vérifiez l’utilisateur et les règles d’accès de Tailscale."))
+    case "ssh_no_method": (tr("Ce serveur n’accepte ni mot de passe ni clé"), tr("Autorisez l’un des deux dans sa configuration SSH, puis réessayez."))
+    case "ssh_interrupted": (tr("La connexion a été coupée"), tr("Reconnectez-vous."))
+    case "ssh_incompatible": (tr("Ce chiffrement n’est pas connu de Merja"), tr("Le serveur doit proposer une clé ed25519 ou ECDSA et AES-GCM. Un système récent le fait."))
+    case "ssh_too_large": (tr("La réponse du serveur est beaucoup trop longue"), tr("Regardez ce qu’il affiche à la connexion, puis réessayez."))
+    case "ssh_cancelled": (tr("Connexion annulée"), tr("Réessayez quand vous voulez."))
+    case "setup_no_shell": (tr("Ce compte n’ouvre pas de terminal"), tr("Choisissez un utilisateur qui peut lancer des commandes."))
+    case "setup_unsupported": (tr("Merja ne s’installe pas sur ce système"), tr("Il faut un Linux 64 bits, sur processeur Intel, AMD ou ARM."))
+    case "setup_b2sum": (tr("Un outil de vérification manque sur le serveur"), tr("Installez le paquet coreutils, puis réessayez."))
+    case "setup_notice": (tr("La dernière version de Merja est introuvable"), tr("Vérifiez la connexion de cet iPhone, puis réessayez."))
+    case "setup_release_missing": (tr("Merja n’existe pas encore pour ce processeur"), tr("Réessayez après une prochaine version."))
+    case "setup_download": (tr("Le téléchargement a échoué"), tr("Vérifiez la connexion du serveur et de cet iPhone, puis réessayez."))
+    case "setup_signature": (tr("Le fichier téléchargé n’est pas celui de Merja"), tr("Il n’a pas été lancé. Réessayez depuis un autre réseau."))
+    case "setup_pair": (tr("L’agent déjà installé n’a pas répondu"), tr("Tapez merja-agent pair dans un terminal du serveur, puis scannez le code."))
+    case "setup_version": (tr("Une autre version de Merja est déjà installée"), tr("Elle n’a pas été touchée. Réessayez pour relier ce serveur."))
+    case "setup_install": (tr("L’installation a échoué"), tr("Réessayez. Le détail technique dit ce que le serveur a répondu."))
+    case "setup_cancelled": (tr("Installation annulée"), tr("Merja retire ce qu’il avait copié, si la connexion le permet."))
+    case "setup_no_address": (tr("Merja n’écoute pas encore sur Tailscale"), tr("Connectez Tailscale sur le serveur, puis réessayez."))
+    case "setup_unreachable": (tr("L’iPhone ne joint pas encore Merja"), tr("Connectez Tailscale sur cet iPhone avec le même compte que le serveur, puis réessayez."))
+    case "tailscale_invalid": (tr("Ce n’est pas une clé Tailscale"), tr("Copiez la clé entière. Elle commence par tskey-client- ou tskey-api-."))
+    case "tailscale_refused": (tr("Tailscale refuse cette clé"), tr("Vérifiez qu’elle peut lire les machines et qu’elle n’a pas expiré."))
+    case "tailscale_unreachable": (tr("Tailscale ne répond pas"), tr("Vérifiez la connexion de cet iPhone, puis réessayez."))
+    case "tailscale_unreadable": (tr("La réponse de Tailscale est illisible"), tr("Saisissez plutôt l’adresse du serveur."))
+    default: nil
+    }
+  }
 }

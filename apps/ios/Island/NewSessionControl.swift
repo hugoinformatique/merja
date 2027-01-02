@@ -6,9 +6,9 @@ import WidgetKit
 struct NewSessionControl: ControlWidget {
   var body: some ControlWidgetConfiguration {
     StaticControlConfiguration(kind: "new-session") {
-      ControlWidgetButton(action: StartSessionIntent()) { Label("Nouvelle session", image: "merja.drops") }
+      ControlWidgetButton(action: StartSessionIntent()) { Label(tr("Nouvelle session"), image: "merja.drops") }
     }
-    .displayName("Nouvelle session")
-    .description("Confie une tâche à un agent.")
+    .displayName("Nouvelle session") // fr : lu par iOS, traduit dans Localizable.xcstrings
+    .description("Confie une tâche à un agent.") // fr : lu par iOS, traduit dans Localizable.xcstrings
   }
 }
