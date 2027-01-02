@@ -56,21 +56,45 @@ public actor DemoServer: Wire {
 
   // MARK: Réponses enregistrées
 
-  /// Une réponse, ramenée au présent.
+  /// Une réponse, ramenée au présent, dans la langue affichée.
   func recorded(_ name: String) throws -> Data {
     guard let text = try? String(contentsOf: folder.appending(path: "\(name).json"), encoding: .utf8) else {
       throw Failure("not_found")
     }
     let moved = text.replacing(/_ms": (\d{13})/) { "_ms\": \((Int($0.1) ?? 0) + shift)" }
     let days = shift / 86_400_000
-    guard days != 0 else { return Data(moved.utf8) }
+    guard days != 0 else { return try translated(Data(moved.utf8)) }
     let format = DateFormatter()
     (format.locale, format.timeZone, format.dateFormat) = (Locale(identifier: "en_US_POSIX"), .gmt, "yyyy-MM-dd")
     let dated = moved.replacing(/"date": "(\d{4}-\d{2}-\d{2})"/) { match in
       let day = format.date(from: String(match.1))?.addingTimeInterval(Double(days) * 86_400)
       return "\"date\": \"\(day.map(format.string) ?? String(match.1))\""
     }
-    return Data(dated.utf8)
+    return try translated(Data(dated.utf8))
+  }
+
+  /// L'enregistrement est en français. Ailleurs, chaque chaîne trouvée en entier dans la table de la langue
+  /// (à défaut, celle de l'anglais) est remplacée, jamais les clés.
+  private func translated(_ data: Data) throws -> Data {
+    let tongue = Tongue.current
+    guard tongue != .fr else { return data }
+    let table = try JSONDecoder().decode([String: String].self, from: Data(contentsOf: localized("", ".table.json", tongue)))
+    func said(_ value: Any) -> Any {
+      switch value {
+      case let text as String: table[text] ?? text
+      case let list as [Any]: list.map(said)
+      case let object as [String: Any]: object.mapValues(said)
+      default: value
+      }
+    }
+    return try JSONSerialization.data(withJSONObject: said(JSONSerialization.jsonObject(with: data)))
+  }
+
+  /// Le fichier de la langue affichée, « site.en.html » ou « en.table.json », à défaut celui de l'anglais.
+  private func localized(_ name: String, _ suffix: String, _ tongue: Tongue) -> URL {
+    let file = { (code: String) in self.folder.appending(path: name.isEmpty ? "\(code)\(suffix)" : "\(name).\(code)\(suffix)") }
+    let own = file(tongue.rawValue)
+    return FileManager.default.fileExists(atPath: own.path(percentEncoded: false)) ? own : file("en")
   }
 
   func load<T: Decodable>(_ name: String, _ type: T.Type = T.self) throws -> T {
@@ -276,7 +300,7 @@ public actor DemoServer: Wire {
 
   /// Deux contrôles passés et un qui manque, dans la session des factures.
   private func proven(_ id: String) -> Proofs {
-    guard sessions.first(where: { $0.id == id })?.name == "Totaux de facture", chats[id]?.busy != true else { return Proofs(items: []) } // fr : nom enregistré dans Demo/sessions.json
+    guard id == "demo-4", chats[id]?.busy != true else { return Proofs(items: []) }
     let at = now - 120_000
     return Proofs(changedAtMs: at - 60_000, items: [
       Proof(atMs: at, failed: 0, kind: .tests, label: "npm test", partial: false, passed: 42, skipped: 1, state: .passed),
@@ -299,8 +323,8 @@ public actor DemoServer: Wire {
       let name = dropped[file] ?? tr("fichier")
       let path = "/home/demo/.local/state/merja/files/\(id)/\(file)/\(name)"
       switch Self.reading(name) {
-      case .extracted: return [path + ".md", path + Attached.original]
-      case .missing: return [path + Attached.unread]
+      case .extracted: return [path + ".md", path + Attached.original[0]]
+      case .missing: return [path + Attached.unread[0]]
       default: return [path]
       }
     }
@@ -789,7 +813,9 @@ public actor DemoServer: Wire {
     }
     let id = request.path.split(separator: "/").dropFirst(2).first.map(String.init) ?? ""
     if request.path.hasPrefix("/v1/ports/") {
-      let site = try String(contentsOf: folder.appending(path: "site.html"), encoding: .utf8)
+      let tongue = Tongue.current
+      let page = tongue == .fr ? folder.appending(path: "site.html") : localized("site", ".html", tongue)
+      let site = try String(contentsOf: page, encoding: .utf8)
       let visit = DemoVisit()
       return DemoSocket(stream: stream, output: output) { data in
         guard let answer = await visit.answer(data, site) else { return }

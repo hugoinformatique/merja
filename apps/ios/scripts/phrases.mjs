@@ -173,6 +173,27 @@ for (const [part, dirs] of Object.entries(PARTS)) {
   }
 }
 
+// Les réponses enregistrées de la démonstration sont en français : Demo/<langue>.table.json les traduit valeur par valeur.
+const demo = join(ios, "Demo");
+// « plus » est un abonnement ; un chemin ne se traduit pas.
+const spoken = (text) => text !== "plus" && !/^\S+\/\S+$/.test(text) && (FRENCH.test(text) || / de | d'/.test(text));
+const recorded = new Set();
+const collect = (value) => {
+  if (typeof value === "string") recorded.add(value);
+  else if (value && typeof value === "object") Object.values(value).forEach(collect);
+};
+const demoFiles = readdirSync(demo).filter((file) => file.endsWith(".json"));
+for (const name of demoFiles.filter((file) => !file.endsWith(".table.json"))) {
+  collect(JSON.parse(readFileSync(join(demo, name), "utf8")));
+}
+for (const name of demoFiles.filter((file) => file.endsWith(".table.json"))) {
+  const table = JSON.parse(readFileSync(join(demo, name), "utf8"));
+  for (const text of recorded) {
+    if (spoken(text) && !Object.hasOwn(table, text)) problems.push(`Demo/${name} sans traduction : ${JSON.stringify(text)}`);
+  }
+  for (const key of Object.keys(table)) if (!recorded.has(key)) problems.push(`Demo/${name} : ne sert plus : ${JSON.stringify(key)}`);
+}
+
 if (process.argv.includes("--missing")) console.log(JSON.stringify(missing, null, 2));
 else {
   for (const problem of problems) console.log(problem);

@@ -175,6 +175,11 @@ private func session(_ kind: SessionKind, assistant: String? = nil, agent: ChatA
     #expect(sent == (text: "", files: [.init(name: "scan.pdf")]))
   }
 
+  @Test func readsWhatAnEnglishAgentWrote() {
+    #expect(Attached.sent("Attached files:\n\(path("a.pdf.md"))\n\(path("a.pdf")) (original, only if the text is not enough)") == (text: "", files: [.init(name: "a.pdf", extracted: true)]))
+    #expect(Attached.sent("Attached file:\n\(path("scan.pdf")) (no text to extract, open it as is)") == (text: "", files: [.init(name: "scan.pdf")]))
+  }
+
   @Test func leavesALoneFileAsItIs() {
     #expect(Attached.sent(path("facture.pdf")).files == [.init(name: "facture.pdf")])
     #expect(Attached.sent(path("facture.pdf.md")).files == [.init(name: "facture.pdf.md")])

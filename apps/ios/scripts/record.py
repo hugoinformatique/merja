@@ -7,6 +7,8 @@ noms, chemins et capacités sont remplacés.
 
     cargo build -p merja-agent && apps/ios/scripts/record.py
 
+Ensuite, compléter apps/ios/Demo/en.table.json (et site.en.html) : `apps/ios/scripts/phrases.mjs` dit ce qui manque.
+
 Avec `--ajouter`, seules les réponses des écrans récents sont écrites, à la date des réponses déjà là.
 """
 
