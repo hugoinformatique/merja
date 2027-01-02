@@ -19,12 +19,15 @@ if [ "$look" = montre ]; then
     read -r mm device <<< "$size"
     xcrun simctl bootstatus "$device" -b > /dev/null
     xcrun simctl install "$device" "$app"
-    for screen in accueil autres session question demande envoi attente injoignable; do
+    # Tout en français, et deux écrans en anglais.
+    for shown in accueil autres session question demande envoi attente injoignable accueil-en question-en; do
+      screen=${shown%-en} tongue=fr region=fr_FR
+      [ "$screen" = "$shown" ] || { tongue=en region=en_GB; }
       xcrun simctl terminate "$device" "$bundle" > /dev/null 2>&1 || true
-      xcrun simctl launch "$device" "$bundle" -merjaDemo "$screen" -AppleLanguages "(fr)" -AppleLocale fr_FR > /dev/null
+      xcrun simctl launch "$device" "$bundle" -merjaDemo "$screen" -AppleLanguages "($tongue)" -AppleLocale "$region" > /dev/null
       # Le premier lancement d'une montre simulée neuve est lent.
-      sleep "$([ "$screen" = accueil ] && echo 20 || echo 6)"
-      xcrun simctl io "$device" screenshot "build/captures/$look/${mm}mm-$screen.png" > /dev/null
+      sleep "$([ "$shown" = accueil ] && echo 20 || echo 6)"
+      xcrun simctl io "$device" screenshot "build/captures/$look/${mm}mm-$shown.png" > /dev/null
     done
     xcrun simctl spawn "$device" log show --last 4m --style compact --predicate 'process == "MerjaWatch"' 2>/dev/null \
       | grep -iE " (E|F) |crash|fault" | tail -50 > "build/logs/montre-$mm.log" || true
