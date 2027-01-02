@@ -170,7 +170,7 @@ IMAGE
   apply 15 ssh,firewall
   sleep 1
   second=$(docker exec -i $container /bin/sh -c "$script" merja-secure camille autre /home/camille/autre ssh '' <<< "$yes" 2>&1 || true)
-  case $second in *"déjà en cours"*) echo "  ok : second passage refusé" ;; *) fail "second passage : $second" ;; esac
+  case $second in *"déjà en cours"* | *"already being applied"*) echo "  ok : second passage refusé" ;; *) fail "second passage : $second" ;; esac
   wait_for undone 60
   as_before
 
