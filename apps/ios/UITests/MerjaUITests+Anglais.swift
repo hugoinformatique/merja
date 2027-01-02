@@ -36,7 +36,8 @@ extension MerjaUITests {
       app.tabBars.buttons[tab].tap()
       try read(screen)
       guard tab != "Usage" else { continue }
-      app.cells.firstMatch.tap()
+      // Aux relectures, la première rangée choisit entre pull requests et tickets.
+      app.cells.element(boundBy: tab == "Reviews" ? 1 : 0).tap()
       try read("\(screen), détail")
       app.swipeUp()
       try read("\(screen), suite")

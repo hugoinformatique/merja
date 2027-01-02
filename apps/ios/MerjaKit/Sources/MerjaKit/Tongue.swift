@@ -17,8 +17,8 @@ public enum Tongue: String, Sendable, CaseIterable {
     }
   }
 
-  /// Sous Linux, où ne tournent que les tests, aucune app ne propose de langue.
-  #if os(Linux)
+  /// Sous Linux et macOS, où ne tournent que les tests, aucune app ne propose de langue.
+  #if os(Linux) || os(macOS)
     private static let system = Tongue.fr
   #else
     private static let system = Bundle.main.preferredLocalizations.lazy.compactMap { Tongue(rawValue: String($0.prefix(2))) }.first ?? .en
