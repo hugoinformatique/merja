@@ -220,6 +220,7 @@ export const shell = {
     clone: "Cloner un dépôt",
     create: "Nouveau dossier",
     url: "Adresse du dépôt",
+    urlExample: "git@github.com:compte/projet.git",
     urlHint: "Le serveur doit déjà y avoir accès si le dépôt est privé.",
     urlMissing: "Collez l’adresse du dépôt",
     name: "Nom du dossier",

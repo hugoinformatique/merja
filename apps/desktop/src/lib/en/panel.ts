@@ -1,0 +1,45 @@
+import { plural } from "./plural";
+import { on } from "../platform";
+
+export const panel = {
+  title: "Merja",
+  label: on("Merja, menu bar", "Merja, notification area"),
+  open: "Open Merja",
+  openIn: "Open in Merja",
+  add: "New request",
+  back: "Back",
+  loading: "Loading",
+  groups: {
+    asking: "Needs an answer",
+    working: "Working",
+    done: "Done",
+    recent: "Recent sessions",
+  },
+  state: {
+    asking: "Needs your answer",
+    working: "Working",
+    done: "Done",
+    idle: "Idle",
+    interrupted: "Interrupted",
+  },
+  terminal: "Terminal, opens in Merja",
+  noServerTitle: "No server",
+  noServerBody: "Add a server in Merja to follow your agents from here.",
+  emptyTitle: "No sessions",
+  emptyBody: "Your sessions will appear here.",
+  offline: "Offline",
+  offlineServer: (name: string) => `${name} is offline`,
+  offlineBody: "Its sessions will be back with the connection.",
+  waiting: (count: number) => plural(count, "needs an answer", "need an answer"),
+  new: {
+    title: "New request",
+    project: "Project",
+    noProject: "Home folder",
+    tool: "Tool",
+    noTool: "No tool with conversations is installed on this server.",
+    text: "Your request",
+    placeholder: "Describe what you want to do",
+    send: "Send",
+    unsent: "Your request wasn’t sent. It’s waiting for you in the message field.",
+  },
+};

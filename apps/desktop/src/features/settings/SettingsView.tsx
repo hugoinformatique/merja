@@ -11,7 +11,7 @@ import { SoundSetting } from "@/features/sounds/SoundSetting";
 import { ToolList } from "@/features/tools/ToolList";
 import { VoiceSetting } from "@/features/voice/VoiceSetting";
 import type { Appearance, AppState, Schemas, Security, Server } from "@/lib/api";
-import { ago, gigabytes, percent } from "@/lib/format";
+import { since, gigabytes, percent } from "@/lib/format";
 import { LANGUAGES, NAMES, type Language } from "@/lib/language";
 import { api, client, refreshState, useAction, useApi, useAppState, useLink } from "@/lib/server";
 import { t } from "@/lib/text";
@@ -193,7 +193,7 @@ function Health({ server }: { server: Server }) {
     [text.load, data?.cpu_percent != null ? percent(data.cpu_percent) : null],
     [text.memory, data?.memory && share(data.memory)],
     [text.disk, data?.disk && share(data.disk)],
-    [text.uptime, data && ago(data.started_at_ms)],
+    [text.uptime, data && since(data.started_at_ms)],
   ];
   return (
     <>
@@ -245,7 +245,7 @@ function Devices({ server }: { server: string }) {
               {device.current
                 ? text.thisDevice
                 : device.last_seen_ms
-                  ? text.lastSeen(ago(device.last_seen_ms))
+                  ? text.lastSeen(since(device.last_seen_ms))
                   : text.neverSeen}
             </span>
             {!device.current && <Button onClick={() => setTarget(device)}>{text.revoke}</Button>}
@@ -422,7 +422,7 @@ function App({
             : installed && data
               ? `. ${words.readyBody(data.version)}`
               : data
-                ? `. ${words.available} : ${data.version}`
+                ? `. ${t.format.labelled(words.available, data.version)}`
                 : !isFetching && isFetched && !error && !off && `. ${text.upToDate}`}
           {off && <span className={css.quiet}>. {text.updatesOff}</span>}
         </p>

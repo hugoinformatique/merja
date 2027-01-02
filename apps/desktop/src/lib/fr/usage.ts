@@ -69,10 +69,7 @@ export const usage = {
     claude: "Elles apparaissent après une première réponse de Claude Code lancé depuis Merja.",
     codex: "Elles apparaissent après une session Codex.",
   },
-  observed: (ago: string) => {
-    if (ago === "à l’instant" || ago === "hier") return `Relevé ${ago}`;
-    return /(min|h)$/.test(ago) ? `Relevé il y a ${ago}` : `Relevé le ${ago}`;
-  },
+  observed: (since: string) => `Relevé ${since}`,
 
   savings: {
     title: "Consommer moins",

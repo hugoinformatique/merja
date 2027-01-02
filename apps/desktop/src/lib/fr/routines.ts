@@ -19,7 +19,11 @@ export const routines = {
   days: ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"],
   everyDay: (at: string) => `tous les jours à ${at}`,
   workDays: (at: string) => `du lundi au vendredi à ${at}`,
-  weekly: (days: string, at: string) => `${days} à ${at}`,
+  weekly: (days: string[], at: string) => {
+    const said = days.map((day) => `le ${day}`);
+    const last = said.pop() ?? "";
+    return `${said.length ? `${said.join(", ")} et ${last}` : last} à ${at}`;
+  },
   monthly: (day: number, at: string) => `le ${day === 1 ? "1er" : day} du mois à ${at}`,
   once: (when: string) => `une fois ${when}`,
   dated: (date: string, at: string) => `le ${date} à ${at}`,

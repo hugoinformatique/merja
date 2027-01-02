@@ -229,7 +229,7 @@ function price({ monthly_cents: first, renewal_cents: then }: Offer): string {
 }
 
 /** Des faits à la suite, qui ne se coupent qu'aux virgules. */
-function Facts({ of }: { of: string[] }) {
+function Facts({ of }: { of: readonly string[] }) {
   return (
     <small>
       {of.map((fact, index) => (

@@ -26,17 +26,19 @@ export const hourOf = (at: number): string => {
   return `${two(date.getHours())}:${two(date.getMinutes())}`;
 };
 
-const month = new Intl.DateTimeFormat(locale(), { month: "long" });
-const weekday = new Intl.DateTimeFormat(locale(), { weekday: "long" });
-const midnight = (at: number) => new Date(at).setHours(0, 0, 0, 0);
-
-/** « 3 janvier », « 1er mars 2028 ». */
-export function dayOf(at: number, now = Date.now()): string {
-  const date = new Date(at);
-  const number = date.getDate() === 1 ? "1er" : `${date.getDate()}`;
-  const year = date.getFullYear() === new Date(now).getFullYear() ? "" : ` ${date.getFullYear()}`;
-  return `${number} ${month.format(date)}${year}`;
+/** Un jour écrit en entier : « 3 janvier », « 1er mars 2028 ». L'année n'y est que si ce n'est pas celle de `now`. */
+export function dated(at: number, now: number, options: Intl.DateTimeFormatOptions = {}): string {
+  const year = new Date(at).getFullYear() === new Date(now).getFullYear() ? undefined : "numeric";
+  const format = new Intl.DateTimeFormat(locale(), {
+    day: "numeric",
+    month: "long",
+    year,
+    ...options,
+  });
+  return t.format.written(format.format(at));
 }
+
+const midnight = (at: number) => new Date(at).setHours(0, 0, 0, 0);
 
 /** « aujourd’hui à 09:00 », « demain à 09:00 », « le vendredi 1er janvier à 09:00 ». */
 export function moment(at: number, now = Date.now()): string {
@@ -45,27 +47,24 @@ export function moment(at: number, now = Date.now()): string {
   if (days === 0) return text.today(hour);
   if (days === 1) return text.tomorrow(hour);
   if (days === -1) return text.yesterday(hour);
-  return text.dated(`${weekday.format(at)} ${dayOf(at, now)}`, hour);
-}
-
-function list(words: string[]): string {
-  return words.length < 2
-    ? (words[0] ?? "")
-    : `${words.slice(0, -1).join(", ")} et ${words.at(-1)}`;
+  return text.dated(dated(at, now, { weekday: "long" }), hour);
 }
 
 /** « tous les jours à 09:00 », « le lundi et le jeudi à 18:30 », « le 1er du mois à 08:00 ». */
 export function rhythmText(rhythm: Rhythm, now = Date.now()): string {
   if (rhythm.type === "once") {
     const at = rhythm.at_ms;
-    return text.once(text.dated(dayOf(at, now), hourOf(at)));
+    return text.once(text.dated(dated(at, now), hourOf(at)));
   }
   if (rhythm.type === "monthly") return text.monthly(rhythm.day, rhythm.at);
   const chosen = WEEK.filter((day) => rhythm.days.includes(day));
   const at = rhythm.at;
   if (chosen.length === 7) return text.everyDay(at);
   if (chosen.length === 5 && chosen.at(-1) === "friday") return text.workDays(at);
-  return text.weekly(list(chosen.map((day) => `le ${text.days[WEEK.indexOf(day)]}`)), at);
+  return text.weekly(
+    chosen.map((day) => text.days[WEEK.indexOf(day)] ?? day),
+    at,
+  );
 }
 
 /** Premier passage après `now`, à l'heure de cet appareil. `undefined` s'il n'y en a pas. */
@@ -99,7 +98,7 @@ export const isoDay = (at: number): string => {
   return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
 };
 
-/** La raison d'un passage, en français, même pour un code que cette app ne connaît pas. */
+/** La raison d'un passage, en clair, même pour un code que cette app ne connaît pas. */
 export function reasonText(code: string): string {
   const known = text.reasons[code];
   if (known) return known;
@@ -110,7 +109,7 @@ export function reasonText(code: string): string {
 /** Ce qu'un passage a donné, avec sa raison. */
 export function outcomeText(run: Schemas["RoutineRun"]): string {
   const said = text.outcome[run.outcome];
-  return run.reason ? `${said} : ${reasonText(run.reason)}` : said;
+  return run.reason ? t.format.labelled(said, reasonText(run.reason)) : said;
 }
 
 export const toneOf = (run: Schemas["RoutineRun"]): "warn" | "danger" | undefined =>

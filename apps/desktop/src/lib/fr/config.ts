@@ -47,8 +47,7 @@ export const config = {
     unknown: "Non vérifié",
   },
   checking: "Vérification des connexions",
-  checked: (ago: string) =>
-    ago === "à l’instant" || ago === "hier" ? `Vérifié ${ago}` : `Vérifié il y a ${ago}`,
+  checked: (since: string) => `Vérifié ${since}`,
   check: "Vérifier maintenant",
   reconnect: "Se reconnecter",
   connect: "Se connecter",
@@ -74,10 +73,7 @@ export const config = {
 
   files: "Fichiers de consignes",
   backToList: "Revenir à la liste",
-  modified: (ago: string) => {
-    if (ago === "à l’instant" || ago === "hier") return `Modifié ${ago}`;
-    return /(min|h)$/.test(ago) ? `Modifié il y a ${ago}` : `Modifié le ${ago}`;
-  },
+  modified: (since: string) => `Modifié ${since}`,
   truncated: "Fichier tronqué",
   truncatedBody: "Seul le début est affiché. Lisez le reste sur le serveur.",
   emptyFile: "Ce fichier est vide.",

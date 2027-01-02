@@ -1,0 +1,75 @@
+export const effort = {
+  title: "AI reasoning",
+  names: {
+    off: "No reasoning",
+    light: "Low",
+    medium: "Medium",
+    strong: "High",
+    stronger: "Very high",
+    max: "Max",
+  },
+  phrases: {
+    off: "answers directly, at the lowest cost",
+    light: "fast and economical",
+    medium: "balanced for everyday work",
+    strong: "takes the time to check",
+    stronger: "slower, uses more",
+    max: "the slowest and the most demanding",
+  },
+  other: "the chosen level",
+  reasons: {
+    small_change: "a small change",
+    draft: "a draft",
+    question: "a short question",
+    feature: "a well-defined feature",
+    bug: "a bug to understand",
+    edge_cases: "edge cases to check",
+    refactor: "code to reorganize",
+    tests: "tests to write",
+    design: "an architecture to choose",
+    security: "a security question",
+    performance: "a slowdown to track down",
+    large: "several parts at once",
+  },
+  said: (level: string, why: string) => `${level}: ${why}.`,
+  savedAdvice: (level: string, why: string) =>
+    `Your setting. Merja would suggest ${level}: ${why}.`,
+  take: (level: string) => `Use ${level}`,
+  saved: (tool: string) => `Your setting in ${tool}.`,
+  usual: "The usual level for this model.",
+  model: "Model",
+  toolModel: (name: string | undefined) => (name ? `The tool’s own (${name})` : "The tool’s own"),
+  older: "Older models",
+  prompt: "First request, optional",
+  promptHint: "Describe what you want, for example: fix the typo in the title",
+  pill: (level: string) => `Reasoning: ${level}`,
+  lost: "Changing now makes it reread the whole conversation.",
+  keep: (tool: string) => `${tool} will also keep this level for your next sessions.`,
+  change: "Change",
+  reading: "Reading the levels",
+  busy: "The session is still working. You can change it as soon as it’s done.",
+  reopen: "Vibe resumes a conversation with your saved setting.",
+};
+
+export const effortFailures = {
+  effort_unavailable: {
+    what: "This setting isn’t available here",
+    fix: "This session’s tool doesn’t allow changing it from Merja.",
+  },
+  invalid_effort: {
+    what: "This level doesn’t exist for this model",
+    fix: "Close the list, reopen it and choose one of the offered levels.",
+  },
+  effort_unchanged_screen: {
+    what: "The level didn’t change",
+    fix: "The tool’s screen wasn’t the expected one, so Merja changed nothing. Open the terminal to see what it shows, then try again.",
+  },
+  effort_needs_default: {
+    what: "This level would become your setting",
+    fix: "Confirm the change so it’s also kept for your next sessions.",
+  },
+  prompt_unavailable: {
+    what: "A terminal doesn’t take a request",
+    fix: "Clear the first request, or choose an agent.",
+  },
+};

@@ -113,7 +113,7 @@ function Row({
         {hit && (
           <span className={css.excerpt}>
             <span className="visually-hidden">
-              {hit.speaker === "user" ? text.you : text.agent} :{" "}
+              {t.format.labelled(hit.speaker === "user" ? text.you : text.agent)}
             </span>
             {tail(hit.before)}
             <mark>{hit.matched}</mark>

@@ -27,24 +27,39 @@ describe("textes selon l'ordinateur", () => {
   it("ne parle jamais du Mac à qui utilise Windows", async () => {
     open(WINDOWS);
     const { fr } = await import("./fr");
-    const wrong = texts(fr).filter(([, text]) =>
-      /\bMac\b|Trousseau|barre de menus|Réglages Système|⌘/.test(text),
-    );
-    // Ceux-là parlent d'un Mac qui servirait de serveur, quel que soit l'ordinateur devant soi.
-    expect(wrong.map(([path]) => path).sort()).toEqual([
-      "setup.machine.macLater",
-      "setup.machine.macLaterBody",
-    ]);
+    const { en } = await import("./en");
+    for (const catalogue of [fr, en]) {
+      const wrong = texts(catalogue).filter(([, text]) =>
+        /\bMac\b|Trousseau|barre de menus|Réglages Système|Keychain|menu bar|System Settings|⌘/i.test(
+          text,
+        ),
+      );
+      // Ceux-là parlent d'un Mac qui servirait de serveur, quel que soit l'ordinateur devant soi.
+      expect(wrong.map(([path]) => path).sort()).toEqual([
+        "setup.machine.macLater",
+        "setup.machine.macLaterBody",
+      ]);
+    }
   });
 
   it("garde les mots du Mac sur un Mac", async () => {
     open(MAC);
     const { fr } = await import("./fr");
-    const all = texts(fr).map(([, text]) => text);
-    expect(all.some((text) => text.includes("Trousseau"))).toBe(true);
-    expect(all.filter((text) => /ce PC|Windows|Gestionnaire d’identification/.test(text))).toEqual(
-      [],
-    );
+    const { en } = await import("./en");
+    for (const [catalogue, keychain] of [
+      [fr, "Trousseau"],
+      [en, "Keychain"],
+    ] as const) {
+      const all = texts(catalogue).map(([, text]) => text);
+      expect(all.some((text) => text.includes(keychain))).toBe(true);
+      expect(
+        all.filter((text) =>
+          /\b(ce|this|votre|your) PC\b|Windows|Gestionnaire d’identification|Credential Manager/.test(
+            text,
+          ),
+        ),
+      ).toEqual([]);
+    }
   });
 });
 

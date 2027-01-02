@@ -1,5 +1,5 @@
 import type { Account, Schemas } from "@/lib/api";
-import { ago, percent, when } from "@/lib/format";
+import { since, percent, when } from "@/lib/format";
 import { t } from "@/lib/text";
 import { level, type AccountUsage } from "./data";
 import { Meter } from "./Meter";
@@ -40,7 +40,7 @@ export function AccountLimits({
       <div className={css.who}>
         <h3>{label}</h3>
         {about && <p>{about}</p>}
-        {rates && <p>{text.observed(ago(rates.observed_at_ms, now))}</p>}
+        {rates && <p>{text.observed(since(rates.observed_at_ms, now))}</p>}
       </div>
       {rates ? (
         <div className={css.windows}>

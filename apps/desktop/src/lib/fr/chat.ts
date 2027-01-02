@@ -134,6 +134,11 @@ export const chat = {
       running: ["en cours", "en cours"],
       stale: ["à relancer", "à relancer"],
     },
+    counts: {
+      passed: (count: number) => plural(count, "réussi", "réussis"),
+      failed: (count: number) => plural(count, "échoué", "échoués"),
+      skipped: (count: number) => plural(count, "ignoré", "ignorés"),
+    },
     stale: "Code modifié depuis",
     unproven: "Lancé, mais rien ne prouve son résultat",
     maybe: "Peut-être lancé par un script ou un sous-agent",

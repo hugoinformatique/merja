@@ -4,6 +4,8 @@ export const format = {
   minutes: (count: number) => `${count} min`,
   hours: (count: number) => `${count} h`,
   yesterday: "hier",
+  since: (duration: string) => `il y a ${duration}`,
+  on: (day: string) => `le ${day}`,
 
   at: (hour: string) => `à ${hour}`,
   tomorrowAt: (hour: string) => `demain à ${hour}`,
@@ -12,6 +14,11 @@ export const format = {
   /** En tête de ligne. */
   todayAt: (hour: string) => `Aujourd’hui à ${hour}`,
 
+  /** Date déjà écrite par le système, sans année ou avec : « 1 janvier » s'écrit « 1er janvier ». */
+  written: (date: string) => date.replace(/\b1 (?=\p{L})/u, "1er "),
+
+  /** Un nom et ce qu’il vaut. La valeur peut manquer quand l’écran la met en forme lui-même. */
+  labelled: (label: string, value = "") => `${label} : ${value}`,
   percent: (value: number) => `${value} %`,
   bytes: (count: number) => `${count} o`,
   kilobytes: (count: number) => `${count} Ko`,

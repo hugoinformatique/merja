@@ -29,9 +29,9 @@ export function ceiling(max: number): number {
 
 const describe = ({ date, tokens }: Day) => {
   const day = long.format(parseDay(date));
-  if (!tokens) return `${day} : ${text.dayNone}`;
+  if (!tokens) return t.format.labelled(day, text.dayNone);
   const parts = PARTS.map(([key, label]) => `${label.toLowerCase()} ${count(tokens[key])}`);
-  return `${day} : ${text.dayTotal(count(weight(tokens)))}, ${parts.join(", ")}`;
+  return t.format.labelled(day, [text.dayTotal(count(weight(tokens))), ...parts].join(", "));
 };
 
 export function DailyChart({ days }: { days: Day[] }) {

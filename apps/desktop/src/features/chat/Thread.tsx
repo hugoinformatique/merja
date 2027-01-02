@@ -60,7 +60,7 @@ const Entry = memo(function Entry({
     const said = attached(content.text);
     const bubble = (
       <div className={css.mine} data-selectable>
-        <span className="visually-hidden">{text.you} : </span>
+        <span className="visually-hidden">{t.format.labelled(text.you)}</span>
         {said.text}
         <Files files={said.files} />
         {content.images > 0 && <small>{text.images(content.images)}</small>}

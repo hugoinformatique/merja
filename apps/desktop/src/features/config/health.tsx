@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Schemas, Session } from "@/lib/api";
 import { api, client, useAction, useApi } from "@/lib/server";
-import { ago } from "@/lib/format";
+import { since } from "@/lib/format";
 import { t } from "@/lib/text";
 import { Button, Disclosure, FailureNotice, Spinner } from "@/ui";
 import { TerminalDialog } from "../tools/TerminalDialog";
@@ -75,7 +75,7 @@ export function HealthLine({ health }: { health: McpHealth }) {
             <Spinner /> {text.checking}
           </>
         ) : (
-          check.checked_at_ms != null && text.checked(ago(check.checked_at_ms))
+          check.checked_at_ms != null && text.checked(since(check.checked_at_ms))
         )}
       </p>
       {!check.checking && (

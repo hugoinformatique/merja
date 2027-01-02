@@ -131,7 +131,7 @@ export function Palette({
                   {projects.map((project) => (
                     <Command.Item
                       key={project.id}
-                      value={`projet ${project.id}`}
+                      value={`project ${project.id}`}
                       keywords={[project.name]}
                       onSelect={run(() => onShow({ kind: "project", id: project.id }))}
                     >
@@ -172,7 +172,7 @@ export function Palette({
                   {others.map(({ id, name }) => (
                     <Command.Item
                       key={id}
-                      value={`serveur ${id}`}
+                      value={`server ${id}`}
                       keywords={[name]}
                       onSelect={run(() => onServer(id))}
                     >

@@ -47,6 +47,8 @@ export const test = base.extend<{
   second: boolean;
   update: string;
   notes: string;
+  /** Langue du système, telle que le cœur la reçoit. */
+  system: string;
 }>({
   // Le pont applique la politique de contenu de l'app livrée : aucun écran ne doit s'y heurter.
   page: async ({ page }, provide) => {
@@ -63,7 +65,8 @@ export const test = base.extend<{
   second: [false, { option: true }],
   update: ["", { option: true }],
   notes: ["", { option: true }],
-  stage: async ({ demo, bare, admin, second, update, notes }, provide) => {
+  system: ["fr-FR", { option: true }],
+  stage: async ({ demo, bare, admin, second, update, notes, system }, provide) => {
     const given = Object.entries({ demo, bare, admin, second }).flatMap(([name, on]) =>
       on ? [`--${name}`] : [],
     );
@@ -74,6 +77,7 @@ export const test = base.extend<{
         stdio: ["ignore", "pipe", "inherit"],
         env: {
           ...process.env,
+          MERJA_LOCALE: system,
           ...(update && { MERJA_DEMO_UPDATE: update }),
           ...(notes && { MERJA_DEMO_NOTES: notes }),
         },

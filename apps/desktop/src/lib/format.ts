@@ -23,6 +23,16 @@ export function ago(at: number, now = Date.now()): string {
   return days === 1 ? text.yesterday : day.format(at);
 }
 
+/** Le même moment dans une phrase : « à l’instant », « il y a 12 min », « hier », « le 4 déc. ». */
+export function since(at: number, now = Date.now()): string {
+  const minutes = Math.floor((now - at) / 60_000);
+  const said = ago(at, now);
+  if (minutes < 1) return said;
+  const days = Math.round((midnight(now) - midnight(at)) / DAY);
+  if (minutes < 60 || days === 0) return text.since(said);
+  return days === 1 ? said : text.on(said);
+}
+
 /** « 23 déc. » */
 export const date = (at: number): string => day.format(at);
 

@@ -109,7 +109,7 @@ export function AddProject({
         {mode === "clone" && (
           <Field
             label={text.url}
-            placeholder="git@github.com:compte/projet.git"
+            placeholder={text.urlExample}
             value={url}
             hint={text.urlHint}
             error={checked && missing ? text.urlMissing : null}

@@ -24,3 +24,16 @@ test("une description se comprend avec ou sans accents", () => {
   expect(understand("faire tourner un modèle d’IA en local").gpu).toBe(true);
   expect(understand("Un site vitrine pour mon atelier")).toEqual({ gpu: false });
 });
+
+test("comprend aussi l’anglais", () => {
+  expect(understand("Three small websites and a database")).toMatchObject({
+    projects: "few",
+    database: true,
+  });
+  expect(understand("five apps with browser tests")).toMatchObject({
+    projects: "many",
+    browser: true,
+  });
+  expect(understand("run AI models locally").gpu).toBe(true);
+  expect(understand("A website for my workshop, next to my store")).toEqual({ gpu: false });
+});

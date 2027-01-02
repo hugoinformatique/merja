@@ -240,7 +240,7 @@ function Checks({ pull }: { pull: PullDetail }) {
                   <Button
                     variant="plain"
                     size="square"
-                    aria-label={`${text.github} : ${check.name}`}
+                    aria-label={t.format.labelled(text.github, check.name)}
                     onClick={() => void transport().then((app) => app.openUrl(check.url ?? ""))}
                   >
                     <ArrowSquareOut size={14} aria-hidden="true" />

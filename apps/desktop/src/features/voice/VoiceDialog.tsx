@@ -2,6 +2,7 @@ import { ArrowUpRight } from "@phosphor-icons/react";
 import { useId, useState } from "react";
 import type { Schemas } from "@/lib/api";
 import { api, client, useAction } from "@/lib/server";
+import { spoken } from "@/lib/language";
 import { t } from "@/lib/text";
 import { transport } from "@/lib/transport";
 import { Button, Dialog, FailureNotice, Field, Segments, Select } from "@/ui";
@@ -95,7 +96,7 @@ function Form({
   const [url, setUrl] = useState(voice?.service === "own" ? voice.url : "");
   const [key, setKey] = useState("");
   const [model, setModel] = useState(voice?.service === "own" ? (voice.model ?? "") : "");
-  const [language, setLanguage] = useState(voice ? (voice.language ?? "") : "fr");
+  const [language, setLanguage] = useState(voice ? (voice.language ?? "") : spoken());
   const own = service === "own";
   const kept = voice?.service === service && voice.has_key;
   const page = KEYS[service];

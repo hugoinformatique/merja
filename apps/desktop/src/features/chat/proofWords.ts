@@ -1,5 +1,4 @@
 import type { Schemas } from "@/lib/api";
-import { plural } from "@/lib/fr/plural";
 import { t } from "@/lib/text";
 
 const text = t.chat.proofs;
@@ -30,9 +29,9 @@ export function noteOf({ state, label }: Proof): string | undefined {
 
 export function countsOf({ passed, failed, skipped }: Proof): string | undefined {
   const said = [
-    passed != null && plural(passed, "réussi", "réussis"),
-    !!failed && plural(failed, "échoué", "échoués"),
-    !!skipped && plural(skipped, "ignoré", "ignorés"),
+    passed != null && text.counts.passed(passed),
+    !!failed && text.counts.failed(failed),
+    !!skipped && text.counts.skipped(skipped),
   ].filter(Boolean);
   return said.length ? said.join(", ") : undefined;
 }

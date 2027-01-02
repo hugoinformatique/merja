@@ -1,7 +1,7 @@
 import { ArrowLeft } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import type { Schemas } from "@/lib/api";
-import { ago } from "@/lib/format";
+import { since } from "@/lib/format";
 import { useApi, useLink } from "@/lib/server";
 import { t } from "@/lib/text";
 import { Button, Empty, FailureNotice, Notice, Spinner } from "@/ui";
@@ -96,7 +96,7 @@ function Content({
         <p className={css.path} data-selectable>
           {ctx.short(file.path)}
         </p>
-        {file.modified_at_ms != null && <p>{text.modified(ago(file.modified_at_ms))}</p>}
+        {file.modified_at_ms != null && <p>{text.modified(since(file.modified_at_ms))}</p>}
       </header>
       {content.error && !offline && <FailureNotice failure={content.error} />}
       {content.data ? (
