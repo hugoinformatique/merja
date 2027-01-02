@@ -256,7 +256,7 @@ struct PullView: View {
         if pull.methods.count > 1 {
           Picker(tr("Façon de fusionner"), selection: $method) { ForEach(pull.methods, id: \.self) { Text($0.words).tag($0) } }.pickerStyle(.menu).labelsHidden().padding(.leading, -12)
         }
-        SlideToConfirm(action: tr("Fusionner"), done: tr("Fusion demandée")) {
+        SlideToConfirm(label: tr("Glisser pour fusionner"), action: tr("Fusionner"), done: tr("Fusion demandée")) {
           guard await Guard.allows(true) else { return false }
           let merged = await model.attempt { try await store.api.merge(project, number, MergePull(head: pull.head, method: method)) }
           await read()
@@ -378,6 +378,7 @@ private struct ReviewSheet: View {
 /// Un geste long pour une décision lourde : le curseur doit aller au bout de sa course.
 struct SlideToConfirm: View {
   @Environment(\.accessibilityReduceMotion) private var still
+  var label: String
   /// Le verbe seul : « Fusionner ».
   var action: String
   var done: String
