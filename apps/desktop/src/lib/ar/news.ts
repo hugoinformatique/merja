@@ -1,19 +1,20 @@
 import type { Kind } from "@/features/news/notes";
+import { name } from "./plural";
 
 export const news = {
-  heading: "What’s new",
-  open: "What’s new",
-  preview: "See what changes",
-  version: (version: string, date: string) => `${version}, ${date}`,
+  heading: "ما الجديد",
+  open: "ما الجديد",
+  preview: "الاطلاع على التغييرات",
+  version: (version: string, date: string) => `${name(version)}، ${date}`,
   kinds: {
-    better: "Improved",
-    fixed: "Fixed",
-    security: "Security",
+    better: "تحسين",
+    fixed: "إصلاح",
+    security: "أمان",
   } satisfies Record<Exclude<Kind, "new">, string>,
-  phone: "On iPhone",
-  earlier: (version: string) => `Version ${version}`,
-  try: "Try it",
-  tryLabel: (title: string) => `Try: ${title}`,
-  all: "All versions",
-  done: "Continue",
+  phone: "على iPhone",
+  earlier: (version: string) => `الإصدار ${name(version)}`,
+  try: "تجربة",
+  tryLabel: (title: string) => `تجربة: ${name(title)}`,
+  all: "كل الإصدارات",
+  done: "متابعة",
 };

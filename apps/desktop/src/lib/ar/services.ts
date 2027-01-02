@@ -1,68 +1,68 @@
-import { plural } from "./plural";
+import { name, plural } from "./plural";
 import { here } from "./computer";
 import { locale } from "../language";
 
 const list = new Intl.ListFormat(locale(), { type: "conjunction" });
 
 export const services = {
-  title: "Service status",
-  loading: "Reading status pages",
-  offline: "Merja will know which tools to follow as soon as the server is back.",
-  refresh: "Refresh now",
-  readAt: (when: string) => `Read ${when}`,
+  title: "حالة الخدمات",
+  loading: "جارٍ قراءة صفحات الحالة",
+  offline: "سيعرف Merja الأدوات التي يتابعها حين يعود الخادم.",
+  refresh: "تحديث الآن",
+  readAt: (when: string) => `آخر قراءة ${when}`,
 
   verdict: {
     failing: (vendors: string[]) =>
       vendors.length === 1
-        ? `${vendors[0]} reports an incident`
-        : `${list.format(vendors)} report an incident`,
+        ? `عطل معلن لدى ${name(vendors[0] ?? "")}`
+        : `أعطال معلنة لدى ${list.format(vendors.map(name))}`,
     failingBody:
-      "If a tool is responding badly right now, this is probably why. Your server has nothing to do with it.",
-    calm: "Your providers report no outage",
+      "إن كانت أداة لا تستجيب كما ينبغي الآن، فالأرجح أن هذا هو السبب. لا علاقة لخادمك بالأمر.",
+    calm: "لا انقطاع معلن لدى مزوّديك",
     calmBody:
-      "If a tool stops responding, first check on your side: account signed out, limit reached, server offline. A very recent outage may also not be reported yet.",
-    watch: "No ongoing outage on your tools",
-    watchBody: "One provider still has an open item, described below.",
-    partial: (names: string[]) => `Couldn’t read the status of ${list.format(names)}`,
-    partialBody: "The other providers report no outage. Merja keeps retrying on its own.",
-    unknown: "The status pages aren’t responding",
-    unknownBody: `Check the internet connection of ${here}, then refresh the status.`,
+      "إن توقفت أداة عن الرد، فابدأ بالتحقق من جهتك: حساب سُجّل الخروج منه، أو حد بلغته، أو خادم غير متصل. وقد لا يكون انقطاع حديث جدًا قد أُعلن بعد.",
+    watch: "لا انقطاع حاليًا في أدواتك",
+    watchBody: "لكن أحد المزوّدين ما زال لديه أمر مفتوح، تجد وصفه أدناه.",
+    partial: (names: string[]) => `تعذّرت قراءة حالة ${list.format(names.map(name))}`,
+    partialBody: "لا يعلن المزوّدون الآخرون أي انقطاع. وسيعيد Merja المحاولة تلقائيًا.",
+    unknown: "صفحات الحالة لا تستجيب",
+    unknownBody: `تحقق من اتصال الإنترنت في ${here}، ثم أعد قراءة الحالة.`,
   },
 
-  yours: "Your tools",
-  others: "Other tools",
-  apart: "Check online",
-  apartBody: "Merja can’t read the status of these providers.",
-  noPage: "No published page",
-  page: "Official page",
-  openPage: (name: string) => `Open the ${name} status page`,
+  yours: "أدواتك",
+  others: "أدوات أخرى",
+  apart: "للاطلاع عبر الإنترنت",
+  apartBody: "لا يستطيع Merja قراءة حالة هؤلاء المزوّدين.",
+  noPage: "لا صفحة منشورة",
+  page: "الصفحة الرسمية",
+  openPage: (vendor: string) => `فتح صفحة حالة ${name(vendor)}`,
 
   levels: {
-    operational: "Operational",
-    maintenance: "Under maintenance",
-    degraded: "Degraded",
-    partial_outage: "Partial outage",
-    major_outage: "Major outage",
-    unknown: "Unknown status",
+    operational: "تعمل كالمعتاد",
+    maintenance: "قيد الصيانة",
+    degraded: "أداء متدهور",
+    partial_outage: "انقطاع جزئي",
+    major_outage: "انقطاع عام",
+    unknown: "حالة غير معروفة",
   },
-  recovering: "Recovered, being monitored",
+  recovering: "عادت للعمل، وتحت المراقبة",
   phases: {
-    investigating: "Looking for the cause.",
-    identified: "Cause found, fix in progress.",
-    monitoring: "Fix in place, being monitored.",
-    maintenance: "Maintenance in progress.",
-    other: "In progress.",
+    investigating: "جارٍ البحث عن السبب.",
+    identified: "عُرف السبب، والإصلاح جارٍ.",
+    monitoring: "طُبّق الإصلاح، والمراقبة مستمرة.",
+    maintenance: "الصيانة جارية.",
+    other: "قيد المعالجة.",
   },
-  since: (when: string) => `Incident opened ${when}.`,
-  uncertain: (vendor: string) => `${vendor} doesn’t say which services are affected.`,
+  since: (when: string) => `أُعلن العطل ${when}.`,
+  uncertain: (vendor: string) => `لم تُحدَّد الخدمات المتأثرة لدى ${name(vendor)}.`,
   said: (vendor: string, when: string | undefined) =>
-    `Message from ${vendor}${when ? `, ${when}` : ""}`,
-  noDetail: (vendor: string) => `${vendor} hasn’t published an explanation yet.`,
+    `رسالة من ${name(vendor)}${when ? `، ${when}` : ""}`,
+  noDetail: (vendor: string) => `لم يصدر عن ${name(vendor)} أي توضيح بعد.`,
   elsewhere: (count: number, vendor: string) =>
-    `${plural(count, "other incident", "other incidents")} at ${vendor}, with no reported link to this tool`,
+    `${plural(count, ["عطل آخر", "عطلان آخران", "أعطال أخرى", "عطلًا آخر", "عطل آخر"])} لدى ${name(vendor)}، دون صلة معلنة بهذه الأداة`,
 
   banner: (vendor: string, tool: string, state: string) =>
-    `${vendor} reports an incident on ${tool}: ${state.charAt(0).toLowerCase()}${state.slice(1)}`,
-  bannerBody: "Your server has nothing to do with it.",
-  details: "View the incident",
+    `عطل معلن لدى ${name(vendor)} في ${name(tool)}: ${state.charAt(0).toLowerCase()}${state.slice(1)}`,
+  bannerBody: "لا علاقة لخادمك بالأمر.",
+  details: "عرض العطل",
 };

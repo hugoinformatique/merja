@@ -1,32 +1,32 @@
 export const search = {
-  placeholder: "Session, project, action or words from a conversation",
-  heading: "In conversations",
-  searching: "Searching conversations",
-  none: "No conversation contains these words",
-  partial: "The oldest ones weren’t read",
-  unnamed: "Untitled conversation",
-  unknownDate: "date unavailable",
-  unknownProject: "folder unavailable",
-  opening: "Reopening the conversation",
-  you: "You",
-  agent: "Agent",
+  placeholder: "جلسة أو مشروع أو إجراء أو كلمات من محادثة",
+  heading: "في المحادثات",
+  searching: "جارٍ البحث في المحادثات",
+  none: "لا محادثة تحتوي على هذه الكلمات",
+  partial: "لم تُقرأ المحادثات الأقدم",
+  unnamed: "محادثة بلا اسم",
+  unknownDate: "التاريخ غير متوفر",
+  unknownProject: "المجلد غير متوفر",
+  opening: "جارٍ إعادة فتح المحادثة",
+  you: "أنت",
+  agent: "الوكيل",
 };
 
 export const searchFailures = {
   query_too_short: {
-    what: "The search is too short",
-    fix: "Type at least three characters.",
+    what: "البحث قصير جدًا",
+    fix: "اكتب ثلاثة أحرف على الأقل.",
   },
   query_too_long: {
-    what: "The search is too long",
-    fix: "Keep a few words, two hundred characters at most.",
+    what: "البحث طويل جدًا",
+    fix: "اكتفِ ببضع كلمات، بحد أقصى مئتا حرف.",
   },
   conversation_not_found: {
-    what: "This conversation is no longer on the server",
-    fix: "Its log was deleted. Run the search again.",
+    what: "لم تعد هذه المحادثة على الخادم",
+    fix: "حُذف سجلّها. أعد البحث.",
   },
   folder_missing: {
-    what: "This conversation’s folder no longer exists",
-    fix: "It can’t be reopened without it.",
+    what: "لم يعد مجلد هذه المحادثة موجودًا",
+    fix: "لا يمكن إعادة فتحها من دونه.",
   },
 };

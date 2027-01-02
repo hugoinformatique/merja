@@ -1,69 +1,91 @@
 import { locale } from "../language";
+import { name as isolate, plural } from "./plural";
 
 const list = new Intl.ListFormat(locale(), { type: "conjunction" });
 
 export const issues = {
-  tab: "Issues",
-  tabs: "What this page shows",
-  loading: "Reading GitHub",
-  offline: "Merja will read GitHub again as soon as the server is back.",
-  all: "All issues",
+  tab: "المشكلات",
+  tabs: "ما تعرضه هذه الصفحة",
+  loading: "جارٍ القراءة من GitHub",
+  offline: "سيقرأ Merja من GitHub من جديد فور عودة الخادم.",
+  all: "كل المشكلات",
   verdict: {
     mine: (count: number) =>
-      count === 1 ? "1 issue is assigned to you" : `${count} issues are assigned to you`,
-    open: (count: number) => (count === 1 ? "1 open issue" : `${count} open issues`),
-    none: "No open issues",
-    body: "An issue describes a problem or a request. You can assign it to an agent.",
+      plural(count, [
+        "مشكلة واحدة مسندة إليك",
+        "مشكلتان مسندتان إليك",
+        "مشكلات مسندة إليك",
+        "مشكلة مسندة إليك",
+        "مشكلة مسندة إليك",
+      ]),
+    open: (count: number) =>
+      plural(count, [
+        "مشكلة مفتوحة واحدة",
+        "مشكلتان مفتوحتان",
+        "مشكلات مفتوحة",
+        "مشكلة مفتوحة",
+        "مشكلة مفتوحة",
+      ]),
+    none: "لا مشكلات مفتوحة",
+    body: "تصف المشكلة خللًا أو طلبًا. يمكنك إسنادها إلى وكيل.",
   },
-  groups: { mine: "Assigned to you", others: "Others" },
-  noneTitle: "No project is connected to GitHub",
-  noneBody: "Issues appear here for projects whose remote repository is on github.com.",
+  groups: { mine: "المسندة إليك", others: "الأخرى" },
+  noneTitle: "لا مشروع مرتبطًا بـ GitHub",
+  noneBody: "تظهر هنا المشكلات للمشاريع التي يوجد مستودعها البعيد على github.com.",
   by: (number: number, author: string, when: string | undefined, where: string | undefined) =>
-    [`#${number} by ${author}`, when, where].filter(Boolean).join(", "),
-  taken: "A session is on it",
-  proposed: (number: number) => `Pull request #${number} open`,
+    [`${isolate(`#${number}`)} من ${isolate(author)}`, when, where].filter(Boolean).join("، "),
+  taken: "تتولاها جلسة",
+  proposed: (number: number) => `طلب السحب ${isolate(`#${number}`)} مفتوح`,
   more: (shown: number, open: number, name: string) =>
-    `${name} has ${open} open issues. Merja shows the ${shown} most recently updated.`,
+    `في ${isolate(name)} ${plural(open, [
+      "مشكلة مفتوحة واحدة",
+      "مشكلتان مفتوحتان",
+      "مشكلات مفتوحة",
+      "مشكلة مفتوحة",
+      "مشكلة مفتوحة",
+    ])}. يعرض Merja أحدثها تعديلًا، وعددها ${shown}.`,
   hidden: (names: string[]) =>
-    `GitHub doesn’t show the issues of ${list.format(names)}. They’re turned off on that repository, or this account doesn’t have access.`,
+    `لا يُظهر GitHub مشكلات ${list.format(names.map((item) => isolate(item)))}. قد تكون معطّلة في المستودع، أو لا يملك هذا الحساب الوصول إليها.`,
 
   opened: (number: number, project: string, when: string | undefined) =>
-    [`Issue #${number}`, project, when && `opened ${when}`].filter(Boolean).join(", "),
-  author: (name: string) => `Written by ${name}`,
-  labels: (names: string[]) => `Labels: ${list.format(names)}`,
-  assignees: (names: string[]) => `Assigned to ${list.format(names)}`,
-  pull: (number: number) => `View pull request #${number}`,
-  closed: "This issue is closed.",
-  github: "View on GitHub",
-  description: "Description",
-  noDescription: "No description",
-  discussion: "Discussion",
-  cut: "The oldest comments are missing. You can read them on GitHub.",
-  gone: "a deleted account",
+    [`المشكلة ${isolate(`#${number}`)}`, isolate(project), when && `فُتحت ${when}`]
+      .filter(Boolean)
+      .join("، "),
+  author: (name: string) => `كتبها ${isolate(name)}`,
+  labels: (names: string[]) => `التسميات: ${list.format(names.map((item) => isolate(item)))}`,
+  assignees: (names: string[]) => `مسندة إلى ${list.format(names.map((item) => isolate(item)))}`,
+  pull: (number: number) => `عرض طلب السحب ${isolate(`#${number}`)}`,
+  closed: "هذه المشكلة مغلقة.",
+  github: "العرض على GitHub",
+  description: "الوصف",
+  noDescription: "لا وصف",
+  discussion: "النقاش",
+  cut: "التعليقات الأقدم غير معروضة. تجدها على GitHub.",
+  gone: "حساب محذوف",
 
-  openSession: "Open the session",
-  give: "Assign to an agent",
+  openSession: "فتح الجلسة",
+  give: "إسناد إلى وكيل",
   dialog: {
-    title: "Assign this issue to an agent",
-    what: "Merja opens a session in a copy of the project, on its own branch. The agent fixes, checks, then opens a pull request, with the instruction not to merge it.",
-    strangers: "Anyone can write an issue. Read it again before assigning it.",
-    tool: "Tool",
-    account: "Account",
-    advised: (name: string) => `${name}, recommended`,
-    note: "Your instructions, optional",
-    hint: "For example: start by writing a test that shows the problem",
-    none: "Install and sign in to Claude Code or Codex to assign an issue.",
-    confirm: "Assign the issue",
+    title: "إسناد هذه المشكلة إلى وكيل",
+    what: "يفتح Merja جلسة في نسخة من المشروع على فرعها الخاص. يصلح الوكيل الخلل ويتحقق منه ثم يفتح طلب سحب، مع تعليمات بعدم دمجه.",
+    strangers: "يمكن لأي شخص كتابة مشكلة. أعد قراءتها قبل إسنادها.",
+    tool: "الأداة",
+    account: "الحساب",
+    advised: (name: string) => `${isolate(name)}، موصى به`,
+    note: "تعليماتك، اختيارية",
+    hint: "مثلًا: ابدأ بكتابة اختبار يُظهر المشكلة",
+    none: "ثبّت Claude Code أو Codex وسجّل الدخول لإسناد مشكلة.",
+    confirm: "إسناد المشكلة",
   },
 };
 
 export const issueFailures = {
   issue_not_found: {
-    what: "GitHub doesn’t show this issue",
-    fix: "It may have been deleted or transferred. Go back to the list.",
+    what: "لا يُظهر GitHub هذه المشكلة",
+    fix: "ربما حُذفت أو نُقلت. عُد إلى القائمة.",
   },
   issue_in_progress: {
-    what: "A session is already working on this issue",
-    fix: "Open it, or end it before starting another one.",
+    what: "تتولى جلسة هذه المشكلة بالفعل",
+    fix: "افتحها، أو أنهها قبل بدء جلسة أخرى.",
   },
 };

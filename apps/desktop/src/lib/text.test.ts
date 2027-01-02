@@ -88,14 +88,28 @@ describe("catalogue ar", () => {
     expect(wrong).toEqual([]);
   });
 
-  // Sans isolement, « ~/projets/ » placé dans une phrase arabe s'affiche « /projets/~ ».
+  // Sans isolement, « ~/projets/ » placé dans une phrase arabe s'affiche « /projets/~ ». Une heure ou une date
+  // s'écrivent déjà dans la langue.
   it("isole les noms placés dans une phrase", () => {
-    const wrong = entries(ar)
-      .filter(([, value]) => typeof value === "function")
-      .map(([path, value]) => `${path} : ${said(value, ["/x/"])}`)
-      .filter((line) => /[\u0600-\u06ff]/.test(line) && /(?<!\u2068)\/x\//.test(line))
-      .filter((line) => !line.startsWith("format."));
-    expect(wrong).toEqual([]);
+    const sources = import.meta.glob<string>("./ar/*.ts", {
+      query: "?raw",
+      import: "default",
+      eager: true,
+    });
+    const written =
+      /^(at|average|date|day|duration|hour|minutes|rest|seconds|share|since|size|span|text|time|tokens|total|until|when|why)$/;
+    const isolated = /\\u2068.*?\\u2069|isolated?\(`.*?`\)/g;
+    const wrong = Object.entries(sources)
+      .filter(([file]) => !/(format|plural)\.ts$/.test(file))
+      .flatMap(([file, source]) =>
+        [...source.matchAll(/(\w+)\??: string\b/g)]
+          .map(([, one]) => one!)
+          .filter(
+            (one) => !written.test(one) && source.replace(isolated, "").includes(`\${${one}}`),
+          )
+          .map((one) => `${file} ${one}`),
+      );
+    expect([...new Set(wrong)]).toEqual([]);
   });
 
   it("emploie la ponctuation arabe", () => {

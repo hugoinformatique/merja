@@ -1,100 +1,108 @@
 import { locale } from "../language";
+import { name as isolate, plural } from "./plural";
 
 const list = new Intl.ListFormat(locale(), { type: "conjunction" });
 /** Au-delà, le brouillon nomme le nombre plutôt que chaque fichier. */
 const NAMED = 8;
 
 export const points = {
-  title: "Rewind",
-  intro:
-    "Merja keeps the state of your files before each request. Rewinding changes your files, not the conversation.",
-  loading: "Reading saved states",
-  offline: "Merja will read the saved states again as soon as the server is back.",
-  empty: "No saved state yet. Merja saves one with each request sent.",
-  before: "Rewind to before this request",
-  beforeRestore: "Before a rewind",
-  unnamed: "Request text unavailable",
+  title: "الرجوع إلى نقطة سابقة",
+  intro: "يحفظ Merja حالة ملفاتك قبل كل طلب. الرجوع يغيّر ملفاتك، لا المحادثة.",
+  loading: "جارٍ قراءة الحالات المحفوظة",
+  offline: "سيقرأ Merja الحالات المحفوظة من جديد فور عودة الخادم.",
+  empty: "لا حالة محفوظة بعد. يحفظ Merja حالة مع كل طلب ترسله.",
+  before: "الرجوع إلى ما قبل هذا الطلب",
+  beforeRestore: "قبل الرجوع إلى حالة سابقة",
+  unnamed: "نص الطلب غير متوفر",
   access: {
     no_repository: {
-      title: "This folder has no Git repository",
-      body: "Rewinding needs a Git repository with at least one commit.",
+      title: "لا مستودع Git في هذا المجلد",
+      body: "يتطلب الرجوع مستودع Git فيه إيداع واحد على الأقل.",
     },
     too_large: {
-      title: "This repository is too big",
-      body: "It has too many untracked files to save their state with each request. Add what doesn’t need tracking to the “.gitignore” file.",
+      title: "هذا المستودع كبير جدًا",
+      body: "فيه ملفات غير متتبَّعة أكثر من أن تُحفظ حالتها مع كل طلب. أضف إلى ملف “\u2068.gitignore\u2069” ما لا حاجة إلى تتبعه.",
     },
     unsupported: {
-      title: "This session doesn’t save states",
-      body: "Only Claude Code and Codex sessions do.",
+      title: "لا تحفظ هذه الجلسة الحالات",
+      body: "تحفظها جلسات Claude Code وCodex فقط.",
     },
   },
 
-  detailTitle: "Rewind to before this request",
-  undoTitle: "Undo a rewind",
-  reading: "Comparing files",
-  changes: (count: number) => (count === 1 ? "1 file will change" : `${count} files will change`),
-  signs: "Lines marked + come back into your files, lines marked − are taken out.",
-  same: "Your files are already in this state.",
-  noPreview: "Preview unavailable",
-  cut: (shown: number, total: number) => `${shown} of ${total} files shown.`,
-  kept: "Too large to have been saved, these files stay as they are",
+  detailTitle: "الرجوع إلى ما قبل هذا الطلب",
+  undoTitle: "إلغاء رجوع",
+  reading: "جارٍ مقارنة الملفات",
+  changes: (count: number) =>
+    plural(count, ["سيتغير ملف واحد", "سيتغير ملفان", "ملفات ستتغير", "ملفًا سيتغير", "ملف سيتغير"]),
+  signs: "الأسطر المعلّمة بـ + تعود إلى ملفاتك، والمعلّمة بـ − تخرج منها.",
+  same: "ملفاتك في هذه الحالة أصلًا.",
+  noPreview: "المعاينة غير متوفرة",
+  cut: (shown: number, total: number) => `الملفات المعروضة: ${shown} من ${total}.`,
+  kept: "هذه الملفات أكبر من أن تُحفظ، فتبقى كما هي",
   commits: (count: number) =>
     count === 1
-      ? "1 commit made since stays in the history."
-      : `${count} commits made since stay in the history.`,
-  commitsUnknown: "Number of commits made since: unavailable.",
+      ? "يبقى في السجلّ إيداع واحد أُجري منذ ذلك."
+      : count === 2
+        ? "يبقى في السجلّ إيداعان أُجريا منذ ذلك."
+        : `تبقى في السجلّ الإيداعات المُجراة منذ ذلك، وعددها ${count}.`,
+  commitsUnknown: "عدد الإيداعات المُجراة منذ ذلك: غير متوفر.",
   shared: (names: string[]) =>
-    names.length === 1
-      ? `${list.format(names)} is working in the same folder. Its changes since this request will be undone too.`
-      : `${list.format(names)} are working in the same folder. Their changes since this request will be undone too.`,
-  otherSession: "Another session",
-  quoted: (words: string) => `“${words}”`,
-  conversation: "The conversation doesn’t rewind: the agent remembers what it did.",
-  back: "See all states",
-  confirm: "Restore this state",
+    `يشارك في هذا المجلد أيضًا: ${list.format(names.map((item) => isolate(item)))}. ستُلغى كذلك تغييرات ${names.length === 1 ? "هذه الجلسة" : "هذه الجلسات"} منذ هذا الطلب.`,
+  otherSession: "جلسة أخرى",
+  quoted: (words: string) => `“${isolate(words)}”`,
+  conversation: "أما المحادثة فلا تعود إلى الوراء: يتذكر الوكيل ما فعله.",
+  back: "عرض كل الحالات",
+  confirm: "استعادة هذه الحالة",
 
   done: (count: number) =>
-    count === 1
-      ? "1 file is back to its previous state."
-      : `${count} files are back to their previous state.`,
-  drafted:
-    "A message to warn the agent is waiting in the conversation’s message field. It’s only sent if you send it.",
-  undo: "Undo this rewind",
+    plural(count, [
+      "عاد ملف واحد إلى حالته السابقة.",
+      "عاد ملفان إلى حالتهما السابقة.",
+      "ملفات عادت إلى حالتها السابقة.",
+      "ملفًا عاد إلى حالته السابقة.",
+      "ملف عاد إلى حالته السابقة.",
+    ]),
+  drafted: "تنتظر رسالة لتنبيه الوكيل في حقل إدخال المحادثة. لا تُرسل إلا إذا أرسلتها.",
+  undo: "إلغاء هذا الرجوع",
   undone: (count: number) =>
-    count === 1
-      ? "The rewind is undone, 1 file is back as it was."
-      : `The rewind is undone, ${count} files are back as they were.`,
+    `أُلغي الرجوع. ${plural(count, [
+      "عاد ملف واحد إلى حالته.",
+      "عاد ملفان إلى حالتهما.",
+      "ملفات عادت إلى حالتها.",
+      "ملفًا عاد إلى حالته.",
+      "ملف عاد إلى حالته.",
+    ])}`,
   draft: (files: string[], total: number) =>
     total <= NAMED && files.length === total
-      ? `The files are back to their previous state: ${files.join(", ")}. Reread them before continuing.`
-      : `The files are back to their previous state: ${total} files changed. Reread the ones you rely on before continuing.`,
+      ? `عادت الملفات إلى حالتها السابقة: ${files.map((item) => isolate(item)).join("، ")}. أعد قراءتها قبل المتابعة.`
+      : `عادت الملفات إلى حالتها السابقة، وعدد الملفات المتغيرة ${total}. أعد قراءة ما تعتمد عليه منها قبل المتابعة.`,
 
   busy: {
-    title: "A session is working in this folder",
-    body: "Wait until it’s done, or answer its question, then try again.",
+    title: "هناك جلسة تعمل في هذا المجلد",
+    body: "انتظر حتى تنتهي، أو أجب عن سؤالها، ثم أعد المحاولة.",
   },
-  noRepositoryTitle: "This folder no longer has a Git repository",
+  noRepositoryTitle: "لم يعد في هذا المجلد مستودع Git",
 };
 
 export const pointFailures = {
   restore_blocked: {
-    what: "The rewind is blocked",
-    fix: "A file Merja doesn’t save is where a file to restore should go. Move it, then try again.",
+    what: "الرجوع متعذّر",
+    fix: "هناك ملف لا يحفظه Merja يشغل مكان ملف يجب استعادته. انقله ثم أعد المحاولة.",
   },
   restore_failed: {
-    what: "The rewind couldn’t be done",
-    fix: "The technical details say what state your files are in. Check them before continuing.",
+    what: "تعذّر الرجوع",
+    fix: "توضح التفاصيل التقنية حالة ملفاتك. تحقق منها قبل المتابعة.",
   },
   point_not_found: {
-    what: "This state is no longer saved",
-    fix: "Go back to the list and choose another one.",
+    what: "لم تعد هذه الحالة محفوظة",
+    fix: "عُد إلى القائمة واختر حالة أخرى.",
   },
   points_unsupported: {
-    what: "This session doesn’t save states",
-    fix: "Only Claude Code and Codex sessions do.",
+    what: "لا تحفظ هذه الجلسة الحالات",
+    fix: "تحفظها جلسات Claude Code وCodex فقط.",
   },
   points_too_large: {
-    what: "This repository is too big",
-    fix: "Add what doesn’t need tracking to the “.gitignore” file, then try again.",
+    what: "هذا المستودع كبير جدًا",
+    fix: "أضف إلى ملف “\u2068.gitignore\u2069” ما لا حاجة إلى تتبعه، ثم أعد المحاولة.",
   },
 };

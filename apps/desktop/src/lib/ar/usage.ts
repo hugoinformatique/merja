@@ -1,163 +1,167 @@
+import { name as isolated, plural } from "./plural";
+
 export const usage = {
-  title: "Usage",
-  loading: "Loading usage",
-  offlineStale: "These figures date from the last connection to the server.",
-  offlineEmpty: "Usage will appear as soon as the server responds again.",
-  indexing: "Reading the history",
-  indexingBody: "The figures are partial and fill in on their own.",
-  noAccounts: "No accounts to track",
-  noAccountsBody: "Install Claude Code or Codex on the server to see their usage.",
+  title: "الاستخدام",
+  loading: "جارٍ تحميل الاستخدام",
+  offlineStale: "هذه الأرقام من آخر اتصال بالخادم.",
+  offlineEmpty: "سيظهر الاستخدام حين يعود الخادم إلى الاستجابة.",
+  indexing: "جارٍ قراءة السجل",
+  indexingBody: "الأرقام جزئية، وستكتمل تلقائيًا.",
+  noAccounts: "لا حسابات لمتابعتها",
+  noAccountsBody: "ثبّت Claude Code أو Codex على الخادم لترى استخدامهما.",
 
   quota: {
-    short: { 300: "5 h", 10080: "7 d" },
-    spans: { 300: "5-hour", 10080: "7-day" },
+    short: { 300: "5 س", 10080: "7 ي" },
+    spans: { 300: "5 ساعات", 10080: "7 أيام" },
     used: (share: string, span: string, when: string | undefined) =>
-      `${share} of the ${span} limit used${when ? `, resets ${when}` : ""}`,
-    renewed: (span: string) => `${span} window reset`,
-    unknown: (span: string) => `${span} window, limits not known yet`,
-    reached: (when: string | undefined) => (when ? `Limit reached, back ${when}` : "Limit reached"),
-    reachedShort: (when: string | undefined) => (when ? `Limit, back ${when}` : "Limit reached"),
-    change: (account: string) => `Account ${account}, switch account`,
-    seeUsage: "See usage",
-    main: "Main",
-    advised: "recommended",
-    rest: (share: string) => `${share} left`,
-    restUnknown: "unknown",
-    /** « until at 18:40 » ne se dit pas. */
-    renews: (when: string) => `until ${when.replace(/^at /, "")}`,
-    renewedShort: "reset",
+      `استُخدم ${share} من حد ${span}${when ? `، يتجدد ${when}` : ""}`,
+    renewed: (span: string) => `تجددت فترة ${span}`,
+    unknown: (span: string) => `فترة ${span}، الحدود غير معروفة بعد`,
+    reached: (when: string | undefined) => (when ? `بلغت الحد، يتجدد ${when}` : "بلغت الحد"),
+    reachedShort: (when: string | undefined) => (when ? `الحد، يتجدد ${when}` : "بلغت الحد"),
+    change: (account: string) => `الحساب ${isolated(account)}، تبديل الحساب`,
+    seeUsage: "عرض الاستخدام",
+    main: "الرئيسي",
+    advised: "موصى به",
+    rest: (share: string) => `بقي ${share}`,
+    restUnknown: "غير معروف",
+    renews: (when: string) => `يتجدد ${when}`,
+    renewedShort: "تجدد",
     expiring: (span: string, minutes: number, rest: string) => {
       const hours = Math.floor(minutes / 60);
       const left =
         minutes < 60
-          ? `${minutes} min`
+          ? `${minutes} د`
           : hours < 24
-            ? `${hours} h ${String(minutes % 60).padStart(2, "0")}`
-            : `${Math.floor(hours / 24)} d ${hours % 24} h`;
-      return `Recommended: on the ${span} limit, ${rest} would be lost in ${left}`;
+            ? `${hours} س ${String(minutes % 60).padStart(2, "0")} د`
+            : `${Math.floor(hours / 24)} ي ${hours % 24} س`;
+      return `موصى به: من حد ${span} سيضيع ${rest} بعد ${left}`;
     },
-    room: (rest: string) => `Recommended: the most headroom, ${rest} left`,
-    least: (rest: string) => `Recommended as the best remaining option: ${rest} left`,
-    noLimits: "Recommended: the others have almost no headroom left",
-    others: "Recommended: the other accounts are at their limit",
+    room: (rest: string) => `موصى به: صاحب أكبر هامش، بقي ${rest}`,
+    least: (rest: string) => `موصى به لعدم وجود أفضل منه: بقي ${rest}`,
+    noLimits: "موصى به: لم يبق لدى الحسابات الأخرى هامش يذكر",
+    others: "موصى به: الحسابات الأخرى بلغت حدها",
     blocked: (when: string | undefined) =>
-      when
-        ? `All your accounts are at their limit, this one is back ${when}`
-        : "All your accounts are at their limit",
+      when ? `كل حساباتك بلغت حدها، ويتجدد هذا الحساب ${when}` : "كل حساباتك بلغت حدها",
   },
 
-  limits: "Your subscription limits",
-  plan: (plan: string) => `${plan} plan`,
+  limits: "حدود اشتراكاتك",
+  plan: (plan: string) => `اشتراك ${isolated(plan)}`,
   window: (minutes: number) => {
-    if (minutes % 1440 === 0) return `${minutes / 1440}-day window`;
-    if (minutes % 60 === 0) return `${minutes / 60}-hour window`;
-    return `${minutes}-minute window`;
+    if (minutes % 1440 === 0)
+      return `فترة ${plural(minutes / 1440, ["يوم واحد", "يومين", "أيام", "يومًا", "يوم"])}`;
+    if (minutes % 60 === 0)
+      return `فترة ${plural(minutes / 60, ["ساعة واحدة", "ساعتين", "ساعات", "ساعة", "ساعة"])}`;
+    return `فترة ${plural(minutes, ["دقيقة واحدة", "دقيقتين", "دقائق", "دقيقة", "دقيقة"])}`;
   },
-  used: "used",
-  meter: (account: string, window: string) => `${account}, ${window.toLowerCase()}`,
-  near: "Close to the limit",
-  critical: "Limit almost reached",
-  reached: "Limit reached",
-  resets: (when: string) => `Resets ${when}`,
-  resetUnknown: "Reset time unknown",
-  renewed: "Reset",
-  renewedBody: "The window has reset since the last reading.",
-  missingWindow: "No current reading for this window.",
-  limitsMissing: "Limits unavailable",
+  used: "مستخدم",
+  meter: (account: string, window: string) => `${isolated(account)}، ${window.toLowerCase()}`,
+  near: "قريب من الحد",
+  critical: "أوشكت على بلوغ الحد",
+  reached: "بلغت الحد",
+  resets: (when: string) => `يتجدد ${when}`,
+  resetUnknown: "موعد التجدد غير معروف",
+  renewed: "تجدد",
+  renewedBody: "تجددت الفترة منذ آخر قراءة.",
+  missingWindow: "لا قراءة حالية لهذه الفترة.",
+  limitsMissing: "الحدود غير متاحة",
   limitsWhy: {
-    claude: "They appear after a first reply from Claude Code started from Merja.",
-    codex: "They appear after a Codex session.",
+    claude: "تظهر بعد أول رد من Claude Code مشغَّل من Merja.",
+    codex: "تظهر بعد جلسة Codex.",
   },
-  observed: (since: string) => `Read ${since}`,
+  observed: (since: string) => `آخر قراءة ${since}`,
 
   savings: {
-    title: "Use fewer tokens",
+    title: "تقليل الاستهلاك",
     cached:
-      "of what your agents reread comes from the cache, at a reduced price. With each reply, an agent rereads the whole conversation. It’s counted in tokens, which are pieces of words.",
-    restore: "Restore",
-    restored: (name: string) => `${name} is removed. Your next sessions will benefit.`,
-    calm: "Nothing to fix: your settings let the cache do its work.",
-    where: (name: string, path: string) => `The ${name} setting, in ${path}, will be removed.`,
+      "مما يعيد وكلاؤك قراءته يأتي من الذاكرة المؤقتة بسعر مخفض. مع كل رد يعيد الوكيل قراءة المحادثة كلها، وتُحسب بالرموز، وهي أجزاء من الكلمات.",
+    restore: "استعادة",
+    restored: (name: string) => `أُزيل ${isolated(name)}. ستستفيد جلساتك القادمة من ذلك.`,
+    calm: "لا شيء يحتاج إلى إصلاح: إعداداتك تدع الذاكرة المؤقتة تؤدي عملها.",
+    where: (name: string, path: string) =>
+      `سيُزال الإعداد ${isolated(name)} الموجود في ${isolated(path)}.`,
     byHand: (name: string, path: string, line: number | undefined) =>
-      `Remove ${name} by hand, in ${path}${line ? `, line ${line}` : ""}.`,
+      `أزل ${isolated(name)} يدويًا من ${isolated(path)}${line ? `، السطر ${line}` : ""}.`,
     settings: {
       cache_off: {
-        title: "The cache is off",
-        body: "Your agents reread everything at full price.",
+        title: "الذاكرة المؤقتة معطلة",
+        body: "يعيد وكلاؤك قراءة كل شيء بالسعر الكامل.",
       },
       cache_short: {
-        title: "The cache expires after 5 minutes",
-        body: "By default, Claude Code picks the duration suited to your account.",
+        title: "تُمسح الذاكرة المؤقتة بعد 5 دقائق",
+        body: "يختار Claude Code افتراضيًا المدة المناسبة لحسابك.",
       },
       tools_upfront: {
-        title: "All your MCP tools are described in every message",
-        body: "By default, Claude Code only loads them when needed.",
+        title: "توصف كل أدوات MCP في كل رسالة",
+        body: "لا يحمّلها Claude Code افتراضيًا إلا عند الحاجة.",
       },
       compaction_off: {
-        title: "Long conversations are no longer summarized",
-        body: "By default, Claude Code summarizes them before they overflow.",
+        title: "لم تعد المحادثات الطويلة تُلخَّص",
+        body: "يلخّصها Claude Code افتراضيًا قبل أن تتجاوز السعة.",
       },
       long_instructions: { title: "", body: "" },
     },
     habits: {
       long: {
-        title: "Your conversations are long",
+        title: "محادثاتك طويلة",
         body: (average: string) =>
-          `Each reply rereads ${average} tokens on average. For a new topic, open a new conversation. To continue the same one, type /compact: the agent keeps a summary.`,
+          `يعيد كل رد قراءة ${average} من الرموز في المتوسط. لموضوع جديد، افتح محادثة جديدة. ولمتابعة الموضوع نفسه، اكتب ${isolated("/compact")}: سيحتفظ الوكيل بملخص.`,
       },
       pauses: {
-        title: "Long pauses make it reread everything",
+        title: "التوقف الطويل يفرض إعادة قراءة كل شيء",
         body: (times: number, tokens: string) =>
-          `${times} ${times === 1 ? "return" : "returns"} after a pause reread ${tokens} tokens without the cache. It expires after about an hour without a message with a subscription, 5 minutes with an API key. Type /compact before you step away.`,
+          `بعد ${plural(times, ["توقف واحد", "توقفين", "توقفات", "توقفًا", "توقف"])}، أُعيدت قراءة ${tokens} من الرموز دون ذاكرة مؤقتة. تُمسح هذه الذاكرة بعد نحو ساعة بلا رسائل مع الاشتراك، وبعد 5 دقائق مع مفتاح API. اكتب ${isolated("/compact")} قبل أن تبتعد.`,
       },
       switches: {
-        title: "Switching models midway makes it reread everything",
+        title: "تغيير النموذج أثناء المحادثة يفرض إعادة قراءة كل شيء",
         body: (times: number, tokens: string) =>
-          `${times} ${times === 1 ? "switch" : "switches"} reread ${tokens} tokens without the cache. Choose the model at the start of the conversation.`,
+          `بعد ${plural(times, ["تغيير واحد للنموذج", "تغييرين للنموذج", "تغييرات للنموذج", "تغييرًا للنموذج", "تغيير للنموذج"])}، أُعيدت قراءة ${tokens} من الرموز دون ذاكرة مؤقتة. اختر النموذج في بداية المحادثة.`,
       },
     },
     instructions: {
-      user: "Your general instructions are long",
-      project: (name: string) => `The instructions for ${name} are long`,
+      user: "تعليماتك العامة طويلة",
+      project: (name: string) => `تعليمات ${isolated(name)} طويلة`,
       body: (lines: number) =>
-        `They are ${lines} lines long, reread in every conversation. Claude Code recommends keeping them under 200.`,
-      ask: "Ask Claude",
+        `تتكون من ${plural(lines, ["سطر واحد", "سطرين", "أسطر", "سطرًا", "سطر"])}، وتُعاد قراءتها في كل محادثة. ينصح Claude Code بإبقائها دون 200 سطر.`,
+      ask: "طلب ذلك من Claude",
       draft: (path: string) =>
-        `The file ${path} is over 200 lines and you reread it in every conversation. Suggest a shorter version that keeps all the useful rules, and show me what you remove before changing the file.`,
+        `يتجاوز الملف ${isolated(path)} 200 سطر، وأنت تعيد قراءته في كل محادثة. اقترح عليّ نسخة أقصر تحتفظ بكل القواعد المفيدة، وأرني ما ستحذفه قبل تعديل الملف.`,
     },
   },
 
-  daily: "Tokens per day",
-  period: "Period",
-  days: (count: number) => `${count} days`,
-  total: (total: string, days: number) => `${total} tokens over ${days} days`,
-  empty: (days: number) => `No tokens recorded over ${days} days`,
-  emptyBody: "Tokens appear after a first reply from Claude Code or Codex.",
-  chart: "Tokens per day, left and right arrows to move through the days",
-  dayNone: "no data",
-  dayTotal: (total: string) => `${total} tokens`,
-  breakdown: "Breakdown by account",
-  account: "Account",
-  allAccounts: "All accounts",
-  input: "Input",
-  output: "Output",
-  cacheRead: "Cache read",
-  cacheWrite: "Cache write",
-  sum: "Total",
-  noData: "unavailable",
+  daily: "الرموز يوميًا",
+  period: "الفترة",
+  days: (count: number) => plural(count, ["يوم واحد", "يومان", "أيام", "يومًا", "يوم"]),
+  total: (total: string, days: number) =>
+    `${total} من الرموز خلال ${plural(days, ["يوم واحد", "يومين", "أيام", "يومًا", "يوم"])}`,
+  empty: (days: number) =>
+    `لم تُسجَّل أي رموز خلال ${plural(days, ["يوم واحد", "يومين", "أيام", "يومًا", "يوم"])}`,
+  emptyBody: "تظهر الرموز بعد أول رد من Claude Code أو Codex.",
+  chart: "الرموز يوميًا، استخدم السهمين الأيمن والأيسر للتنقل بين الأيام",
+  dayNone: "لا بيانات",
+  dayTotal: (total: string) => `${total} من الرموز`,
+  breakdown: "التوزيع حسب الحساب",
+  account: "الحساب",
+  allAccounts: "كل الحسابات",
+  input: "الإدخال",
+  output: "الإخراج",
+  cacheRead: "قراءة الذاكرة المؤقتة",
+  cacheWrite: "كتابة الذاكرة المؤقتة",
+  sum: "المجموع",
+  noData: "غير متاح",
 
-  projects: "By project",
-  outside: "Outside projects",
-  lessThanOne: "less than 1%",
+  projects: "حسب المشروع",
+  outside: "خارج المشاريع",
+  lessThanOne: "أقل من 1%",
 
-  sessions: "Current sessions",
-  noSessions: "No agent session running",
-  unnamed: "Untitled session",
-  context: "Context used",
-  contextMeter: (name: string) => `Context used by ${name}`,
-  contextHigh: "Context almost full",
-  model: "Model",
-  tokens: "Tokens",
-  cost: "Value at API rates",
-  costIncluded: "Included if you have a subscription",
+  sessions: "الجلسات الجارية",
+  noSessions: "لا جلسات وكلاء جارية",
+  unnamed: "جلسة بلا اسم",
+  context: "السياق المستخدم",
+  contextMeter: (name: string) => `السياق المستخدم في ${isolated(name)}`,
+  contextHigh: "السياق شبه ممتلئ",
+  model: "النموذج",
+  tokens: "الرموز",
+  cost: "القيمة بأسعار API",
+  costIncluded: "مشمولة إن كان لديك اشتراك",
 };

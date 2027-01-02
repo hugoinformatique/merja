@@ -1,52 +1,52 @@
-import { plural } from "./plural";
+import { name as isolated, plural } from "./plural";
 
 export const weight = {
-  title: "At the start of a session",
-  tool: "Tool and account",
+  title: "عند بدء الجلسة",
+  tool: "الأداة والحساب",
   about:
-    "Instructions, skills and MCP servers are reread with every message. Measure what they weigh in this project, without spending anything.",
-  measure: "Measure",
-  again: "Measure again",
-  measuring: "Measuring",
+    "تُعاد قراءة التعليمات والمهارات وخوادم MCP مع كل رسالة. قِس حجمها في هذا المشروع دون أن تستهلك شيئًا.",
+  measure: "قياس",
+  again: "إعادة القياس",
+  measuring: "جارٍ القياس",
   needsSession: (tool: string) =>
-    `${tool} only reports its starting size after a session in this project.`,
-  changed: "Something was turned off or on since the measurement.",
-  measured: (tokens: string) => `${tokens} tokens before any work`,
-  estimated: (tokens: string) => `About ${tokens} tokens before any work`,
-  first: (tokens: string, when: string) =>
-    `Last session: ${tokens} tokens on its first reply, ${when}`,
-  date: (when: string) => `Measured ${when}`,
+    `لا يُعرف حجم البداية في ${isolated(tool)} إلا بعد جلسة في هذا المشروع.`,
+  changed: "عُطّل عنصر أو أُعيد تفعيله منذ القياس.",
+  measured: (tokens: string) => `${tokens} من الرموز قبل أي عمل`,
+  estimated: (tokens: string) => `نحو ${tokens} من الرموز قبل أي عمل`,
+  first: (tokens: string, when: string) => `آخر جلسة: ${tokens} من الرموز عند أول رد، ${when}`,
+  date: (when: string) => `قيس ${when}`,
   kinds: {
-    system: "Tool instructions",
-    tools: "Built-in tools",
-    instructions: "Your instructions",
-    skills: "Skills",
-    mcp: "MCP servers",
-    other: "Not itemized",
+    system: "تعليمات الأداة",
+    tools: "الأدوات المدمجة",
+    instructions: "تعليماتك",
+    skills: "المهارات",
+    mcp: "خوادم MCP",
+    other: "غير مفصّل",
   },
-  about_amount: (tokens: string) => `about ${tokens}`,
-  unknown: "unknown",
-  sources: { measured: "measured", estimated: "estimated" },
-  count: (count: number) => plural(count, "item", "items"),
-  cutCount: (count: number) => plural(count, "turned off", "turned off"),
+  about_amount: (tokens: string) => `نحو ${tokens}`,
+  unknown: "غير معروف",
+  sources: { measured: "مقيس", estimated: "تقديري" },
+  count: (count: number) => plural(count, ["عنصر واحد", "عنصران", "عناصر", "عنصرًا", "عنصر"]),
+  cutCount: (count: number) =>
+    plural(count, ["واحد معطّل", "اثنان معطّلان", "معطّلة", "معطّلًا", "معطّل"]),
   neverUsed: (name: string, sessions: number, tokens: string) =>
-    `“${name}” wasn’t used in any of the last ${sessions} sessions: ${tokens} tokens at every start.`,
-  cut: "Turn off here",
+    `لم يُستخدم “${isolated(name)}” في أي من آخر ${plural(sessions, ["جلسة واحدة", "جلستين", "جلسات", "جلسة", "جلسة"])}: ${tokens} من الرموز عند كل بداية.`,
+  cut: "تعطيل هنا",
   used: (used: number, sessions: number) =>
     used === 0
-      ? `Never used in ${plural(sessions, "session", "sessions")}`
-      : `Used in ${used} of ${plural(sessions, "session", "sessions")}`,
-  duplicate: "Present in two folders",
-  off: "Turned off for this project",
-  load: (name: string) => `Load ${name} in this project`,
-  more: (count: number) => `Show ${count} more`,
-  scope:
-    "Turning something off applies to this project’s next sessions opened with Merja. Your settings don’t change.",
+      ? `لم يُستخدم قط خلال ${plural(sessions, ["جلسة واحدة", "جلستين", "جلسات", "جلسة", "جلسة"])}`
+      : `استُخدم في ${used} من أصل ${plural(sessions, ["جلسة واحدة", "جلستين", "جلسات", "جلسة", "جلسة"])}`,
+  duplicate: "موجود في مجلدين",
+  off: "معطّل في هذا المشروع",
+  load: (name: string) => `تحميل ${isolated(name)} في هذا المشروع`,
+  more: (count: number) =>
+    `عرض ${plural(count, ["عنصر آخر", "عنصرين آخرين", "عناصر أخرى", "عنصرًا آخر", "عنصر آخر"])}`,
+  scope: "يسري التعطيل على الجلسات القادمة لهذا المشروع التي تُفتح عبر Merja. لا تتغير إعداداتك.",
 };
 
 export const weightFailures = {
   cannot_cut: {
-    what: "This item can’t be turned off",
-    fix: "This project’s tool always loads it.",
+    what: "لا يمكن تعطيل هذا العنصر",
+    fix: "تحمّله أداة هذا المشروع دائمًا.",
   },
 };

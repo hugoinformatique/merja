@@ -1,5 +1,6 @@
 import type { Measure, Schemas } from "../api";
 import { here } from "./computer";
+import { name } from "./plural";
 
 type Phase = Schemas["SecurityPhase"];
 interface MeasureText {
@@ -9,97 +10,96 @@ interface MeasureText {
   unknown: (by?: string) => string;
 }
 
-const active = (by?: string) => (by ? `On, with ${by}` : "On");
+const active = (by?: string) => (by ? `مفعّل، عبر ${name(by)}` : "مفعّل");
 
 const measures: Record<Measure, MeasureText> = {
   ssh: {
-    label: "Key-only sign-in",
-    off: "Passwords are accepted, and bots are trying them.",
-    on: () => "SSH refuses passwords.",
-    unknown: () => "Merja goes through Tailscale and can’t see what SSH accepts elsewhere.",
+    label: "تسجيل الدخول بالمفتاح فقط",
+    off: "كلمات المرور مقبولة، وهناك برامج آلية تجرّب تخمينها.",
+    on: () => "يرفض SSH كلمات المرور.",
+    unknown: () => "يتصل Merja عبر Tailscale، فلا يرى ما يقبله SSH من طرق أخرى.",
   },
   firewall: {
-    label: "Firewall",
-    off: "None on this server. Your host’s firewall can’t be seen from here.",
+    label: "جدار الحماية",
+    off: "لا يوجد على هذا الخادم. أما جدار الحماية لدى مزوّد الاستضافة فلا يمكن رؤيته من هنا.",
     on: active,
-    unknown: (by) => `${by ?? "A firewall"} is running, but Merja can’t tell what it lets through.`,
+    unknown: (by) =>
+      `${by ? name(by) : "جدار حماية"} قيد التشغيل، لكن يتعذّر على Merja معرفة ما يُسمح بمروره.`,
   },
   bans: {
-    label: "Automatic banning",
-    off: "Nothing stops an address that keeps trying to sign in.",
+    label: "الحظر التلقائي",
+    off: "لا شيء يوقف عنوانًا يكرر محاولات تسجيل الدخول.",
     on: active,
-    unknown: (by) => `${by ?? "A tool"} is running, but doesn’t seem to watch SSH.`,
+    unknown: (by) => `${by ? name(by) : "أداة"} قيد التشغيل، لكن يبدو أن SSH غير خاضع للمراقبة.`,
   },
   updates: {
-    label: "Security updates",
-    off: "They wait for someone to install them.",
-    on: (by) => (by ? `Installed automatically, with ${by}` : "Installed automatically"),
-    unknown: () => "Unknown state.",
+    label: "تحديثات الأمان",
+    off: "تنتظر من يثبّتها.",
+    on: (by) => (by ? `تُثبَّت تلقائيًا، عبر ${name(by)}` : "تُثبَّت تلقائيًا"),
+    unknown: () => "الحالة غير معروفة.",
   },
 };
 
 const password =
-  "Type your server password, then press Enter. Nothing shows while you type and Merja doesn’t save it. Closing this window cancels the settings.";
+  "اكتب كلمة مرور الخادم، ثم اضغط Enter. لن يظهر شيء أثناء الكتابة، ولا يحفظها Merja. إغلاق هذه النافذة يلغي الإعدادات.";
 const phases: Record<Phase, string> = {
-  applying: "Server protection",
-  confirm: "Merja is checking your access",
-  done: "The settings are in place",
-  undone: "The server rolled back",
-  cancelled: "Nothing was changed",
-  failed: "The settings couldn’t be applied",
+  applying: "حماية الخادم",
+  confirm: "يتحقق Merja من قدرتك على الدخول",
+  done: "طُبّقت الإعدادات",
+  undone: "تراجع الخادم عن التغييرات",
+  cancelled: "لم يتغير شيء",
+  failed: "تعذّر تطبيق الإعدادات",
 };
 
 export const security = {
-  section: "Server protection",
+  section: "حماية الخادم",
   measures,
-  ports: "Ports to leave open",
-  portsBody: "Everything else is closed to the internet. SSH, which Merja uses, stays open.",
+  ports: "المنافذ التي تبقى مفتوحة",
+  portsBody: "يُغلق ما عداها أمام الإنترنت. ويبقى SSH الذي يستخدمه Merja مفتوحًا.",
   udp: (port: number) => `${port} UDP`,
-  unnamed: "unknown program",
-  docker: "Docker bypasses the firewall",
-  dockerBody:
-    "A port published by a container stays visible to everyone. Publish it on 127.0.0.1 to keep it private.",
-  key: "Keep a second way in",
-  keyBody: `You can only get in with a key, like the one on ${here}. First check that your host’s rescue console opens.`,
+  unnamed: "برنامج غير معروف",
+  docker: "يتجاوز Docker جدار الحماية",
+  dockerBody: "المنفذ الذي تنشره حاوية يبقى مكشوفًا للجميع. انشره على 127.0.0.1 ليبقى خاصًا.",
+  key: "احتفظ بطريقة دخول ثانية",
+  keyBody: `لن يمكن الدخول بعدها إلا بمفتاح، كالمفتاح الموجود على ${here}. تأكّد أولًا من أن وحدة تحكم الإنقاذ لدى مزوّد الاستضافة تُفتح.`,
   obstacles: {
     system: {
-      title: "Set this up yourself on this server",
-      body: "Merja can only apply these settings on Debian and Ubuntu.",
+      title: "اضبط هذا بنفسك على هذا الخادم",
+      body: "لا يستطيع Merja تطبيق هذه الإعدادات إلا على Debian وUbuntu.",
     },
     admin: {
-      title: "These settings need an administrator",
-      body: "Your account doesn’t seem to be one. Send the script to whoever manages this server.",
+      title: "تتطلب هذه الإعدادات مسؤول نظام",
+      body: "لا يبدو أن حسابك يملك صلاحية المسؤول. أرسل السكريبت إلى من يدير هذا الخادم.",
     },
   } satisfies Record<Schemas["Obstacle"], { title: string; body: string }>,
   phases,
   help: {
     applying: password,
     confirm:
-      "Nothing to do: Merja reconnects to check your access. Keep this window open. Without an answer within three minutes, the server rolls back.",
+      "لا يلزمك فعل شيء: يعيد Merja الاتصال للتحقق من قدرتك على الدخول. أبقِ هذه النافذة مفتوحة. وإن لم يصل رد خلال ثلاث دقائق، يتراجع الخادم عن التغييرات.",
     done: "",
-    undone:
-      "No new connection succeeded. SSH and the firewall are as before, your access is intact.",
-    cancelled: "Your settings stayed the same.",
-    failed: "The details are in the terminal. SSH and the firewall weren’t touched.",
+    undone: "لم ينجح أي اتصال جديد. عاد SSH وجدار الحماية كما كانا، وما زال بإمكانك الدخول.",
+    cancelled: "بقيت إعداداتك كما هي.",
+    failed: "التفاصيل في الطرفية. لم يُمس SSH ولا جدار الحماية.",
   } satisfies Record<Phase, string>,
   after: {
-    applying: "The terminal closed before the end. SSH and the firewall go back to how they were.",
-    confirm: "The terminal closed before the end. SSH and the firewall go back to how they were.",
+    applying: "أُغلقت الطرفية قبل الانتهاء. سيعود SSH وجدار الحماية كما كانا.",
+    confirm: "أُغلقت الطرفية قبل الانتهاء. سيعود SSH وجدار الحماية كما كانا.",
     done: "",
     undone:
-      "No new connection succeeded. SSH and the firewall are as before, your access is intact. Try again with one setting at a time to find the one that blocks.",
-    cancelled: "Your settings stayed the same.",
-    failed: "SSH and the firewall weren’t touched. Try again in a few minutes.",
+      "لم ينجح أي اتصال جديد. عاد SSH وجدار الحماية كما كانا، وما زال بإمكانك الدخول. أعد المحاولة بإعداد واحد في كل مرة لمعرفة الإعداد الذي يمنع الاتصال.",
+    cancelled: "بقيت إعداداتك كما هي.",
+    failed: "لم يُمس SSH ولا جدار الحماية. أعد المحاولة بعد بضع دقائق.",
   } satisfies Record<Phase, string>,
   notes: {
-    firewall_kept: "A firewall was already set up on this server: Merja left it as it was.",
-    bans_kept: "Banning already has its own settings: Merja left them as they were.",
-    ssh_kept: "SSH already follows specific rules: Merja left them as they were.",
-    ssh_refused: "SSH rejected the new settings: it keeps its own.",
-    firewall_refused: "The firewall didn’t start on this server: it stayed off.",
-    bans_refused: "fail2ban didn’t start: its setting was removed.",
+    firewall_kept: "كان على هذا الخادم جدار حماية مضبوط: تركه Merja كما هو.",
+    bans_kept: "للحظر إعداداته الخاصة مسبقًا: تركها Merja كما هي.",
+    ssh_kept: "يتبع SSH قواعد خاصة مسبقًا: تركها Merja كما هي.",
+    ssh_refused: "رفض SSH الإعدادات الجديدة: ما زال يعمل بإعداداته.",
+    firewall_refused: "لم يبدأ جدار الحماية على هذا الخادم: بقي متوقفًا.",
+    bans_refused: "لم يبدأ fail2ban: أُزيل إعداده.",
   } as Record<string, string>,
-  reboot: "A server reboot is needed to finish its updates.",
-  script: "Read the script before running it",
-  submit: "Protect the server",
+  reboot: "يلزم إعادة تشغيل الخادم لإتمام تحديثاته.",
+  script: "قراءة السكريبت قبل تشغيله",
+  submit: "حماية الخادم",
 };
