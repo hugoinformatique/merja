@@ -3,6 +3,7 @@
 //! `cargo run -p merja-client --example bridge -- [--home DOSSIER] [--port 1421] [--origin URL]`
 //!
 //! Avec `--demo`, le VPS contient des projets et de faux outils IA. Avec `--bare`, il lui manque curl et Git. Avec `--admin`, c'est une Debian dont l'utilisateur est administrateur. Avec `--second`, un deuxième VPS semblable. Avec `--web DOSSIER`, sert aussi l'interface compilée : c'est ce que font les tests.
+//! Avec `MERJA_DEMO_LANGUAGE=en`, la démonstration parle anglais, pour les captures : voir `dev/en.json`.
 //!
 //! Écoute seulement sur la machine et refuse toute autre page que la sienne ou celle de `--origin`.
 //! N'entre jamais dans une app livrée : c'est un exemple, compilé à part.
@@ -12,6 +13,7 @@
 #[path = "../dev/vps.rs"]
 mod vps;
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
@@ -49,6 +51,39 @@ struct App {
 
 type Shared = State<Arc<App>>;
 
+/// Les scripts du VPS simulé : ceux du dépôt, ou leur copie traduite par `dev/en.json`. La copie garde
+/// la même profondeur et voit `target` : `demo-usage.sh` y cherche l'agent.
+fn scripts(english: bool) -> (PathBuf, Option<tempfile::TempDir>) {
+    let source = vps::root().join("crates/merja-client/dev");
+    if !english {
+        return (source, None);
+    }
+    let table = std::fs::read_to_string(source.join("en.json")).unwrap();
+    let table: BTreeMap<String, String> = serde_json::from_str(&table).unwrap();
+    let mut table: Vec<_> = table.into_iter().collect();
+    // Les plus longs d'abord : une phrase passe avant les mots qu'elle contient.
+    table.sort_by_key(|(french, _)| std::cmp::Reverse(french.len()));
+    let copy = tempfile::tempdir().unwrap();
+    let target = copy.path().join("crates/merja-client/dev");
+    std::fs::create_dir_all(&target).unwrap();
+    std::os::unix::fs::symlink(vps::root().join("target"), copy.path().join("target")).unwrap();
+    let mut missing: BTreeSet<&str> = table.iter().map(|(french, _)| french.as_str()).collect();
+    for entry in std::fs::read_dir(source).unwrap().flatten() {
+        let path = entry.path();
+        if !path.extension().is_some_and(|extension| extension == "sh" || extension == "js") {
+            continue;
+        }
+        let mut text = std::fs::read_to_string(&path).unwrap();
+        missing.retain(|french| !text.contains(french));
+        for (french, english) in &table {
+            text = text.replace(french, english);
+        }
+        std::fs::write(target.join(entry.file_name()), text).unwrap();
+    }
+    assert!(missing.is_empty(), "dev/en.json : textes absents des scripts : {missing:#?}");
+    (target, Some(copy))
+}
+
 fn option(name: &str) -> Option<String> {
     let args: Vec<String> = std::env::args().collect();
     args.iter().position(|arg| arg == name).and_then(|at| args.get(at + 1).cloned())
@@ -76,6 +111,9 @@ async fn main() {
     } else {
         None
     };
+    let english = std::env::var("MERJA_DEMO_LANGUAGE").is_ok_and(|language| language == "en");
+    // La copie traduite vit aussi longtemps que le pont.
+    let (dev, _copy) = scripts(english);
     for (option, scripts) in [
         ("--demo", &["demo.sh", "demo-usage.sh", "demo-skills.sh"][..]),
         ("--bare", &["bare.sh"]),
@@ -85,7 +123,7 @@ async fn main() {
             for (script, vps) in scripts.iter().flat_map(|script| {
                 std::iter::once(&vps).chain(&second).map(move |vps| (script, vps))
             }) {
-                let script = vps::root().join("crates/merja-client/dev").join(script);
+                let script = dev.join(script);
                 assert!(vps.command("sh").arg(&script).status().unwrap().success(), "{script:?}");
             }
         }
@@ -105,7 +143,7 @@ async fn main() {
         data: data.path().join("data"),
         agents: vps::agents(&agents),
         secrets: Arc::new(Volatile::default()),
-        device: "MacBook de démonstration".into(),
+        device: if english { "Demo MacBook" } else { "MacBook de démonstration" }.into(),
         // Réponses enregistrées : les parcours ne touchent jamais le réseau.
         web: Web::Folder(pages.clone()),
         emit: Arc::new(move |event| drop(sender.send(event.to_string()))),

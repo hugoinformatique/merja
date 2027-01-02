@@ -3,6 +3,9 @@ import type { Terminal } from "@xterm/xterm";
 import { spawn, type ChildProcess } from "node:child_process";
 import { once } from "node:events";
 import { fileURLToPath } from "node:url";
+import { en } from "../src/lib/en";
+import { fr } from "../src/lib/fr";
+import type { Catalogue } from "../src/lib/text";
 
 const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const WEB = process.env.MERJA_WEB ?? `${ROOT}/apps/desktop/dist-bridge`;
@@ -21,7 +24,12 @@ export interface Vps {
   password: string;
 }
 
+/** Textes de l'interface pour une langue du système. */
+export const catalog = (system: string): Catalogue => (system.startsWith("fr") ? fr : en);
+
 export interface Stage {
+  /** Textes que l'app montre avec la langue de ce test. */
+  words: Catalogue;
   vps: Vps;
   url: string;
   /** Provoque un incident sur le VPS simulé. */
@@ -78,6 +86,8 @@ export const test = base.extend<{
         env: {
           ...process.env,
           MERJA_LOCALE: system,
+          // Une démonstration regardée en anglais parle anglais elle aussi.
+          ...(demo && system.startsWith("en") && { MERJA_DEMO_LANGUAGE: "en" }),
           ...(update && { MERJA_DEMO_UPDATE: update }),
           ...(notes && { MERJA_DEMO_NOTES: notes }),
         },
@@ -85,6 +95,7 @@ export const test = base.extend<{
     );
     const { url, ...vps } = JSON.parse(await firstLine(core, /^\{/)) as Vps & { url: string };
     await provide({
+      words: catalog(system),
       vps,
       url,
       incident: async (name) => {
@@ -116,9 +127,9 @@ export async function expectScreen(page: Page, text: string, timeout = 15_000): 
 type Until = "login" | "network" | "agent" | "secure" | "tools" | "verify" | "done";
 
 /** Mène la configuration jusqu'à l'étape demandée. */
-export async function setup(page: Page, { url, vps }: Stage, until: Until): Promise<void> {
+export async function setup(page: Page, { url, vps, words }: Stage, until: Until): Promise<void> {
   await page.goto(url);
-  await configure(page, vps.target, vps.password, until);
+  await configure(page, vps.target, vps.password, until, words);
 }
 
 /** La même chose, depuis le choix de la machine. */
@@ -127,47 +138,58 @@ export async function configure(
   target: Target,
   password: string,
   until: Until = "done",
+  words: Catalogue = fr,
 ): Promise<void> {
-  await page.getByRole("button", { name: /^Sur un VPS/ }).click();
-  await page.getByLabel("Adresse du serveur").fill(target.host);
-  await page.getByLabel("Port SSH").fill(`${target.port}`);
-  await page.getByLabel("Utilisateur").fill(target.user);
-  await page.getByRole("button", { name: "Continuer" }).click();
-  await page.getByLabel("Mot de passe", { exact: true }).last().waitFor();
+  const { place, server, login, network } = words.setup;
+  await page.getByRole("button", { name: new RegExp(`^${place.vps.title}`) }).click();
+  await page.getByLabel(server.host).fill(target.host);
+  await page.getByLabel(server.port).fill(`${target.port}`);
+  await page.getByLabel(server.user).fill(target.user);
+  await page.getByRole("button", { name: server.connect }).click();
+  await page.getByLabel(login.password, { exact: true }).last().waitFor();
   if (until === "login") return;
   await page.locator("input[type=password]").fill(password);
-  await page.getByRole("button", { name: "Se connecter" }).click();
-  await page.getByRole("button", { name: "Continuer avec SSH" }).waitFor();
-  if (until !== "network") await finish(page, until);
+  await page.getByRole("button", { name: login.submit }).click();
+  await page.getByRole("button", { name: network.continueTunnel }).waitFor();
+  if (until !== "network") await finish(page, until, words);
 }
 
 /** Reprend au choix du réseau. */
-export async function finish(page: Page, until: Until = "done"): Promise<void> {
-  await page.getByRole("button", { name: "Continuer avec SSH" }).click();
-  const install = page.getByRole("button", { name: "Installer l’agent" });
+export async function finish(
+  page: Page,
+  until: Until = "done",
+  words: Catalogue = fr,
+): Promise<void> {
+  const { common, shell, security, setup } = words;
+  await page.getByRole("button", { name: setup.network.continueTunnel }).click();
+  const install = page.getByRole("button", { name: setup.agent.submit });
   await install.waitFor();
   if (until === "agent") return;
   await install.click();
   // Quelques secondes d'habitude, bien plus sur une machine chargée.
-  const next = page.getByRole("button", { name: "Continuer", exact: true });
+  const next = page.getByRole("button", { name: common.continue, exact: true });
   await next.click({ timeout: 60_000 });
-  await page.getByRole("heading", { name: "Protégez votre serveur" }).waitFor();
-  const later = page.getByRole("button", { name: /^(Plus tard|Continuer)$/ });
-  await page.getByText("Pare-feu", { exact: true }).waitFor();
+  await page.getByRole("heading", { name: setup.secure.title }).waitFor();
+  const later = page.getByRole("button", {
+    name: new RegExp(`^(${setup.secure.later}|${common.continue})$`),
+  });
+  await page.getByText(security.measures.firewall.label, { exact: true }).waitFor();
   if (until === "secure") return;
   await later.click();
   // L'étape précédente a elle aussi un bouton « Continuer », encore là pendant la transition.
-  await page.getByRole("heading", { name: "Préparez vos outils IA" }).waitFor();
-  const skip = page.getByRole("button", { name: /^(Passer cette étape|Continuer)$/ });
+  await page.getByRole("heading", { name: setup.tools.title }).waitFor();
+  const skip = page.getByRole("button", {
+    name: new RegExp(`^(${setup.tools.skip}|${common.continue})$`),
+  });
   await skip.waitFor();
   if (until === "tools") return;
   await skip.click();
-  const verify = page.getByRole("button", { name: "Lancer la vérification" });
+  const verify = page.getByRole("button", { name: setup.verify.submit });
   await verify.waitFor();
   if (until === "verify") return;
   await verify.click();
-  await page.getByRole("button", { name: "Ouvrir Merja" }).click();
-  await page.getByRole("navigation", { name: "Navigation" }).waitFor();
+  await page.getByRole("button", { name: setup.verify.finish }).click();
+  await page.getByRole("navigation", { name: shell.nav.label }).waitFor();
 }
 
 const SHOTS = process.env.MERJA_SHOTS;
