@@ -372,8 +372,11 @@ mod native {
             height: work.size.height.into(),
         };
         let at = place_by_taskbar(icon, work, WIDTH, HEIGHT, screen.scale_factor());
+        // Windows compte dans la place la bordure invisible qui sert à redimensionner, de chaque côté.
+        let (outer, inner) = (window.outer_size().ok()?, window.inner_size().ok()?);
+        let border = f64::from(outer.width.saturating_sub(inner.width)) / 2.0;
         // La place d'abord : la taille se compte à l'échelle de l'écran d'arrivée.
-        window.set_position(PhysicalPosition::new(at.x, at.y)).ok()?;
+        window.set_position(PhysicalPosition::new(at.x - border, at.y)).ok()?;
         window.set_size(PhysicalSize::new(at.width, at.height)).ok()
     }
 
