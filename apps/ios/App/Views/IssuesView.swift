@@ -20,11 +20,6 @@ struct IssueSections: View {
     }
   }
 
-  private func opened(_ issue: IssueDetail) -> String {
-    let name = store.projects?.first { $0.id == project }?.name ?? issue.repository
-    return issue.createdAtMs.map { tr("\(name), ouvert \(Format.when(ms: $0))") } ?? name
-  }
-
   private func notes(_ issues: Issues) -> String {
     var lines = issues.repositories.filter { ($0.open ?? 0) > $0.issues.count }
       .map { tr("\($0.name) a \($0.open ?? 0) tickets ouverts. Merja montre les \($0.issues.count) derniers modifiés.") }
@@ -65,6 +60,11 @@ struct IssueView: View {
   @State private var issue: IssueDetail?
   @State private var failure: Failure?
   @State private var isGiving = false
+
+  private func opened(_ issue: IssueDetail) -> String {
+    let name = store.projects?.first { $0.id == project }?.name ?? issue.repository
+    return issue.createdAtMs.map { tr("\(name), ouvert \(Format.when(ms: $0))") } ?? name
+  }
 
   var body: some View {
     List {
