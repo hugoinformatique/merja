@@ -5,19 +5,19 @@ extension MerjaUITests {
   func test101Anglais() throws {
     try visit(
       "anglais", ["-AppleLanguages", "(en)", "-AppleLocale", "en_GB"],
-      Words(demo: "Try the demo", new: "New session", close: "Close", agents: "Agents", projects: "Projects", reviews: "Reviews", usage: "Usage", settings: "Settings"))
+      Words(demo: "Try the demo", new: "New session", close: "Close", agents: "Agents", projects: "Projects", reviews: "Reviews", usage: "Usage", settings: "Settings", session: "Home page"))
   }
 
   func test102Arabe() throws {
     try visit(
       "arabe", ["-AppleLanguages", "(ar)", "-AppleLocale", "ar_EG"],
-      Words(demo: "العرض التجريبي", new: "جلسة جديدة", close: "إغلاق", agents: "الوكلاء", projects: "المشاريع", reviews: "المراجعات", usage: "الاستخدام", settings: "الإعدادات"))
+      Words(demo: "العرض التجريبي", new: "جلسة جديدة", close: "إغلاق", agents: "الوكلاء", projects: "المشاريع", reviews: "المراجعات", usage: "الاستخدام", settings: "الإعدادات", session: "الصفحة الرئيسية"))
     // La lecture commence à droite : le premier onglet y est.
     let tabs = app.tabBars.buttons
     XCTAssertGreaterThan(tabs["الوكلاء"].frame.midX, tabs["الاستخدام"].frame.midX)
   }
 
-  private struct Words { var demo, new, close, agents, projects, reviews, usage, settings: String }
+  private struct Words { var demo, new, close, agents, projects, reviews, usage, settings, session: String }
 
   private func visit(_ language: String, _ arguments: [String], _ words: Words) throws {
     app.launchArguments = arguments
@@ -49,7 +49,7 @@ extension MerjaUITests {
     try read("nouvelle session")
     app.navigationBars.buttons[words.close].firstMatch.tap()
     settle()
-    app.cells.firstMatch.tap()
+    app.cells.containing(NSPredicate(format: "label CONTAINS %@", words.session)).firstMatch.tap()
     try read("conversation")
     app.navigationBars.buttons.element(boundBy: 0).tap()
     settle()
