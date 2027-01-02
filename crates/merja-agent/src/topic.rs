@@ -19,9 +19,11 @@ use crate::chat::pasteable;
 use crate::effort;
 use crate::error::{ApiError, ApiResult};
 use crate::events::Events;
+use crate::language::Said;
 use crate::paths::Paths;
 use crate::present::Tool;
 use crate::recap;
+use crate::say;
 use crate::sessions::Sessions;
 use crate::team;
 use crate::util::{create_private_dir, now_ms, read_json, write_json};
@@ -43,9 +45,12 @@ const MAX_REFUSALS: usize = 2;
 const TITLE_LIMIT: usize = 80;
 const REQUEST_LIMIT: usize = 8_000;
 
-pub(crate) const NO: &str = "Continue ici, sans en parler.";
-pub(crate) const SHOWN: &str =
-    "L'utilisateur choisit dans Merja. Termine ton tour sans traiter cette demande.";
+pub(crate) const NO: Said =
+    Said { fr: "Continue ici, sans en parler.", en: "Carry on here, without mentioning it." };
+pub(crate) const SHOWN: Said = Said {
+    fr: "L'utilisateur choisit dans Merja. Termine ton tour sans traiter cette demande.",
+    en: "The user is choosing in Merja. End your turn without handling this request.",
+};
 
 /// Ce que Merja sait de la session quand un sujet est signalé.
 #[derive(Debug, Clone, Default)]
@@ -131,7 +136,7 @@ fn key(title: &str) -> String {
 /// Demandes de l'utilisateur, et si le dernier message du fil vient de Merja.
 fn requests(items: &[ChatItem]) -> (usize, bool) {
     let said = items.iter().filter_map(|item| match &item.content {
-        ChatContent::User { text, .. } => Some(text.starts_with(team::NOTICE)),
+        ChatContent::User { text, .. } => Some(team::is_notice(text)),
         _ => None,
     });
     said.fold((0, false), |(count, _), ours| (count + usize::from(!ours), ours))
@@ -140,7 +145,7 @@ fn requests(items: &[ChatItem]) -> (usize, bool) {
 /// Demandes de l'utilisateur depuis un moment donné.
 fn said_since(items: &[ChatItem], since_ms: i64) -> usize {
     let said = items.iter().filter(|item| {
-        matches!(&item.content, ChatContent::User { text, .. } if !text.starts_with(team::NOTICE))
+        matches!(&item.content, ChatContent::User { text, .. } if !team::is_notice(text))
             && item.at_ms.is_some_and(|at| at > since_ms)
     });
     said.count()
@@ -301,7 +306,7 @@ impl Topics {
         let session = app.sessions.get(id)?;
         let tool = app.sessions.watched(id).and_then(|info| info.tool);
         if !tool.is_some_and(Tool::has_journal) {
-            return Ok(NO);
+            return Ok(NO.now());
         }
         let (mut situation, items) = Self::situation(app, &session).await?;
         {
@@ -309,7 +314,7 @@ impl Topics {
             situation.complete(list.get(id), &items);
             situation.refused = list.get(id).is_some_and(|one| one.refused.contains(&key(&title)));
             if !worth(&situation) {
-                return Ok(NO);
+                return Ok(NO.now());
             }
             list.entry(id.to_owned()).or_default().card =
                 Some(SessionTopic { title, request, created_at_ms: now_ms() });
@@ -317,7 +322,7 @@ impl Topics {
                 .map_err(|error| ApiError::internal("the topic could not be saved", error))?;
         }
         self.announce(&app.sessions, id);
-        Ok(SHOWN)
+        Ok(SHOWN.now())
     }
 
     fn card(&self, id: &str) -> ApiResult<SessionTopic> {
@@ -364,9 +369,11 @@ impl Topics {
                 Ok(TopicOutcome { session: Some(opened) })
             }
             TopicAction::Stay => {
-                let text = format!(
-                    "l'utilisateur veut traiter « {} » ici : fais-le maintenant, et ne propose plus \
-                     ce sujet.",
+                let text = say!(
+                    fr: "l'utilisateur veut traiter « {} » ici : fais-le maintenant, et ne propose plus \
+                         ce sujet.",
+                    en: "the user wants “{}” handled here: do it now, and do not suggest this topic \
+                         again.",
                     card.title
                 );
                 app.queue.notify(app, id, &text)?;
@@ -424,10 +431,10 @@ pub async fn watch(app: Weak<App>) {
 pub fn tool() -> Value {
     json!({
         "name": "new_topic",
-        "description": "Propose à part une demande sans rapport, avant de la traiter.",
+        "description": Said { fr: "Propose à part une demande sans rapport, avant de la traiter.", en: "Sets an unrelated request aside, before handling it." }.now(),
         "inputSchema": { "type": "object", "required": ["title", "request"], "properties": {
             "title": { "type": "string" },
-            "request": { "type": "string", "description": "La demande entière" },
+            "request": { "type": "string", "description": Said { fr: "La demande entière", en: "The whole request" }.now() },
         } },
     })
 }

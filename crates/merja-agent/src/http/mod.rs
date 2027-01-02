@@ -44,6 +44,7 @@ use utoipa_axum::routes;
 use crate::app::App;
 use crate::chat::hook;
 use crate::error::{ApiError, ApiResult};
+use crate::language;
 use crate::team;
 
 type Shared = State<Arc<App>>;
@@ -246,7 +247,12 @@ fn name_operations(document: &mut utoipa::openapi::OpenApi) {
 pub fn network(app: Arc<App>) -> Router {
     let (protected, _) = routes().split_for_parts();
     let (open, _) = open_routes().split_for_parts();
+    let paths = app.paths.clone();
     protected
+        // Après le contrôle du jeton : un inconnu ne change pas la langue de l'agent.
+        .layer(middleware::from_fn(move |request: Request, next: Next| {
+            language::follow(paths.clone(), request, next)
+        }))
         .layer(middleware::from_fn_with_state(Arc::clone(&app), authenticate))
         .merge(open.layer(middleware::from_fn(hurry)))
         .fallback(unknown)
@@ -320,7 +326,8 @@ fn bearer(headers: &HeaderMap) -> Option<&str> {
 
 /// Exécute une lecture de fichiers hors des tâches réseau.
 async fn blocking<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> ApiResult<T> {
-    tokio::task::spawn_blocking(work)
+    // La réponse est à la requête en cours : sa langue suit le travail mis de côté.
+    tokio::task::spawn_blocking(crate::language::carried(work))
         .await
         .map_err(|error| ApiError::internal("the operation stopped", error))
 }

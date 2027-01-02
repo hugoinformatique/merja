@@ -1,3 +1,4 @@
+use crate::language::{Language, speaking};
 use std::fs;
 use std::os::unix::fs::{PermissionsExt, symlink};
 use std::path::Path;
@@ -305,4 +306,13 @@ fn a_token_pasted_as_a_variable_name_is_hidden() {
     for token in ["ghp_a1B2c3D4e5F6g7H8", "sk0abcdef0123456789", "AKIA0123456789ABCDEF"] {
         assert!(super::mcp::looks_secret(token), "{token}");
     }
+}
+
+#[test]
+fn a_problem_is_told_in_the_language_asked() {
+    let (_dir, sources) = setup();
+    write(&sources.home.join(".claude/skills/ouvert/SKILL.md"), "---\nname: x\n");
+    let told = |language| speaking(language, || skills(&sources).problems[0].message.clone());
+    assert_eq!(told(Language::Fr), "en-tête non terminé");
+    assert_eq!(told(Language::En), "unterminated header");
 }

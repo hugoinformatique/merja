@@ -2,9 +2,12 @@
 # Applique les réglages de sécurité à de vrais systèmes jetables, avec leurs vrais SSH, ufw et fail2ban.
 # Demande Docker et des conteneurs privilégiés : fait pour une machine jetable, comme celles de GitHub
 # Actions. Usage : scripts/test-security.sh debian:12 ubuntu:24.04
+# MERJA_LANGUAGE=en essaie le script tel qu'un utilisateur anglais le lance.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-script=$(cat crates/merja-agent/src/security/apply.sh)
+# Comme `language::script` : chaque passage ⟦français¦english⟧ ne garde qu'une langue.
+case ${MERJA_LANGUAGE:-fr} in fr) kept='$1' yes=o ;; *) kept='$2' yes=y ;; esac
+script=$(perl -0pe "s/⟦(.*?)¦(.*?)⟧/$kept/gs" crates/merja-agent/src/security/apply.sh)
 work=$(mktemp -d)
 container=merja-securite
 trap 'docker rm -f $container > /dev/null 2>&1 || true; rm -rf "$work"' EXIT
@@ -55,7 +58,7 @@ serve() {
 # Lance le script comme le fait l'agent. Les réponses attendues au clavier suivent les arguments.
 apply() {
   docker exec -e MERJA_UNDO_DELAY="$1" -i $container /bin/sh -c "$script" merja-secure camille jeton \
-    /home/camille/confirme "$2" 80/tcp <<< "o" > "$work/output" 2>&1 &
+    /home/camille/confirme "$2" 80/tcp <<< "$yes" > "$work/output" 2>&1 &
 }
 
 # Envoyé au script et à ce qu'il a lancé, comme le fait un terminal.
@@ -166,7 +169,7 @@ IMAGE
   echo "- deux passages à la fois : le second s'arrête, le premier garde son filet"
   apply 15 ssh,firewall
   sleep 1
-  second=$(docker exec -i $container /bin/sh -c "$script" merja-secure camille autre /home/camille/autre ssh '' <<< "o" 2>&1 || true)
+  second=$(docker exec -i $container /bin/sh -c "$script" merja-secure camille autre /home/camille/autre ssh '' <<< "$yes" 2>&1 || true)
   case $second in *"déjà en cours"*) echo "  ok : second passage refusé" ;; *) fail "second passage : $second" ;; esac
   wait_for undone 60
   as_before

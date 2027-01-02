@@ -1,3 +1,4 @@
+use crate::language::{Language, speaking};
 use std::io;
 use std::os::unix::fs::PermissionsExt;
 
@@ -211,4 +212,13 @@ async fn a_markdown_file_sent_by_the_user_is_not_taken_for_extracted_text() {
     assert!(original.ends_with("devis.pdf.md") && notes.text.is_none());
     let sent = attach(&paths, "s1", "lis", &[notes.id]).unwrap();
     assert_eq!(sent, format!("lis\n{}", original.display()));
+}
+
+#[tokio::test]
+async fn a_message_of_files_alone_is_announced_in_english() {
+    let home = tempfile::tempdir().unwrap();
+    let paths = Paths::at(home.path());
+    let ids = [put(&paths, "s1", "a.txt", b"a").await.unwrap().id];
+    let sent = speaking(Language::En, || attach(&paths, "s1", "", &ids)).unwrap();
+    assert!(sent.starts_with("Attached file:\n"), "{sent}");
 }

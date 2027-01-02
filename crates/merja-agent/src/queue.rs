@@ -478,8 +478,7 @@ impl Lines {
         let joined = self.change(&app.sessions, id, |line| {
             let leaving = line.sending && line.items.len() == 1;
             // La demande de reprise reste seule : on la retrouve dans le fil, et on peut la retirer.
-            let joins =
-                |last: &&mut QueuedMessage| last.text.starts_with(team::NOTICE) && !last.recap;
+            let joins = |last: &&mut QueuedMessage| team::is_notice(&last.text) && !last.recap;
             let last = line.items.last_mut().filter(joins);
             let Some(last) = last.filter(|_| !leaving) else { return Ok(false) };
             last.text.push('\n');
@@ -487,7 +486,7 @@ impl Lines {
             Ok(true)
         })?;
         if !joined {
-            let text = format!("{}{text}", team::NOTICE);
+            let text = format!("{}{text}", team::NOTICE.now());
             self.add(
                 app,
                 id,

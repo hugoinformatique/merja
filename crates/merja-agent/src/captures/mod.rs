@@ -20,14 +20,19 @@ use serde_json::{Value, json};
 
 use self::seen::{Choice, Seen};
 use crate::config::Settings;
+use crate::language::Said;
 use crate::paths::Paths;
+use crate::say;
 use crate::util::{now_ms, read_json, sha256_hex, to_ms};
 
 /// Lecture d'une capture, proposée à un outil par le serveur MCP de Merja.
 pub const TOOL: &str = "view_capture";
 /// Pour Codex, qui ne montre au modèle que le début des consignes, pas la description des outils.
-pub const GUIDE: &str = "Capture d'écran : view_capture, pas view_image. ";
-const REDUCED: &str = "Capture réduite par Merja";
+pub const GUIDE: Said = Said {
+    fr: "Capture d'écran : view_capture, pas view_image. ",
+    en: "Screenshot: view_capture, not view_image. ",
+};
+const REDUCED: Said = Said { fr: "Capture réduite par Merja", en: "Screenshot shrunk by Merja" };
 const MAX_BYTES: u64 = 40 * 1024 * 1024;
 const MAX_PIXELS: u64 = 40_000_000;
 /// En dessous, une icône ou une vignette : il n'y a rien à gagner.
@@ -123,9 +128,11 @@ pub fn look(paths: &Paths, session: &str, look: &Look<'_>) -> Option<Answer> {
         (Choice::Whole, _) => None,
         (Choice::Same, first) => {
             let first = first?;
-            Some(Answer::Same(format!(
-                "Rien n'a changé : cette capture est identique, au pixel près, à {}, que tu as lue \
-                 {}. Inutile de la relire, sauf si tu as perdu la première de vue.",
+            Some(Answer::Same(say!(
+                fr: "Rien n'a changé : cette capture est identique, au pixel près, à {}, que tu as lue \
+                     {}. Inutile de la relire, sauf si tu as perdu la première de vue.",
+                en: "Nothing changed: this screenshot is identical, pixel for pixel, to {}, which you read \
+                     {}. No need to read it again, unless you have lost sight of the first one.",
                 first.path.display(),
                 clock(first.at_ms)
             )))
@@ -133,10 +140,12 @@ pub fn look(paths: &Paths, session: &str, look: &Look<'_>) -> Option<Answer> {
         (Choice::Smaller, _) => {
             let to = to?;
             let png = shrink(&image, to)?;
-            let note = format!(
-                "{REDUCED}, de {}x{} à {}x{}. Réponds avec cette image. La pleine taille coûte trois \
-                 fois plus : relis le fichier seulement si un texte reste illisible.",
-                from.0, from.1, to.0, to.1
+            let note = say!(
+                fr: "{}, de {}x{} à {}x{}. Réponds avec cette image. La pleine taille coûte trois \
+                     fois plus : relis le fichier seulement si un texte reste illisible.",
+                en: "{}, from {}x{} to {}x{}. Answer with this image. Full size costs three times \
+                     more: read the file again only if some text is still unreadable.",
+                REDUCED.now(), from.0, from.1, to.0, to.1
             );
             Some(Answer::Smaller { png, size: to, note })
         }
@@ -185,7 +194,8 @@ fn shrink(image: &DynamicImage, (width, height): (u32, u32)) -> Option<Vec<u8>> 
 
 fn clock(at_ms: i64) -> String {
     let at = jiff::Timestamp::from_millisecond(at_ms).unwrap_or_default();
-    at.to_zoned_datetime(jiff::tz::TimeZone::system()).strftime("à %-H h %M").to_string()
+    let format = Said { fr: "à %-H h %M", en: "at %-H:%M" };
+    at.to_zoned_datetime(jiff::tz::TimeZone::system()).strftime(format.now()).to_string()
 }
 
 /// Ce que Claude Code reçoit après une lecture (`PostToolUse`). Ses autorisations ont déjà décidé :
@@ -222,7 +232,10 @@ pub fn after_read(paths: &Paths, session: &str, input: &Value) -> Option<Value> 
 /// Ce que la conversation montre d'une capture réduite, d'après la note que Claude Code a gardée.
 #[must_use]
 pub fn noted(note: &str) -> Option<String> {
-    note.starts_with(REDUCED)
+    REDUCED
+        .all()
+        .iter()
+        .any(|start| note.starts_with(start))
         .then(|| note.split_inclusive(". ").next().unwrap_or(note).trim().to_owned())
 }
 
@@ -237,11 +250,11 @@ pub fn started(paths: &Paths, session: &str, input: &Value) {
 pub fn tool() -> Value {
     json!({
         "name": TOOL,
-        "description": "Voir une capture d'écran avec moins de tokens que view_image, ou apprendre \
-                        que l'écran n'a pas changé.",
+        "description": Said { fr: "Voir une capture d'écran avec moins de tokens que view_image, ou apprendre \
+                        que l'écran n'a pas changé.", en: "See a screenshot with fewer tokens than view_image, or learn that the screen has not changed." }.now(),
         "inputSchema": {
             "type": "object",
-            "properties": { "path": { "type": "string", "description": "Chemin absolu" } },
+            "properties": { "path": { "type": "string", "description": Said { fr: "Chemin absolu", en: "Absolute path" }.now() } },
             "required": ["path"],
         },
         "annotations": { "readOnlyHint": true, "openWorldHint": false },
@@ -252,16 +265,36 @@ pub fn tool() -> Value {
 pub fn call(paths: &Paths, session: &str, params: &Value) -> Result<Vec<Value>, String> {
     let path = PathBuf::from(params["arguments"]["path"].as_str().unwrap_or_default());
     if !path.is_absolute() {
-        return Err("Donne le chemin absolu de l'image.".to_owned());
+        return Err(Said {
+            fr: "Donne le chemin absolu de l'image.",
+            en: "Give the absolute path of the image.",
+        }
+        .now()
+        .to_owned());
     }
     let size = std::fs::metadata(&path).ok().filter(std::fs::Metadata::is_file);
-    let size = size.ok_or("Ce fichier n'existe pas.")?.len();
+    let size = size
+        .ok_or(Said { fr: "Ce fichier n'existe pas.", en: "This file does not exist." }.now())?
+        .len();
     if size > MAX_BYTES {
-        return Err("Cette image est trop lourde : ouvre-la avec ton outil habituel.".to_owned());
+        return Err(Said {
+            fr: "Cette image est trop lourde : ouvre-la avec ton outil habituel.",
+            en: "This image is too large: open it with your usual tool.",
+        }
+        .now()
+        .to_owned());
     }
-    let bytes = std::fs::read(&path).map_err(|_| "Ce fichier ne se lit pas.")?;
+    let bytes = std::fs::read(&path).map_err(|_| {
+        Said { fr: "Ce fichier ne se lit pas.", en: "This file cannot be read." }.now()
+    })?;
     let kind = image::guess_format(&bytes).ok().filter(|kind| kind.reading_enabled());
-    let kind = kind.ok_or("Ce fichier n'est ni un PNG, ni un JPEG, ni un WebP.")?;
+    let kind = kind.ok_or(
+        Said {
+            fr: "Ce fichier n'est ni un PNG, ni un JPEG, ni un WebP.",
+            en: "This file is not a PNG, JPEG or WebP.",
+        }
+        .now(),
+    )?;
     let text = |text: String| json!({ "type": "text", "text": text });
     let shown = |data: &[u8], kind: &str| json!({ "type": "image", "data": STANDARD.encode(data), "mimeType": kind });
     // Codex dit quel modèle appelle, et de quelle conversation.

@@ -42,6 +42,7 @@ use crate::config::Config;
 use crate::error::{ApiError, ApiResult};
 use crate::events::Events;
 use crate::images;
+use crate::language::Said;
 use crate::paths::Paths;
 use crate::points;
 use crate::present::Tool;
@@ -67,22 +68,35 @@ const FOLDERS_EVERY: Duration = Duration::from_millis(500);
 /// Entre le collage et Entrée : l'outil doit avoir pris le texte.
 const PASTE_PAUSE: Duration = Duration::from_millis(150);
 /// Jointe une fois au premier message de Gemini et Vibe ; retirée du fil montré par les apps.
-pub(crate) const NOTE: &str = "[Merja : pour attendre, ni boucle ni sleep : lance `merja wait port 3000` (ou `checks 12` pour une PR, `session nom`) puis finis ton tour, un message te relancera.]";
+pub(crate) const NOTE: Said = Said {
+    fr: "[Merja : pour attendre, ni boucle ni sleep : lance `merja wait port 3000` (ou `checks 12` pour une PR, `session nom`) puis finis ton tour, un message te relancera.]",
+    en: "[Merja: to wait, no loop or sleep: run `merja wait port 3000` (or `checks 12` for a PR, `session name`) then end your turn, a message will resume you.]",
+};
 /// La même, pour une session qui lance ses commandes sans demander. Ailleurs, `via-merja` ferait
 /// redemander des autorisations déjà données : il n'est pas proposé.
-pub(crate) const FREE_NOTE: &str = "[Merja : pour attendre, ni boucle ni sleep : lance `merja wait port 3000` (ou `checks 12` pour une PR, `session nom`) puis finis ton tour, un message te relancera. Tests, build : lance-les par `via-merja commande`, sortie abrégée.]";
+pub(crate) const FREE_NOTE: Said = Said {
+    fr: "[Merja : pour attendre, ni boucle ni sleep : lance `merja wait port 3000` (ou `checks 12` pour une PR, `session nom`) puis finis ton tour, un message te relancera. Tests, build : lance-les par `via-merja commande`, sortie abrégée.]",
+    en: "[Merja: to wait, no loop or sleep: run `merja wait port 3000` (or `checks 12` for a PR, `session name`) then end your turn, a message will resume you. Tests, build: run them with `via-merja command`, short output.]",
+};
 /// Rappel joint à une demande quand la conversation est assez lourde pour qu'un autre sujet mérite sa
 /// propre session. **Constaté** avec Claude Code, Codex et Vibe : dite une fois au début, la consigne
 /// est oubliée. Claude Code le reçoit par son hook, les autres dans le message, d'où il est retiré.
-pub(crate) const TOPIC_TOOL: &str = "[Merja : compare d'abord cette demande au sujet de la conversation, qui est déjà longue. Un travail sans rapport : ne le commence pas, ta première action est l'outil `new_topic` de merja (un titre, la demande entière), et fais ce qu'il répond. Même sujet ou simple question : réponds sans en parler.]";
+pub(crate) const TOPIC_TOOL: Said = Said {
+    fr: "[Merja : compare d'abord cette demande au sujet de la conversation, qui est déjà longue. Un travail sans rapport : ne le commence pas, ta première action est l'outil `new_topic` de merja (un titre, la demande entière), et fais ce qu'il répond. Même sujet ou simple question : réponds sans en parler.]",
+    en: "[Merja: first compare this request with the topic of this conversation, which is already long. Unrelated work: do not start it, your first action is merja’s `new_topic` tool (a title, the whole request), then do what it answers. Same topic or a simple question: answer without mentioning this.]",
+};
 /// Le même, pour Gemini et Vibe.
-pub(crate) const TOPIC_NOTE: &str = "[Merja : compare d'abord cette demande au sujet de la conversation, qui est déjà longue. Un travail sans rapport : ne le commence pas, ta première action est `merja topic <<'FIN'` (une ligne de titre, la demande entière, puis FIN), et fais ce qu'il répond. Même sujet ou simple question : réponds sans en parler.]";
+pub(crate) const TOPIC_NOTE: Said = Said {
+    fr: "[Merja : compare d'abord cette demande au sujet de la conversation, qui est déjà longue. Un travail sans rapport : ne le commence pas, ta première action est `merja topic <<'FIN'` (une ligne de titre, la demande entière, puis FIN), et fais ce qu'il répond. Même sujet ou simple question : réponds sans en parler.]",
+    en: "[Merja: first compare this request with the topic of this conversation, which is already long. Unrelated work: do not start it, your first action is `merja topic <<'END'` (a title line, the whole request, then END), and do what it answers. Same topic or a simple question: answer without mentioning this.]",
+};
 
-/// Le message sans les notes que Merja y a jointes.
+/// Le message sans les notes que Merja y a jointes, dans la langue du jour où elles l'ont été.
 pub(crate) fn unnoted(text: &str) -> &str {
     let mut text = text.trim_end();
     while let Some(rest) = [NOTE, FREE_NOTE, TOPIC_NOTE, TOPIC_TOOL]
         .into_iter()
+        .flat_map(|note| note.all())
         .find_map(|note| text.strip_suffix(note))
     {
         text = rest.trim_end();
@@ -966,7 +980,7 @@ impl Chats {
             let follower = follower.ok_or_else(starting)?;
             self.keep_point(id, &text).await;
             let effort = self.0.sessions.effort_next(id);
-            let noted = self.reminded(id, &text, TOPIC_TOOL);
+            let noted = self.reminded(id, &text, TOPIC_TOOL.now());
             return match follower.0.send(&noted, &images, effort.clone()).await? {
                 (Outgoing::Turn, opened) => {
                     // Ajouté à un tour déjà commencé, il n'a rien changé : il repartira.
@@ -1006,7 +1020,7 @@ impl Chats {
     /// Le message, suivi du rappel si un changement de sujet pourrait être proposé. Jamais une commande
     /// « / », une image seule ni un avis de Merja.
     fn reminded(&self, id: &str, text: &str, note: &str) -> String {
-        let said = !text.is_empty() && !text.starts_with('/') && !text.starts_with(team::NOTICE);
+        let said = !text.is_empty() && !text.starts_with('/') && !team::is_notice(text);
         if said && self.0.sessions.wants_topic(id) {
             let noted = format!("{text}\n{note}");
             if noted.len() <= MESSAGE_LIMIT {
@@ -1032,10 +1046,11 @@ impl Chats {
         let mut noted = text.to_owned();
         if first {
             noted.push('\n');
-            noted.push_str(if mode == Some(PermissionMode::Bypass) { FREE_NOTE } else { NOTE });
+            let note = if mode == Some(PermissionMode::Bypass) { FREE_NOTE } else { NOTE };
+            noted.push_str(note.now());
         }
         if said {
-            noted = self.reminded(id, &noted, TOPIC_NOTE);
+            noted = self.reminded(id, &noted, TOPIC_NOTE.now());
         }
         let fits = noted.len() <= MESSAGE_LIMIT;
         self.paste(id, info, if fits { &noted } else { text }, images).await?;

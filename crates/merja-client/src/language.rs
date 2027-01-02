@@ -1,6 +1,8 @@
 //! Langue de l'app : celle du système, ou celle choisie dans les réglages.
 //! Un système ni français ni anglais affiche l'anglais.
 
+use std::sync::{Arc, Mutex, PoisonError};
+
 use serde::{Deserialize, Serialize};
 
 /// Le choix de l'utilisateur.
@@ -19,6 +21,36 @@ pub enum Language {
 pub enum Spoken {
     Fr,
     En,
+}
+
+impl Spoken {
+    /// Tel qu'il s'écrit dans `Accept-Language`.
+    pub const fn code(self) -> &'static str {
+        match self {
+            Self::Fr => "fr",
+            Self::En => "en",
+        }
+    }
+}
+
+/// La langue affichée, partagée avec ce qui parle au serveur : un changement y vaut aussitôt.
+#[derive(Debug, Clone)]
+pub struct Tongue(Arc<Mutex<Spoken>>);
+
+impl Tongue {
+    pub fn new(spoken: Spoken) -> Self {
+        Self(Arc::new(Mutex::new(spoken)))
+    }
+
+    pub fn get(&self) -> Spoken {
+        *self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Vrai si la langue a changé.
+    pub fn set(&self, spoken: Spoken) -> bool {
+        let mut held = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+        std::mem::replace(&mut *held, spoken) != spoken
+    }
 }
 
 impl Language {

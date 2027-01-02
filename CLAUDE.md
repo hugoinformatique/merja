@@ -28,6 +28,7 @@ git push origin HEAD:refs/heads/ci/windows   # compile l'app et s'en sert sur un
 
 ```bash
 cd apps/relay && npm ci && npm run typecheck && npm test   # relais des notifications ; mise en ligne : docs/fr/publier.md
+node apps/ios/scripts/phrases.mjs            # phrases de l'iPhone sans traduction, ou traduites sans servir
 apps/ios/scripts/test-kit.sh                 # cœur Swift sous Linux (Docker) ; types.mjs après un changement de l'API
 apps/ios/scripts/test-ssh.sh                 # installation par l'iPhone : vrai sshd et agent publié, dans un conteneur
 git push origin HEAD:refs/heads/ci/ios       # compile et essaie l'app iPhone sur un Mac de GitHub (ios.yml)
@@ -56,7 +57,9 @@ une machine partagée. Les autres tests lisent un faux système par `MERJA_SYSTE
   `pulse.rs` et `glyph.rs` icône de la barre de menus, `sound.rs` sons : `pulse.rs` dit quel moment, la coque joue. `dev/` et `examples/bridge.rs` : VPS simulé, jamais livré.
   `dev/claude.js` y joue Claude Code : les messages « question », « autorisation », « plan » et
   « limite » les déclenchent ; `~/.demo/ask-folder` lui fait demander l'approbation du dossier.
-- `apps/desktop/src` : `app/` fenêtre, `features/` écrans, `ui/` composants, `lib/fr/` tous les textes.
+- `apps/desktop/src` : `app/` fenêtre, `features/` écrans, `ui/` composants, `lib/fr/` tous les textes, `lib/en/` leur anglais.
+- Langues : `docs/fr/langues.md` (règles d'écriture, glossaire). Une app suit le système. `lib/language.ts` au bureau, `words.rs` pour la coque,
+  `tr("…")` de `Tongue.swift` sur iPhone, `language.rs` dans l'agent (`say!`, `Said`). Un changement de texte se fait dans toutes les langues.
 - `apps/ios` : `MerjaKit` cœur sans interface (`API.swift` est généré), `MerjaSSH` installation d'un serveur depuis l'iPhone (l'app seule le lie), `Shared` compilé dans l'app et ses extensions,
   `Island` activité en direct et widgets, `Notice` déchiffre les notifications, `Demo` réponses enregistrées par
   `scripts/record.py`, `scripts/fake-agent.mjs` faux agent des essais. Agent : `live.rs` et `push/`. `Watch` : la montre ;

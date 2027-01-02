@@ -26,6 +26,7 @@ use self::repo::{Entry, Kind, Repo};
 use crate::accounts::AccountRef;
 use crate::aiconfig::parse_header;
 use crate::error::{ApiError, ApiResult};
+use crate::language::{self, Language, Said};
 use crate::paths::Paths;
 use crate::util::{create_private_dir, now_ms, read_json, write_json};
 
@@ -37,6 +38,7 @@ const MAX_FILES: usize = 500;
 const MAX_SKILL_BYTES: u64 = 25 * 1024 * 1024;
 /// Plus petit fichier que le filtre du téléchargement laisse de côté.
 const FILTERED_BYTES: u64 = 256 * 1024;
+const PROPRIETARY: Said = Said { fr: "Propriétaire", en: "Proprietary" };
 const MAX_CONTENT_BYTES: usize = 200 * 1024;
 const MAX_NAME_CHARS: usize = 64;
 const MAX_DESCRIPTION_CHARS: usize = 4096;
@@ -48,7 +50,7 @@ const PROGRAMS: [&str; 13] =
 #[derive(Debug, Deserialize)]
 struct Catalog {
     banks: Vec<CatalogBank>,
-    picks: Vec<Pick>,
+    picks: Vec<CatalogPick>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -56,8 +58,30 @@ struct CatalogBank {
     source: String,
     title: String,
     summary: String,
+    summary_en: String,
     /// Licence par défaut quand le dépôt n'a pas de fichier.
     license: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+struct CatalogPick {
+    #[serde(flatten)]
+    pick: Pick,
+    summary_en: String,
+}
+
+/// Le résumé dans la langue de qui demande.
+fn summary(fr: &str, en: &str) -> String {
+    match language::current() {
+        Language::Fr => fr.to_owned(),
+        Language::En => en.to_owned(),
+    }
+}
+
+impl CatalogPick {
+    fn shown(&self) -> Pick {
+        Pick { summary: summary(&self.pick.summary, &self.summary_en), ..self.pick.clone() }
+    }
 }
 
 fn catalog() -> &'static Catalog {
@@ -153,9 +177,10 @@ impl Store {
         let banks = catalog.banks.iter().map(|bank| Bank {
             source: bank.source.clone(),
             title: bank.title.clone(),
-            summary: bank.summary.clone(),
+            summary: summary(&bank.summary, &bank.summary_en),
         });
-        Ok(Library { banks: banks.collect(), picks: catalog.picks.clone(), installed })
+        let picks = catalog.picks.iter().map(CatalogPick::shown).collect();
+        Ok(Library { banks: banks.collect(), picks, installed })
     }
 
     pub async fn bank(&self, source: &str) -> ApiResult<BankContent> {
@@ -635,7 +660,7 @@ fn recognize_license(text: &str) -> Option<String> {
         && (has("may not") || has("prohibited"))
         && (has("copy") || has("reproduc"))
     {
-        "Propriétaire"
+        PROPRIETARY.now()
     } else if named("attribution-sharealike 4.0") {
         "CC BY-SA 4.0"
     } else if named("attribution 4.0") {
@@ -661,7 +686,7 @@ fn named_license(value: &str) -> Option<String> {
         ("gpl", "GPL"),
         ("cc-by-sa-4", "CC BY-SA 4.0"),
         ("cc-by-4", "CC BY 4.0"),
-        ("proprietary", "Propriétaire"),
+        ("proprietary", PROPRIETARY.now()),
     ]
     .into_iter()
     .find(|(prefix, _)| {

@@ -29,7 +29,7 @@ pub async fn hook(State(app): Shared, axum::Json(call): axum::Json<HookCall>) ->
         tokio::time::timeout(REMINDER_LIMIT, app.topics.prepare(&app, &session)).await.ok()?;
         app.sessions.wants_topic(&session).then(|| {
             json!({ "hookSpecificOutput": {
-                "hookEventName": "UserPromptSubmit", "additionalContext": TOPIC_TOOL,
+                "hookEventName": "UserPromptSubmit", "additionalContext": TOPIC_TOOL.now(),
             } })
         })
     };

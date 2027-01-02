@@ -49,6 +49,13 @@ ancien ignore un champ qu'il ne connaît pas, sans le dire.
 | `push.relay` | `relay` dans l'inscription d'un iPhone : un serveur sans clé d'Apple passe par le relais |
 | `agent.rollback` | versions de l'agent, retour à la précédente |
 | `agent.release` | version publiée de l'agent, qu'il va chercher et installe lui-même |
+| `language` | réponses dans la langue d'`Accept-Language` : `fr` ou `en` |
+
+## Dans quelle langue l'agent répond
+
+L'en-tête `Accept-Language` d'une requête choisit la langue de sa réponse : le français pour `fr`, l'anglais pour toute autre langue.
+Sans cet en-tête, et pour ce que l'agent écrit plus tard (un avis dans une conversation, les consignes d'une équipe), c'est la langue de la
+dernière app qui a agi, ou le français si aucune ne s'est annoncée. Les codes d'erreur ne se traduisent pas.
 
 ## Ouvrir une session
 

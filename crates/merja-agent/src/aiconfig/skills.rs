@@ -12,6 +12,8 @@ use super::{
     Sources, list_dir, open_regular, problem, read_config, read_up_to, sort_problems, text,
 };
 use crate::accounts::AccountRef;
+use crate::language::Said;
+use crate::say;
 
 const MAX_SKILLS: usize = 2000;
 const MAX_HEADER_BYTES: u64 = 64 * 1024;
@@ -102,7 +104,15 @@ fn plugins(account: &AccountRef, found: &mut Collector) {
     let settings = json(&account.config_dir.join("settings.json"), &mut found.out.problems);
     let enabled = settings.as_ref().and_then(|settings| settings.get("enabledPlugins"));
     let Some(installed) = registry_value.get("plugins").and_then(Value::as_object) else {
-        problem(&mut found.out.problems, &registry, "registre de plugins de format inconnu");
+        problem(
+            &mut found.out.problems,
+            &registry,
+            Said {
+                fr: "registre de plugins de format inconnu",
+                en: "plugin registry in an unknown format",
+            }
+            .now(),
+        );
         return;
     };
     // Tri explicite : l'ordre décide quelle entrée survit au dédoublonnage.
@@ -131,8 +141,12 @@ fn json(path: &Path, problems: &mut Vec<ConfigProblem>) -> Option<Value> {
     let content = read_config(path, problems)?;
     serde_json::from_str(&content)
         .map_err(|error| {
-            let message =
-                format!("JSON invalide (ligne {}, colonne {})", error.line(), error.column());
+            let message = say!(
+                fr: "JSON invalide (ligne {}, colonne {})",
+                en: "Invalid JSON (line {}, column {})",
+                error.line(),
+                error.column()
+            );
             problem(problems, path, message);
         })
         .ok()
@@ -147,7 +161,15 @@ impl Collector {
                 continue;
             }
             if self.out.skills.len() >= MAX_SKILLS {
-                problem(&mut self.out.problems, root, "limite de 2000 skills atteinte");
+                problem(
+                    &mut self.out.problems,
+                    root,
+                    Said {
+                        fr: "limite de 2000 skills atteinte",
+                        en: "limit of 2,000 skills reached",
+                    }
+                    .now(),
+                );
                 return;
             }
             self.add(&directory, origin);
@@ -162,7 +184,8 @@ impl Collector {
             Ok(Some(data)) => data,
             Ok(None) => return,
             Err(error) => {
-                let message = format!("lecture impossible : {}", error.kind());
+                let message =
+                    say!(fr: "lecture impossible : {}", en: "cannot be read: {}", error.kind());
                 problem(&mut self.out.problems, &path, message);
                 return;
             }
@@ -180,7 +203,11 @@ impl Collector {
             return;
         }
         let header = parse_header(&String::from_utf8_lossy(&data)).unwrap_or_else(|| {
-            problem(&mut self.out.problems, &path, "en-tête non terminé");
+            problem(
+                &mut self.out.problems,
+                &path,
+                Said { fr: "en-tête non terminé", en: "unterminated header" }.now(),
+            );
             Header::default()
         });
         let folder = directory.file_name().map(|name| name.to_string_lossy().into_owned());

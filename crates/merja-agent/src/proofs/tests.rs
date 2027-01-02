@@ -8,7 +8,7 @@ use merja_protocol::proofs::{Proof, ProofKind, ProofState, Proofs};
 use serde_json::{Value, json};
 
 use super::shell::checks;
-use super::{Project, assemble, project, request};
+use super::{Project, RUN, assemble, project, request, same_request};
 use crate::chat::Position;
 use crate::chat::claude::Parser;
 use crate::chat::codex;
@@ -832,4 +832,13 @@ async fn the_worktree_the_tool_changed_is_the_one_that_counts() {
     }
     let proofs = assemble(&items, &project);
     assert_eq!(proof(&proofs, ProofKind::Tests).state, NotRun, "{proofs:?}");
+}
+
+/// Une demande déjà en file n'est pas redoublée parce qu'une app d'une autre langue la redemande.
+#[test]
+fn a_request_waiting_in_another_language_is_the_same() {
+    let waiting = RUN.fr.replace("{}", "tests, lint");
+    assert!(same_request(&waiting, &RUN.en.replace("{}", "tests, lint")));
+    assert!(!same_request(&waiting, &RUN.en.replace("{}", "tests")));
+    assert!(!same_request("Ajoute un essai", &waiting));
 }

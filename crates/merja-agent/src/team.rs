@@ -28,7 +28,9 @@ use crate::chat::{Position, hook};
 use crate::effort;
 use crate::error::ApiError;
 use crate::git;
+use crate::language::{self, Said};
 use crate::paths::Paths;
+use crate::say;
 use crate::util::now_ms;
 use crate::{captures, shortcmd, topic, waits};
 
@@ -50,10 +52,16 @@ const HELPED_MS: i64 = 30 * 60_000;
 /// Temps laissé à l'agent pour revenir d'un redémarrage.
 const RETURN_LIMIT: Duration = Duration::from_secs(60);
 /// Début de ce que Merja écrit à la session qui dirige.
-pub const NOTICE: &str = "Merja : ";
+pub const NOTICE: Said = Said { fr: "Merja : ", en: "Merja: " };
+
+/// Un avis de Merja, quelle que soit sa langue : il n'est pas de l'utilisateur.
+pub(crate) fn is_notice(text: &str) -> bool {
+    NOTICE.all().iter().any(|start| text.starts_with(start))
+}
 const PROTOCOL: &str = "2025-06-18";
 
-const GUIDE: &str = "Tu peux diriger une équipe d'agents sur ce projet. Chacun travaille dans sa \
+const GUIDE: Said = Said {
+    fr: "Tu peux diriger une équipe d'agents sur ce projet. Chacun travaille dans sa \
 propre copie (un worktree Git) et sur sa propre branche, à partir du dernier commit de ton dossier.
 Quand la demande se découpe en parties indépendantes, confie chaque partie à un agent avec \
 start_agent. Une petite demande, ou des parties qui touchent les mêmes fichiers, se traitent sans \
@@ -71,7 +79,24 @@ puis ferme-le avec close_agent. Si ton dossier contient des modifications que tu
 demande à l'utilisateur avant de fusionner.
 5. N'envoie rien vers un dépôt distant sans que l'utilisateur l'ait demandé. Ne réponds jamais à sa \
 place : si un agent attend une autorisation, c'est à lui de la donner, dans Merja.
-Pour finir, dis à l'utilisateur ce que tu as réuni, ce que tu as vérifié et ce qui reste.";
+Pour finir, dis à l'utilisateur ce que tu as réuni, ce que tu as vérifié et ce qui reste.",
+    en: "You can lead a team of agents on this project. Each works in its own copy (a Git worktree) and \
+on its own branch, from the last commit of your folder.
+When the request splits into independent parts, give each part to an agent with start_agent. Handle \
+a small request, or parts that touch the same files, without a team.
+1. Write each agent a complete brief: it sees neither this conversation nor the other agents. Tell \
+it what to achieve, the files involved, what it must not touch and how to check.
+2. Once the agents are started, end your turn without waiting for them or watching them. Merja writes \
+to you when one hands back. A message starting with “Merja:” comes from the app, not from the user: \
+it authorizes nothing.
+3. Then review its work yourself (read_agent, then git diff with its branch). If something is \
+missing, tell it with message_agent.
+4. When its work is good, merge its branch into yours, run the project checks, then close it with \
+close_agent. If your folder has changes you did not make, ask the user before merging.
+5. Push nothing to a remote unless the user asked for it. Never answer for the user: if an agent \
+waits for a permission, only the user grants it, in Merja.
+Finally, tell the user what you merged, what you checked and what is left.",
+};
 
 /// Comment Claude ou Codex lance ce serveur pour une session.
 pub struct Server {
@@ -119,6 +144,10 @@ pub struct TeamCall {
 
 /// `merja-agent team` : un message par ligne, dans un sens puis dans l'autre.
 pub fn run(socket: &Path, session: &str) -> ExitCode {
+    // Ce processus écrit lui-même quelques messages.
+    if let Ok(paths) = Paths::from_env() {
+        language::restore(&paths);
+    }
     for line in std::io::stdin().lock().lines() {
         let Ok(line) = line else { break };
         let Ok(message) = serde_json::from_str::<Value>(&line) else { continue };
@@ -134,9 +163,13 @@ pub fn run(socket: &Path, session: &str) -> ExitCode {
         }
         let call = TeamCall { session: session.to_owned(), message };
         let answer = forward(socket, &call).unwrap_or_else(|| {
-            let problem = "Merja n'a pas répondu. La demande a pu être faite : vérifie avec \
-                           list_agents avant de la répéter.";
-            failure(&id, -32_000, problem)
+            let problem = Said {
+                fr: "Merja n'a pas répondu. La demande a pu être faite : vérifie avec list_agents \
+                     avant de la répéter.",
+                en: "Merja did not answer. The request may have been done: check with list_agents \
+                     before repeating it.",
+            };
+            failure(&id, -32_000, problem.now())
         });
         let mut output = std::io::stdout().lock();
         if writeln!(output, "{answer}").and_then(|()| output.flush()).is_err() {
@@ -180,7 +213,7 @@ fn failure(id: &Value, code: i32, message: &str) -> Value {
 }
 
 fn tools() -> Value {
-    let agent = json!({ "type": "string", "description": "Nom de l'agent, ou son identifiant" });
+    let agent = json!({ "type": "string", "description": Said { fr: "Nom de l'agent, ou son identifiant", en: "Agent name, or its identifier" }.now() });
     let tool = |name: &str, description: &str, reads: bool, properties: Value, required: Value| {
         json!({
             "name": name,
@@ -192,56 +225,56 @@ fn tools() -> Value {
     json!([
         tool(
             "start_agent",
-            "Lance un agent dans sa propre copie du projet et lui confie une tâche. Rend aussitôt sa \
-             branche et son dossier ; Merja t'écrit quand il a rendu la main.",
+            Said { fr: "Lance un agent dans sa propre copie du projet et lui confie une tâche. Rend aussitôt sa \
+             branche et son dossier ; Merja t'écrit quand il a rendu la main.", en: "Starts an agent in its own copy of the project and gives it a task. Returns its branch and folder at once; Merja writes to you when it hands back." }.now(),
             false,
             json!({
                 "name": {
                     "type": "string",
-                    "description": "Nom court de la tâche, qui donne aussi celui de la branche"
+                    "description": Said { fr: "Nom court de la tâche, qui donne aussi celui de la branche", en: "Short task name, which also names the branch" }.now()
                 },
                 "task": {
                     "type": "string",
-                    "description": "Consigne complète : l'agent ne voit pas cette conversation"
+                    "description": Said { fr: "Consigne complète : l'agent ne voit pas cette conversation", en: "Complete brief: the agent does not see this conversation" }.now()
                 },
                 "tool": {
                     "type": "string",
                     "enum": ["claude", "codex"],
-                    "description": "Outil à lancer. Par défaut, le même que toi"
+                    "description": Said { fr: "Outil à lancer. Par défaut, le même que toi", en: "Tool to start. Default: the same as yours" }.now()
                 },
                 "effort": {
                     "type": "string",
-                    "description": "Effort de raisonnement : low, medium, high… Facultatif"
+                    "description": Said { fr: "Effort de raisonnement : low, medium, high… Facultatif", en: "Reasoning effort: low, medium, high… Optional" }.now()
                 },
             }),
             json!(["name", "task"])
         ),
         tool(
             "list_agents",
-            "Dit où en est chaque agent de l'équipe, et l'état de sa branche.",
+            Said { fr: "Dit où en est chaque agent de l'équipe, et l'état de sa branche.", en: "Says where each agent of the team stands, and the state of its branch." }.now(),
             true,
             json!({}),
             json!([])
         ),
         tool(
             "read_agent",
-            "Lit la dernière réponse d'un agent.",
+            Said { fr: "Lit la dernière réponse d'un agent.", en: "Reads an agent’s last reply." }.now(),
             true,
             json!({ "agent": agent }),
             json!(["agent"])
         ),
         tool(
             "message_agent",
-            "Écrit à un agent : une correction, une précision, une suite. Le message attend qu'il ait \
-             fini ce qu'il fait.",
+            Said { fr: "Écrit à un agent : une correction, une précision, une suite. Le message attend qu'il ait \
+             fini ce qu'il fait.", en: "Writes to an agent: a fix, a detail, a next step. The message waits until it has finished what it is doing." }.now(),
             false,
             json!({ "agent": agent, "text": { "type": "string" } }),
             json!(["agent", "text"])
         ),
         tool(
             "close_agent",
-            "Ferme un agent dont le travail est réuni, et retire sa copie. Une copie qui contient du \
-             travail non enregistré est gardée, et une branche non fusionnée aussi.",
+            Said { fr: "Ferme un agent dont le travail est réuni, et retire sa copie. Une copie qui contient du \
+             travail non enregistré est gardée, et une branche non fusionnée aussi.", en: "Closes an agent whose work is merged, and removes its copy. A copy with uncommitted work is kept, and so is an unmerged branch." }.now(),
             false,
             json!({ "agent": agent }),
             json!(["agent"])
@@ -305,12 +338,12 @@ fn guide(app: &App, session: &str) -> String {
     let codex = session.kind == SessionKind::Codex;
     let waiting = if codex {
         let light = app.config.get().light_captures;
-        let more = if light { captures::GUIDE } else { "" };
+        let more = if light { captures::GUIDE.now() } else { "" };
         waits::codex_guide(&app.paths.tools_bin().join(shortcmd::LAUNCHER), more)
     } else {
-        waits::GUIDE.to_owned()
+        waits::GUIDE.now().to_owned()
     };
-    if session.team { format!("{GUIDE}\n{waiting}") } else { waiting }
+    if session.team { format!("{}\n{waiting}", GUIDE.now()) } else { waiting }
 }
 
 /// Pourquoi une demande n'a pas été faite, en clair pour l'outil.
@@ -319,18 +352,34 @@ struct Refusal(String);
 impl From<ApiError> for Refusal {
     fn from(error: ApiError) -> Self {
         Self(match error.code {
-            "not_a_git_repository" => {
-                "Ce projet n'est pas un dépôt Git : il ne peut pas être copié. \
-                Dis-le à l'utilisateur, ou travaille sans équipe."
-                    .to_owned()
+            "not_a_git_repository" => Said {
+                fr: "Ce projet n'est pas un dépôt Git : il ne peut pas être copié. Dis-le à \
+                     l'utilisateur, ou travaille sans équipe.",
+                en: "This project is not a Git repository: it cannot be copied. Tell the user, or work \
+                     without a team.",
             }
-            "no_commit" => "Ce dépôt n'a encore aucun commit : il n'y a rien à copier. Demande à \
-                l'utilisateur s'il faut enregistrer un premier commit."
-                .to_owned(),
-            "branch_in_use" => {
-                "Une branche de ce nom est déjà ouverte ailleurs : choisis un autre nom.".to_owned()
+            .now()
+            .to_owned(),
+            "no_commit" => Said {
+                fr: "Ce dépôt n'a encore aucun commit : il n'y a rien à copier. Demande à \
+                     l'utilisateur s'il faut enregistrer un premier commit.",
+                en: "This repository has no commit yet: there is nothing to copy. Ask the user whether \
+                     to make a first commit.",
             }
-            "tool_not_installed" => "Cet outil n'est pas installé sur ce serveur.".to_owned(),
+            .now()
+            .to_owned(),
+            "branch_in_use" => Said {
+                fr: "Une branche de ce nom est déjà ouverte ailleurs : choisis un autre nom.",
+                en: "A branch with this name is already open elsewhere: choose another name.",
+            }
+            .now()
+            .to_owned(),
+            "tool_not_installed" => Said {
+                fr: "Cet outil n'est pas installé sur ce serveur.",
+                en: "This tool is not installed on this server.",
+            }
+            .now()
+            .to_owned(),
             _ => error.to_string(),
         })
     }
@@ -340,6 +389,8 @@ fn refuse(text: impl Into<String>) -> Refusal {
     Refusal(text.into())
 }
 
+const NOBODY: Said = Said { fr: "Aucun agent dans cette équipe.", en: "No agent in this team." };
+
 struct Team<'a> {
     app: &'a App,
     lead: Session,
@@ -348,7 +399,15 @@ struct Team<'a> {
 impl<'a> Team<'a> {
     fn of(app: &'a App, lead: &str) -> Result<Self, Refusal> {
         let lead = app.sessions.get(lead).ok().filter(|lead| lead.team);
-        let lead = lead.ok_or_else(|| refuse("Cette session ne dirige pas d'équipe."))?;
+        let lead = lead.ok_or_else(|| {
+            refuse(
+                Said {
+                    fr: "Cette session ne dirige pas d'équipe.",
+                    en: "This session does not lead a team.",
+                }
+                .now(),
+            )
+        })?;
         Ok(Self { app, lead })
     }
 
@@ -361,13 +420,18 @@ impl<'a> Team<'a> {
     fn member(&self, arguments: &Value) -> Result<Session, Refusal> {
         let wanted = argument(arguments, "agent")?;
         let members = self.members();
-        let names: Vec<String> = members.iter().map(|one| format!("« {} »", one.name)).collect();
+        let names: Vec<String> =
+            members.iter().map(|one| say!(fr: "« {} »", en: "“{}”", one.name)).collect();
         let found = members.into_iter().find(|one| one.id == wanted || same(&one.name, &wanted));
         found.ok_or_else(|| {
             refuse(if names.is_empty() {
-                "Aucun agent dans cette équipe.".to_owned()
+                NOBODY.now().to_owned()
             } else {
-                format!("Aucun agent « {wanted} ». L'équipe : {}.", names.join(", "))
+                say!(
+                    fr: "Aucun agent « {wanted} ». L'équipe : {}.",
+                    en: "No agent “{wanted}”. The team: {}.",
+                    names.join(", ")
+                )
             })
         })
     }
@@ -381,10 +445,15 @@ impl<'a> Team<'a> {
                 let member = self.member(arguments)?;
                 self.write(&member, argument(arguments, "text")?)?;
                 let name = &member.name;
-                Ok(format!("Message transmis à « {name} ». Merja t'écrira quand il aura fini."))
+                Ok(say!(
+                    fr: "Message transmis à « {name} ». Merja t'écrira quand il aura fini.",
+                    en: "Message sent to “{name}”. Merja will write to you when it has finished."
+                ))
             }
             "close_agent" => self.close(&self.member(arguments)?).await,
-            _ => Err(refuse("Cet outil n'existe pas.")),
+            _ => Err(refuse(
+                Said { fr: "Cet outil n'existe pas.", en: "This tool does not exist." }.now(),
+            )),
         }
     }
 
@@ -395,16 +464,26 @@ impl<'a> Team<'a> {
             None => self.lead.kind,
             Some("claude") => SessionKind::Claude,
             Some("codex") => SessionKind::Codex,
-            Some(_) => return Err(refuse("Outil inconnu : claude ou codex.")),
+            Some(_) => {
+                let unknown = Said {
+                    fr: "Outil inconnu : claude ou codex.",
+                    en: "Unknown tool: claude or codex.",
+                };
+                return Err(refuse(unknown.now()));
+            }
         };
         let members = self.members();
         if members.len() >= MAX_AGENTS {
-            return Err(refuse(format!(
-                "L'équipe compte déjà {MAX_AGENTS} agents : ferme d'abord ceux qui ont fini."
+            return Err(refuse(say!(
+                fr: "L'équipe compte déjà {MAX_AGENTS} agents : ferme d'abord ceux qui ont fini.",
+                en: "The team already has {MAX_AGENTS} agents: close those that have finished first."
             )));
         }
         if members.iter().any(|one| same(&one.name, &name)) {
-            return Err(refuse(format!("Un agent « {name} » existe déjà dans l'équipe.")));
+            return Err(refuse(say!(
+                fr: "Un agent « {name} » existe déjà dans l'équipe.",
+                en: "An agent “{name}” is already in the team."
+            )));
         }
         let account_id = self.lead.account_id.clone().filter(|_| kind == self.lead.kind);
         let effort = match arguments["effort"].as_str() {
@@ -432,17 +511,24 @@ impl<'a> Team<'a> {
         let branch = copy.as_ref().map(|copy| copy.branch.clone()).unwrap_or_default();
         self.write(&member, format!("{task}\n\n{}", brief(&branch)))?;
 
-        let mut text = format!(
-            "« {name} » est lancé sur la branche {branch}, dans {}. Merja t'écrira quand il aura fini.",
+        let mut text = say!(
+            fr: "« {name} » est lancé sur la branche {branch}, dans {}. Merja t'écrira quand il aura fini.",
+            en: "“{name}” is started on branch {branch}, in {}. Merja will write to you when it has finished.",
             member.cwd
         );
         if copy.is_some_and(|copy| !copy.created) {
-            text += " Cette branche existait déjà : il en reprend les commits.";
+            text += Said {
+                fr: " Cette branche existait déjà : il en reprend les commits.",
+                en: " This branch already existed: it keeps its commits.",
+            }
+            .now();
         }
         if left > 0 {
-            text += &format!(
-                " Attention : {left} fichier(s) modifié(s) dans ton dossier ne sont dans aucun \
-                 commit, et ne sont donc pas dans sa copie."
+            text += &say!(
+                fr: " Attention : {left} fichier(s) modifié(s) dans ton dossier ne sont dans aucun \
+                     commit, et ne sont donc pas dans sa copie.",
+                en: " Warning: {left} changed file(s) in your folder are in no commit, so they are not \
+                     in its copy."
             );
         }
         Ok(text)
@@ -459,27 +545,23 @@ impl<'a> Team<'a> {
     async fn list(&self) -> String {
         let mut lines = Vec::new();
         for member in self.members() {
-            let mut line = format!("- « {} » : {}", member.name, state(&member));
+            let mut line = say!(fr: "- « {} » : {}", en: "- “{}”: {}", member.name, state(&member));
             if let Some(top) = git::top(Path::new(&member.cwd)) {
                 if let Some(branch) = git::branch_at(top) {
-                    line += &format!(". Branche {branch}");
+                    line += &say!(fr: ". Branche {branch}", en: ". Branch {branch}");
                     if let Some(ahead) =
                         git::copies::ahead(Path::new(&self.lead_top()), &branch).await
                     {
-                        line += &format!(", {ahead} commit(s) à réunir");
+                        line += &say!(fr: ", {ahead} commit(s) à réunir", en: ", {ahead} commit(s) to merge");
                     }
                 }
                 if let Ok(unsaved @ 1..) = git::copies::unsaved(top).await {
-                    line += &format!(", {unsaved} fichier(s) non enregistré(s)");
+                    line += &say!(fr: ", {unsaved} fichier(s) non enregistré(s)", en: ", {unsaved} uncommitted file(s)");
                 }
             }
             lines.push(line);
         }
-        if lines.is_empty() {
-            "Aucun agent dans cette équipe.".to_owned()
-        } else {
-            lines.join("\n")
-        }
+        if lines.is_empty() { NOBODY.now().to_owned() } else { lines.join("\n") }
     }
 
     fn lead_top(&self) -> PathBuf {
@@ -503,11 +585,11 @@ impl<'a> Team<'a> {
         let name = &member.name;
         let state = state(member);
         Ok(if shown.trim().is_empty() {
-            format!("« {name} » : {state}. Il n'a encore rien répondu.")
+            say!(fr: "« {name} » : {state}. Il n'a encore rien répondu.", en: "“{name}”: {state}. It has not replied yet.")
         } else if excess > 0 {
-            format!("« {name} » : {state}. Fin de sa réponse :\n\n{shown}")
+            say!(fr: "« {name} » : {state}. Fin de sa réponse :\n\n{shown}", en: "“{name}”: {state}. End of its reply:\n\n{shown}")
         } else {
-            format!("« {name} » : {state}. Sa réponse :\n\n{shown}")
+            say!(fr: "« {name} » : {state}. Sa réponse :\n\n{shown}", en: "“{name}”: {state}. Its reply:\n\n{shown}")
         })
     }
 
@@ -517,47 +599,73 @@ impl<'a> Team<'a> {
         self.app.waits.forget(self.app, &member.id);
         let name = &member.name;
         let copy = git::top(Path::new(&member.cwd)).map(Path::to_path_buf);
-        let Some(copy) = copy else { return Ok(format!("« {name} » est fermé.")) };
+        let Some(copy) = copy else {
+            return Ok(say!(fr: "« {name} » est fermé.", en: "“{name}” is closed."));
+        };
         let kept = match self.app.remove_copy(&self.lead_top(), &copy).await {
             Ok(kept) => kept,
             Err(error) => {
                 let reason = match error.code {
-                    "copy_has_changes" => "elle contient du travail non enregistré",
-                    "copy_in_use" => "une autre session y est ouverte",
-                    "copy_has_commits" => "ses commits ne sont sur aucune branche",
-                    "copy_has_processes" => "des programmes y tournent encore",
-                    _ => "Git a refusé de la retirer",
-                };
+                    "copy_has_changes" => Said {
+                        fr: "elle contient du travail non enregistré",
+                        en: "it has uncommitted work",
+                    },
+                    "copy_in_use" => Said {
+                        fr: "une autre session y est ouverte",
+                        en: "another session is open in it",
+                    },
+                    "copy_has_commits" => Said {
+                        fr: "ses commits ne sont sur aucune branche",
+                        en: "its commits are on no branch",
+                    },
+                    "copy_has_processes" => Said {
+                        fr: "des programmes y tournent encore",
+                        en: "programs are still running in it",
+                    },
+                    _ => Said { fr: "Git a refusé de la retirer", en: "Git refused to remove it" },
+                }
+                .now();
                 let copy = copy.display();
-                return Ok(format!("« {name} » est fermé. Sa copie {copy} est gardée : {reason}."));
+                return Ok(say!(
+                    fr: "« {name} » est fermé. Sa copie {copy} est gardée : {reason}.",
+                    en: "“{name}” is closed. Its copy {copy} is kept: {reason}."
+                ));
             }
         };
         Ok(match kept {
-            Some(branch) => format!(
-                "« {name} » est fermé et sa copie retirée. La branche {branch} est gardée : ses \
-                 commits ne sont pas tous dans la tienne."
+            Some(branch) => say!(
+                fr: "« {name} » est fermé et sa copie retirée. La branche {branch} est gardée : ses \
+                     commits ne sont pas tous dans la tienne.",
+                en: "“{name}” is closed and its copy removed. Branch {branch} is kept: not all its \
+                     commits are in yours."
             ),
-            None => {
-                format!("« {name} » est fermé, sa copie et sa branche fusionnée sont retirées.")
-            }
+            None => say!(
+                fr: "« {name} » est fermé, sa copie et sa branche fusionnée sont retirées.",
+                en: "“{name}” is closed, its copy and merged branch are removed."
+            ),
         })
     }
 }
 
 /// Ce que tout agent d'une équipe doit savoir, à la suite de sa consigne.
 fn brief(branch: &str) -> String {
-    format!(
-        "Tu fais partie d'une équipe : tu travailles dans ta propre copie du projet, sur la branche \
-         {branch}. Les fichiers ignorés par Git, comme les dépendances installées, n'y sont pas. \
-         Enregistre ton travail par des commits sur cette branche, sans la fusionner ni rien envoyer \
-         vers un dépôt distant. Finis par un court résumé : ce qui est fait, les vérifications \
-         lancées avec leur résultat, et ce qui reste."
+    say!(
+        fr: "Tu fais partie d'une équipe : tu travailles dans ta propre copie du projet, sur la branche \
+             {branch}. Les fichiers ignorés par Git, comme les dépendances installées, n'y sont pas. \
+             Enregistre ton travail par des commits sur cette branche, sans la fusionner ni rien envoyer \
+             vers un dépôt distant. Finis par un court résumé : ce qui est fait, les vérifications \
+             lancées avec leur résultat, et ce qui reste.",
+        en: "You are part of a team: you work in your own copy of the project, on branch {branch}. Files \
+             ignored by Git, such as installed dependencies, are not in it. Commit your work on this \
+             branch, without merging it or pushing anything to a remote. End with a short summary: what \
+             is done, the checks you ran with their results, and what is left."
     )
 }
 
 fn argument(arguments: &Value, name: &str) -> Result<String, Refusal> {
     let text = arguments[name].as_str().map(str::trim).filter(|text| !text.is_empty());
-    text.map(str::to_owned).ok_or_else(|| refuse(format!("Il manque « {name} ».")))
+    text.map(str::to_owned)
+        .ok_or_else(|| refuse(say!(fr: "Il manque « {name} ».", en: "Missing “{name}”.")))
 }
 
 pub(crate) fn same(left: &str, right: &str) -> bool {
@@ -567,17 +675,33 @@ pub(crate) fn same(left: &str, right: &str) -> bool {
 fn state(session: &Session) -> &'static str {
     let helped = session.agents.iter().any(|agent| agent.state == ToolState::Running);
     if session.state == SessionState::Interrupted {
-        "interrompu, à rouvrir par l'utilisateur dans Merja"
+        Said {
+            fr: "interrompu, à rouvrir par l'utilisateur dans Merja",
+            en: "interrupted, for the user to reopen in Merja",
+        }
+        .now()
     } else if session.waiting {
-        "attend une réponse de l'utilisateur, dans Merja"
+        Said {
+            fr: "attend une réponse de l'utilisateur, dans Merja",
+            en: "waiting for the user’s answer, in Merja",
+        }
+        .now()
     } else if session.limited {
-        "arrêté par la limite de son compte, il reprendra de lui-même"
+        Said {
+            fr: "arrêté par la limite de son compte, il reprendra de lui-même",
+            en: "stopped by its account limit, it will resume by itself",
+        }
+        .now()
     } else if session.working == Some(true) || helped || session.queued > 0 || session.waits > 0 {
-        "au travail"
+        Said { fr: "au travail", en: "working" }.now()
     } else if session.working == Some(false) {
-        "a rendu la main"
+        Said { fr: "a rendu la main", en: "has handed back" }.now()
     } else {
-        "démarre, ou n'a plus d'outil ouvert"
+        Said {
+            fr: "démarre, ou n'a plus d'outil ouvert",
+            en: "starting, or no tool is open anymore",
+        }
+        .now()
     }
 }
 
@@ -612,9 +736,18 @@ pub async fn watch(app: Weak<App>) {
                 continue;
             }
             let branch = git::top(Path::new(&member.cwd)).and_then(git::branch_at);
-            let place = branch.map(|branch| format!(" (branche {branch})")).unwrap_or_default();
-            let end = if quit { "s'est arrêté, son outil est fermé" } else { "a rendu la main" };
-            let text = format!("« {} » {end}{place}.", member.name);
+            let place =
+                branch.map(|branch| say!(fr: " (branche {branch})", en: " (branch {branch})"));
+            let place = place.unwrap_or_default();
+            let end = if quit {
+                Said {
+                    fr: "s'est arrêté, son outil est fermé",
+                    en: "has stopped, its tool is closed",
+                }
+            } else {
+                Said { fr: "a rendu la main", en: "has handed back" }
+            };
+            let text = say!(fr: "« {} » {}{place}.", en: "“{}” {}{place}.", member.name, end.now());
             if tell(&app, &member, &text) {
                 app.sessions.set_owes(&member.id, false);
                 since.remove(&member.id);
@@ -642,7 +775,11 @@ pub fn farewell(app: &App, id: &str) -> Option<Session> {
 }
 
 pub fn closed(app: &App, member: &Session) {
-    let text = format!("« {} » a été fermé par l'utilisateur avant d'avoir fini.", member.name);
+    let text = say!(
+        fr: "« {} » a été fermé par l'utilisateur avant d'avoir fini.",
+        en: "“{}” was closed by the user before it had finished.",
+        member.name
+    );
     tell(app, member, &text);
 }
 
@@ -708,6 +845,7 @@ mod tests {
     #[test]
     fn the_guide_fits_what_tools_keep() {
         // Claude Code coupe les consignes d'un serveur à 2 048 caractères.
-        assert!(GUIDE.chars().count() <= 2_048);
+        assert!(GUIDE.fr.chars().count() <= 2_048);
+        assert!(GUIDE.en.len() <= 2_048, "{}", GUIDE.en.len());
     }
 }

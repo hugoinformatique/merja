@@ -789,6 +789,8 @@ export const en = {
         unknown: "Check stock on the website",
       },
       at: (regions: string[]) => `: ${regions.join(", ")}`,
+      /** Villes que le cœur nomme en français et qui s’écrivent autrement ailleurs. */
+      cities: { Varsovie: "Warsaw", Limbourg: "Limburg" } as Record<string, string>,
       monthly: (price: string) => `${price} per month`,
       noPrice: "Price on the website",
       promotion: (price: string, then: string) => `${price}, then ${then} per month`,

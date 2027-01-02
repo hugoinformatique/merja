@@ -14,6 +14,7 @@ use merja_protocol::security::{
 };
 use rustix::fs::OFlags;
 
+use crate::language;
 use crate::needs::{self, installed};
 use crate::net::is_tailscale;
 use crate::paths::Paths;
@@ -29,7 +30,7 @@ pub const MAX_PORTS: usize = 64;
 /// pour le shell qui reste ouvert ensuite, où un autre programme pourrait s'en servir.
 const LAUNCH: &str = r#"script=$(cat "$0")
 if [ "$(printf %s "$script" | sha256sum | cut -c1-64)" != "$1" ]; then
-  echo "Le script n'est plus celui que Merja a montré : rien n'a été lancé."
+  echo "⟦Le script n'est plus celui que Merja a montré : rien n'a été lancé.¦The script is no longer the one Merja showed: nothing was run.⟧"
   exit 1
 fi
 shift
@@ -54,6 +55,12 @@ fn text(path: &str) -> Option<String> {
     Some(text)
 }
 
+/// Début de la première ligne écrite par `apply.sh` et suite après le nom, dans chaque langue.
+const HEADERS: [(&str, &str); 2] = [
+    ("# Écrit par ", "Supprimez ce fichier, puis rechargez SSH"),
+    ("# Written by ", "Delete this file, then reload SSH"),
+];
+
 /// Un serveur protégé sous un ancien nom garde ses fichiers, reconnus comme dans `apply.sh`.
 fn keys_only() -> bool {
     let folder = "/etc/ssh/sshd_config.d";
@@ -64,11 +71,15 @@ fn keys_only() -> bool {
     names.filter_map(|entry| entry.file_name().into_string().ok()).any(|file| {
         let name = file.strip_prefix("00-").and_then(|file| file.strip_suffix(".conf"));
         let text = name.and_then(|_| text(&format!("{folder}/{file}"))).unwrap_or_default();
-        let header = text.strip_prefix("# Écrit par ").and_then(|text| text.split_once(". "));
-        header.is_some_and(|(author, rest)| {
-            name == Some(&*author.to_lowercase())
-                && rest.starts_with("Supprimez ce fichier, puis rechargez SSH")
-        })
+        name.is_some_and(|name| written_by(name, &text))
+    })
+}
+
+/// La première ligne du fichier nomme-t-elle son auteur, dans une langue ou dans l'autre ?
+fn written_by(name: &str, text: &str) -> bool {
+    HEADERS.iter().any(|(start, next)| {
+        let header = text.strip_prefix(start).and_then(|text| text.split_once(". "));
+        header.is_some_and(|(author, rest)| name == author.to_lowercase() && rest.starts_with(next))
     })
 }
 
@@ -93,7 +104,7 @@ pub async fn read() -> Security {
             (true, false) => Some(Obstacle::Admin),
             (true, true) => None,
         },
-        script: SCRIPT.to_owned(),
+        script: language::script(SCRIPT),
         run: last_run(),
     }
 }
@@ -107,16 +118,17 @@ pub async fn arguments(paths: &Paths, request: &Secure) -> std::io::Result<Vec<S
         }
     }
     let script = folder.join("secure.sh");
-    write_atomic(&script, SCRIPT.as_bytes())?;
+    let shown = language::script(SCRIPT);
+    write_atomic(&script, shown.as_bytes())?;
     let token = random_hex(16)?;
     let confirmation = folder.join(format!("secure-{token}"));
     let list = |items: Vec<String>| items.join(",");
     Ok(vec![
         "-c".to_owned(),
-        LAUNCH.to_owned(),
+        language::script(LAUNCH),
         script.to_string_lossy().into_owned(),
         // `$(…)` retire les fins de ligne.
-        sha256_hex(SCRIPT.trim_end_matches('\n').as_bytes()),
+        sha256_hex(shown.trim_end_matches('\n').as_bytes()),
         needs::user_name().await,
         token,
         confirmation.to_string_lossy().into_owned(),
@@ -393,6 +405,7 @@ fn service(port: u16, transport: Transport) -> Option<&'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::language::{Language, speaking};
 
     #[test]
     fn a_protection_is_announced_only_when_it_works() {
@@ -444,7 +457,7 @@ mod tests {
             let path = format!("{}:/usr/bin:/bin", folder.path().display());
             let output = std::process::Command::new("/bin/sh")
                 .env("PATH", path)
-                .args(["-c", LAUNCH])
+                .args(["-c", &language::script(LAUNCH)])
                 .arg(&script)
                 .args([&sha256_hex(b"echo \"montre $1\""), "camille"])
                 .output()
@@ -489,11 +502,37 @@ mod tests {
         );
     }
 
+    /// Ce que `apply.sh` écrit en première ligne se relit dans les deux langues.
+    #[test]
+    fn the_header_of_the_ssh_file_is_read_in_both_languages() {
+        for language in [Language::Fr, Language::En] {
+            let script = speaking(language, || language::script(SCRIPT));
+            let line = script.lines().find_map(|line| {
+                line.trim()
+                    .strip_prefix("echo \"")?
+                    .strip_suffix('"')
+                    .filter(|text| text.contains("SSH"))
+                    .filter(|text| text.starts_with("# "))
+            });
+            assert!(written_by("merja", line.unwrap()), "{line:?}");
+        }
+        assert!(!written_by(
+            "autre",
+            "# Written by Merja. Delete this file, then reload SSH, to go back."
+        ));
+    }
+
     /// Le script part dans un argument : ni erreur de syntaxe, ni outil absent de `sh`.
     #[test]
     fn the_script_is_plain_shell() {
-        let mut command = std::process::Command::new("sh");
-        assert!(command.args(["-n", "-c", SCRIPT]).status().unwrap().success());
-        assert!(SCRIPT.len() < 64 * 1024);
+        for language in [Language::Fr, Language::En] {
+            for template in [SCRIPT, LAUNCH] {
+                let script = speaking(language, || language::script(template));
+                assert!(!script.contains(['⟦', '¦', '⟧']), "{language:?}");
+                let mut command = std::process::Command::new("sh");
+                assert!(command.args(["-n", "-c", &script]).status().unwrap().success());
+                assert!(script.len() < 64 * 1024);
+            }
+        }
     }
 }

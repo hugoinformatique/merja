@@ -21,6 +21,7 @@ use crate::chat::Position;
 use crate::chat::claude::tools::plain;
 use crate::error::{ApiError, ApiResult};
 use crate::git;
+use crate::language::Said;
 use crate::present::Tool;
 
 /// Écart toléré entre le départ d'un contrôle et la date d'un fichier.
@@ -571,6 +572,25 @@ pub async fn read(app: &App, id: &str) -> ApiResult<Proofs> {
     Ok(proofs)
 }
 
+/// `{}` : les contrôles voulus.
+const RUN: Said = Said {
+    fr: "Merja : lance ces contrôles, au premier plan et chacun seul (sans `| tail` ni `|| true`), \
+         sans rien modifier d'autre, puis donne leurs résultats : {}.",
+    en: "Merja: run these checks, in the foreground and one at a time (without `| tail` or `|| true`), \
+         change nothing else, then give their results: {}.",
+};
+
+/// La même demande, déjà en file dans une langue ou dans une autre.
+fn same_request(waiting: &str, wanted: &str) -> bool {
+    let names = |text: &str| {
+        RUN.all().into_iter().find_map(|sentence| {
+            let (start, end) = sentence.split_once("{}")?;
+            text.strip_prefix(start)?.strip_suffix(end).map(str::to_owned)
+        })
+    };
+    names(waiting).is_some_and(|found| Some(found) == names(wanted))
+}
+
 /// La demande écrite à l'outil. `None` : rien à relancer.
 #[must_use]
 pub fn request(proofs: &Proofs) -> Option<String> {
@@ -595,13 +615,7 @@ pub fn request(proofs: &Proofs) -> Option<String> {
             }
         })
         .collect();
-    (!names.is_empty()).then(|| {
-        format!(
-            "Merja : lance ces contrôles, au premier plan et chacun seul (sans `| tail` ni `|| true`), \
-             sans rien modifier d'autre, puis donne leurs résultats : {}.",
-            names.join(", ")
-        )
-    })
+    (!names.is_empty()).then(|| RUN.now().replace("{}", &names.join(", ")))
 }
 
 /// Met la demande en file. Merja n'exécute rien lui-même.
@@ -614,7 +628,7 @@ pub async fn ask(app: &App, id: &str) -> ApiResult<Queue> {
     let text = request(&read(app, id).await?)
         .ok_or_else(|| ApiError::conflict("nothing_to_run", "no check needs to be run"))?;
     let queue = app.queue.read(id);
-    if queue.items.iter().any(|item| item.text == text) {
+    if queue.items.iter().any(|item| same_request(&item.text, &text)) {
         return Ok(queue);
     }
     let message = AddToQueue { text, images: Vec::new(), files: Vec::new(), resume: false };

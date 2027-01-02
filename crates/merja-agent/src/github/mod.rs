@@ -24,6 +24,7 @@ use tokio::sync::{Mutex, Semaphore};
 use crate::app::App;
 use crate::error::{ApiError, ApiResult};
 use crate::git;
+use crate::language;
 use crate::needs;
 use crate::run::{self, Output, RunError};
 use crate::tools::{self, Found, Plan};
@@ -324,7 +325,7 @@ pub fn install(app: &Arc<App>) -> ApiResult<Job> {
     let failed = |error| ApiError::internal("the command could not start", error);
     let plan = Plan {
         program: "sh".into(),
-        args: vec!["-c".to_owned(), INSTALL.to_owned()],
+        args: vec!["-c".to_owned(), language::script(INSTALL)],
         shown: "curl https://github.com/cli/cli/releases/latest".to_owned(),
     };
     let command = tools::command(&plan, &app.paths.home).map_err(failed)?;

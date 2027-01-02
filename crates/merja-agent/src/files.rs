@@ -13,15 +13,22 @@ use merja_protocol::chat::{FileText, SavedFile};
 use tokio::io::AsyncWriteExt;
 
 use crate::error::{ApiError, ApiResult};
+use crate::language::Said;
 use crate::paths::Paths;
 use crate::pdf;
 use crate::util::{create_private_dir, random_hex};
 
 /// Écrit après le chemin d'un PDF dont le texte précède : sans cela, l'outil ouvre les deux. Les apps
 /// le retirent du nom qu'elles montrent.
-pub const ORIGINAL: &str = " (original, seulement si le texte ne suffit pas)";
+pub const ORIGINAL: Said = Said {
+    fr: " (original, seulement si le texte ne suffit pas)",
+    en: " (original, only if the text is not enough)",
+};
 /// De même après un PDF sans texte.
-pub const UNREAD: &str = " (aucun texte à extraire, à ouvrir tel quel)";
+pub const UNREAD: Said = Said {
+    fr: " (aucun texte à extraire, à ouvrir tel quel)",
+    en: " (no text to extract, open it as is)",
+};
 pub const MAX_FILE: u64 = 100 << 20;
 /// Total gardé pour une session.
 pub const MAX_SESSION: u64 = 1 << 30;
@@ -215,9 +222,9 @@ pub fn attach(paths: &Paths, session: &str, text: &str, ids: &[String]) -> ApiRe
         listed.push(match pdf::state(path) {
             Some(FileText::Extracted) => {
                 let text = pdf::beside(path);
-                format!("{}\n{original}{ORIGINAL}", text.display())
+                format!("{}\n{original}{}", text.display(), ORIGINAL.now())
             }
-            Some(FileText::Missing) => format!("{original}{UNREAD}"),
+            Some(FileText::Missing) => format!("{original}{}", UNREAD.now()),
             None => original,
         });
     }
@@ -225,8 +232,8 @@ pub fn attach(paths: &Paths, session: &str, text: &str, ids: &[String]) -> ApiRe
     // Un message qui commencerait par « / » serait pris pour une commande.
     let lead = match (text.is_empty(), ids.len()) {
         (false, _) => text,
-        (true, 1) => "Fichier joint :",
-        (true, _) => "Fichiers joints :",
+        (true, 1) => Said { fr: "Fichier joint :", en: "Attached file:" }.now(),
+        (true, _) => Said { fr: "Fichiers joints :", en: "Attached files:" }.now(),
     };
     Ok(format!("{lead}\n{}", listed.join("\n")))
 }

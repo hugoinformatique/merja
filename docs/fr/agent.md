@@ -83,7 +83,7 @@ pour montrer la page. Chaque message binaire est un morceau du flux. Un port que
 
 `GET /v1/security` décrit ce qui protège le serveur, sans droits d'administrateur : une valeur `null` veut dire
 que l'agent ne peut pas le savoir. `POST /v1/security` ouvre un terminal où `sudo` lance le script
-[`apply.sh`](../../crates/merja-agent/src/security/apply.sh), le même que renvoie le champ `script`. L'agent, lui, ne
+[`apply.sh`](../../crates/merja-agent/src/security/apply.sh), le même que renvoie le champ `script`, où chaque passage `⟦français¦english⟧` ne garde que votre langue. L'agent, lui, ne
 devient jamais administrateur. `scripts/test-security.sh` applique ce script à de vrais Debian et Ubuntu jetables.
 
 ## Changer le compte d'une session

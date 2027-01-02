@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Ajouté / Added
+
+- Merja en anglais : app Mac et Windows, iPhone, Apple Watch, widgets, Siri et agent. L'app suit la langue du système et passe à
+  l'anglais si elle ne la parle pas. Mac et Windows : Réglages, Langue. iPhone : les réglages d'iOS pour Merja. Pas encore essayée en
+  anglais sur un vrai appareil.
+  / Merja in English: Mac and Windows app, iPhone, Apple Watch, widgets, Siri and agent. The app follows the system language, and
+  falls back to English when it doesn't speak it. Mac and Windows: Settings, Language. iPhone: iOS settings for Merja. Not yet tried
+  in English on a real device.
+- Agent : il répond dans la langue de l'app qui l'appelle (`Accept-Language`), et garde la dernière pour ce qu'il écrit plus tard.
+  / Agent: it answers in the language of the app that calls it (`Accept-Language`), and keeps the last one for what it writes later.
+
 ## 1.3.0, 29/12/2026
 
 ### Ajouté / Added

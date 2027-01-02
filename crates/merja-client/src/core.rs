@@ -27,7 +27,7 @@ use crate::facts::{self, Facts};
 use crate::failure::{Failure, Outcome};
 use crate::forward::{Dial, Forwards};
 use crate::install::{self, Agents};
-use crate::language::{Language, Spoken};
+use crate::language::{Language, Spoken, Tongue};
 use crate::link::{Guard, Link, Status, Via};
 use crate::network;
 use crate::offers;
@@ -108,6 +108,7 @@ struct Connection {
 pub struct Core {
     host: Host,
     store: Store,
+    tongue: Tongue,
     connections: Mutex<HashMap<String, Connection>>,
     beat: Mutex<Beat>,
     chime: Mutex<Chime>,
@@ -266,8 +267,10 @@ fn reply(value: impl Serialize) -> Outcome<Value> {
 impl Core {
     pub fn new(host: Host) -> Outcome<Arc<Self>> {
         (host.appear)(preference::load(&host.data.join(APPEARANCE)));
+        let language: Language = preference::load(&host.data.join(LANGUAGE));
         Ok(Arc::new(Self {
             store: Store::load(host.data.join("servers.json"))?,
+            tongue: Tongue::new(language.spoken(&host.locale)),
             host,
             connections: Mutex::default(),
             beat: Mutex::default(),
@@ -280,13 +283,9 @@ impl Core {
         }))
     }
 
-    fn language(&self) -> Language {
-        preference::load(&self.host.data.join(LANGUAGE))
-    }
-
     /// Langue affichée, connue dès l'ouverture : la coque en a besoin pour ses menus.
     pub fn spoken(&self) -> Spoken {
-        self.language().spoken(&self.host.locale)
+        self.tongue.get()
     }
 
     /// Exécute une commande de l'interface.
@@ -297,7 +296,7 @@ impl Core {
                 "version": VERSION,
                 "device": self.host.device,
                 "appearance": preference::load::<Appearance>(&self.host.data.join(APPEARANCE)),
-                "language": self.language(),
+                "language": preference::load::<Language>(&self.host.data.join(LANGUAGE)),
                 "spoken": self.spoken(),
                 "sounds": self.sounds(),
                 "auto_update": preference::load::<bool>(&self.host.data.join(AUTO_UPDATE)),
@@ -311,10 +310,9 @@ impl Core {
             }
             "language" => {
                 let Speak { language } = args(value)?;
-                let before = self.spoken();
                 preference::save(&self.host.data.join(LANGUAGE), &language)?;
-                let spoken = self.spoken();
-                if spoken != before {
+                let spoken = language.spoken(&self.host.locale);
+                if self.tongue.set(spoken) {
                     (self.host.speak)(spoken);
                     // Chaque fenêtre relit ses textes.
                     (self.host.emit)(json!({ "type": "language", "spoken": spoken }));
@@ -751,7 +749,7 @@ impl Core {
         }
         let server = self.store.get(id)?;
         let secrets = self.secrets_for(&server).await?;
-        let link = Link::new(server, secrets)?;
+        let link = Link::new(server, secrets, self.tongue.clone())?;
         let (emit, server) = (Arc::clone(&self.host.emit), id.to_owned());
         let sessions = Arc::new(Notify::new());
         let changed = Arc::clone(&sessions);

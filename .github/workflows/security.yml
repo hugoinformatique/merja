@@ -19,13 +19,16 @@ concurrency:
 
 jobs:
   apply:
-    name: ${{ matrix.image }}
+    name: ${{ matrix.image }}, ${{ matrix.language }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         image: ["debian:12", "debian:13", "ubuntu:22.04", "ubuntu:24.04"]
+        language: ["fr", "en"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: scripts/test-security.sh ${{ matrix.image }}
+        env:
+          MERJA_LANGUAGE: ${{ matrix.language }}

@@ -26,6 +26,7 @@ use tokio_tungstenite::tungstenite::{Error as WsError, Message};
 
 use crate::failure::{Failure, Outcome};
 use crate::keys;
+use crate::language::Tongue;
 use crate::network::is_tailscale;
 use crate::secrets::ServerSecrets;
 use crate::ssh::{Credential, Ssh};
@@ -89,6 +90,7 @@ impl Route {
 pub struct Link {
     server: Server,
     secrets: ServerSecrets,
+    tongue: Tongue,
     tls: Arc<ClientConfig>,
     status: watch::Sender<Status>,
     route: Mutex<Option<Arc<Route>>>,
@@ -114,13 +116,14 @@ impl Drop for Guard {
 }
 
 impl Link {
-    pub fn new(server: Server, secrets: ServerSecrets) -> Outcome<Arc<Self>> {
+    pub fn new(server: Server, secrets: ServerSecrets, tongue: Tongue) -> Outcome<Arc<Self>> {
         let agent = server.agent.as_ref().ok_or(Failure::new("agent_missing"))?;
         if secrets.token.is_none() {
             return Err(Failure::new("token_missing"));
         }
         Ok(Arc::new(Self {
             tls: tls::pinned(&agent.fingerprint)?,
+            tongue,
             status: watch::Sender::new(Status::Connecting),
             route: Mutex::default(),
             idle: Mutex::default(),
@@ -380,6 +383,7 @@ impl Link {
                 .uri(path)
                 .header(header::HOST, "merja-agent")
                 .header(header::AUTHORIZATION, self.bearer())
+                .header(header::ACCEPT_LANGUAGE, self.tongue.get().code())
                 .header(header::CONTENT_TYPE, kind)
                 .body(Full::new(data.clone()))
                 .map_err(|error| Failure::with("invalid_request", error))

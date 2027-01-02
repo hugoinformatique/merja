@@ -19,6 +19,8 @@ use merja_protocol::tools::ToolId;
 use rustix::fs::OFlags;
 
 use crate::accounts::AccountRef;
+use crate::language::Said;
+use crate::say;
 use crate::util::{is_absent, open_regular};
 
 pub use instructions::{instruction_content, instructions};
@@ -74,15 +76,30 @@ fn read_config(path: &Path, problems: &mut Vec<ConfigProblem>) -> Option<String>
         .and_then(|file| file.map(|file| read_up_to(file, MAX_CONFIG_BYTES + 1)).transpose());
     match data {
         Ok(Some(data)) if data.len() as u64 > MAX_CONFIG_BYTES => {
-            problem(problems, path, "fichier de plus de 32 Mio, ignoré");
+            problem(
+                problems,
+                path,
+                Said { fr: "fichier de plus de 32 Mio, ignoré", en: "file over 32 MiB, skipped" }
+                    .now(),
+            );
             None
         }
         Ok(Some(data)) => String::from_utf8(data)
-            .map_err(|_| problem(problems, path, "le fichier n'est pas en UTF-8"))
+            .map_err(|_| {
+                problem(
+                    problems,
+                    path,
+                    Said { fr: "le fichier n'est pas en UTF-8", en: "the file is not UTF-8" }.now(),
+                )
+            })
             .ok(),
         Ok(None) => None,
         Err(error) => {
-            problem(problems, path, format!("lecture impossible : {}", error.kind()));
+            problem(
+                problems,
+                path,
+                say!(fr: "lecture impossible : {}", en: "cannot be read: {}", error.kind()),
+            );
             None
         }
     }
@@ -94,7 +111,11 @@ fn list_dir(path: &Path, problems: &mut Vec<ConfigProblem>) -> Vec<PathBuf> {
         Ok(entries) => entries,
         Err(error) => {
             if !is_absent(&error) {
-                problem(problems, path, format!("lecture impossible : {}", error.kind()));
+                problem(
+                    problems,
+                    path,
+                    say!(fr: "lecture impossible : {}", en: "cannot be read: {}", error.kind()),
+                );
             }
             return Vec::new();
         }

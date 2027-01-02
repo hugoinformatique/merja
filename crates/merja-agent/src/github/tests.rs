@@ -1,3 +1,4 @@
+use crate::language::{Language, speaking};
 use std::os::unix::fs::PermissionsExt;
 
 use merja_protocol::projects::WorktreePullState;
@@ -427,4 +428,14 @@ fn checks_are_unfinished_while_a_workflow_still_has_steps_to_start() {
     let idle = suite("QUEUED", 0, Value::Null);
     let done = read(json!([suite("COMPLETED", 1, json!({ "id": "W" })), idle]));
     assert!(!done.unfinished);
+}
+
+#[test]
+fn the_gh_script_is_valid_in_both_languages() {
+    for language in [Language::Fr, Language::En] {
+        let script = speaking(language, || crate::language::script(INSTALL));
+        assert!(!script.contains(['⟦', '¦', '⟧']));
+        let mut command = std::process::Command::new("sh");
+        assert!(command.args(["-n", "-c", &script]).status().unwrap().success());
+    }
 }

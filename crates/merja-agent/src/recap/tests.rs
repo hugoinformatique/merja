@@ -1,3 +1,4 @@
+use crate::language::{Language, speaking};
 use serde_json::json;
 
 use super::*;
@@ -17,22 +18,26 @@ fn said(order: u64, text: &str) -> ChatItem {
 
 #[test]
 fn a_message_that_came_in_between_is_not_the_answer() {
-    let items =
-        [user(1, REQUEST), said(2, "But : les tarifs"), user(3, "et le pied ?"), said(4, "Fait")];
+    let items = [
+        user(1, REQUEST.fr),
+        said(2, "But : les tarifs"),
+        user(3, "et le pied ?"),
+        said(4, "Fait"),
+    ];
     let answer = answer_in(&items, 10_000).unwrap();
     assert_eq!(answer.text.as_deref(), Some("But : les tarifs"));
     assert!(answer.closed);
     // Arrivé avant toute réponse : ce qui suit ne répond pas à la reprise.
-    let items = [user(1, REQUEST), user(2, "autre chose"), said(3, "Voilà")];
+    let items = [user(1, REQUEST.fr), user(2, "autre chose"), said(3, "Voilà")];
     let answer = answer_in(&items, 10_000);
     assert_eq!(judge(answer, false, true, false), Verdict::Fallback);
     // Une reprise d'avant n'est pas celle qu'on attend.
-    assert_eq!(answer_in(&[user(1, REQUEST), said(2, "vieille")], 60_000), None);
+    assert_eq!(answer_in(&[user(1, REQUEST.fr), said(2, "vieille")], 60_000), None);
 }
 
 #[test]
 fn the_answer_is_taken_once_the_turn_is_over() {
-    let answer = || answer_in(&[user(1, REQUEST), said(2, "But")], 10_000);
+    let answer = || answer_in(&[user(1, REQUEST.fr), said(2, "But")], 10_000);
     assert_eq!(judge(answer(), true, false, false), Verdict::Wait);
     assert_eq!(judge(answer(), false, false, false), Verdict::Wait);
     assert_eq!(judge(answer(), false, true, false), Verdict::Ready("But".to_owned()));
@@ -59,7 +64,7 @@ fn merja_writes_what_was_asked_and_leaves_its_own_words_out() {
         item(7, edit),
         said(8, "Créneaux ajoutés"),
         user(9, "Merja : le port 3000 répond."),
-        user(10, REQUEST),
+        user(10, REQUEST.fr),
         said(11, "Ancienne reprise"),
     ];
     let mut parts = Parts::read(&items);
@@ -73,4 +78,21 @@ fn merja_writes_what_was_asked_and_leaves_its_own_words_out() {
     );
     let long = Parts { folder: "é".repeat(30_000), ..Parts::default() }.text();
     assert_eq!(long.chars().count(), MAX_TEXT);
+}
+
+/// La demande se retrouve dans le fil, quelle que soit la langue d'aujourd'hui.
+#[test]
+fn an_english_request_is_found_again() {
+    for asked in REQUEST.all() {
+        for language in [Language::Fr, Language::En] {
+            let items = [user(1, asked), said(2, "Goal: prices")];
+            let answer = speaking(language, || answer_in(&items, 10_000)).unwrap();
+            assert_eq!(answer.text.as_deref(), Some("Goal: prices"));
+        }
+    }
+    // Un avis de Merja en anglais n'est pas une demande de l'utilisateur.
+    let items = [user(1, "Add slots"), user(2, "Merja: port 3000 answers.")];
+    let text = speaking(Language::En, || Parts::read(&items).text());
+    assert!(text.starts_with("Resume this work") && text.contains("## First request\nAdd slots"));
+    assert!(!text.contains("port 3000"), "{text}");
 }

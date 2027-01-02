@@ -1,10 +1,13 @@
 /** Chemin d'un fichier déposé pour une session, tel que l'agent l'ajoute à un message. */
 const KEPT = /^\/.*\/files\/[^/]+\/[0-9a-f]{32}\/([^/]+)$/;
-/** Ce que l'agent dit à l'outil après le chemin d'un PDF, selon qu'il en a tiré le texte ou non. */
+/**
+ * Ce que l'agent dit à l'outil après le chemin d'un PDF, selon qu'il en a tiré le texte ou non. Une conversation
+ * garde la langue du jour où elle a été écrite : toutes se lisent, quelle que soit celle de l'app.
+ */
 const TOLD =
-  / \((?:original, seulement si le texte ne suffit pas|aucun texte à extraire, à ouvrir tel quel)\)$/;
+  / \((?:original, seulement si le texte ne suffit pas|aucun texte à extraire, à ouvrir tel quel|original, only if the text is not enough|no text to extract, open it as is)\)$/;
 /** Ce que l'agent écrit quand le message n'est fait que de fichiers. */
-const ALONE = /^Fichiers? joints? :$/;
+const ALONE = /^(?:Fichiers? joints? :|Attached files?:)$/;
 
 export interface Joined {
   name: string;

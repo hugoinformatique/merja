@@ -49,6 +49,13 @@ field it does not know.
 | `push.relay` | `relay` when an iPhone registers: a server without an Apple key goes through the relay |
 | `agent.rollback` | agent versions, return to the previous one |
 | `agent.release` | published version of the agent, which it fetches and installs by itself |
+| `language` | answers in the language of `Accept-Language`: `fr` or `en` |
+
+## Which language the agent answers in
+
+A request's `Accept-Language` header picks the language of its answer: French for `fr`, English for any other language. Without that
+header, and for what the agent writes later (a notice in a conversation, the instructions of a team), it is the language of the last app
+that acted, or French if none has said. Error codes are never translated.
 
 ## Open a session
 
@@ -348,10 +355,10 @@ merja "http://merja/v1/sessions/$ID/chat/messages" -d '{"text": "Review this quo
 100 MB per file, ten per message, 1 GB per session. They are erased when the session is closed, after seven days at the latest.
 
 A PDF is recognised by its content, whatever its name. The agent writes its text, page by page, to `<name>.md` next to the original, and
-the message cites that file then the original, followed by « (original, seulement si le texte ne suffit pas) ». The answer to the upload carries `text`: `extracted`, or `missing` (scan, password,
+the message cites that file then the original, followed by “(original, only if the text is not enough)”. The answer to the upload carries `text`: `extracted`, or `missing` (scan, password,
 damaged file, reading too long); the field is absent for any other file, or while the reading is not over. The upload waits 2 s for it at
 most, the departure of the message 10 s at most, then leaves with the original alone. With no text, the path
-is followed by « (aucun texte à extraire, à ouvrir tel quel) ». The `.md` is cut at 2 MB, counts in the session total and is erased with the original. No character recognition, no picture
+is followed by “(no text to extract, open it as is)”. The `.md` is cut at 2 MB, counts in the session total and is erased with the original. No character recognition, no picture
 described.
 
 ## Agent version

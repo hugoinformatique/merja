@@ -22,7 +22,9 @@ use tokio::signal::unix::{SignalKind, signal};
 
 use crate::chat::hook;
 use crate::dropbox;
+use crate::language::{self, Said};
 use crate::paths::Paths;
+use crate::say;
 use crate::usage::SESSION_VARIABLE;
 use crate::util::{create_private_dir, random_hex, write_atomic};
 use crate::waits::{self, Order, Reply, WaitCall};
@@ -44,12 +46,20 @@ const ANSWER_LIMIT: Duration = Duration::from_secs(60);
 const TOPIC_READ: u64 = 32 * 1024;
 const TOPIC_REQUEST: usize = 8_000;
 
-const HELP: &str = "\
+const HELP: Said = Said {
+    fr: "\
 merja wait checks 12 | port 3000 | session nom  [--minutes N]
 merja cancel ID
 merja topic <<'FIN'               demande sans rapport : une ligne de titre, puis la demande
 via-merja commande args…          sortie abrégée, code conservé
-via-merja --later commande args…  Merja écrit à la fin";
+via-merja --later commande args…  Merja écrit à la fin",
+    en: "\
+merja wait checks 12 | port 3000 | session name  [--minutes N]
+merja cancel ID
+merja topic <<'END'               unrelated request: a title line, then the request
+via-merja command args…           short output, exit code kept
+via-merja --later command args…   Merja writes when it ends",
+};
 
 pub const WAITER: &str = "merja";
 pub const LAUNCHER: &str = "via-merja";
@@ -106,9 +116,14 @@ enum Way {
 }
 
 fn send(order: Order) -> Result<(Reply, Way), String> {
-    let session = session().ok_or("Cette session n'a pas été ouverte par Merja.")?;
+    let unknown = Said {
+        fr: "Cette session n'a pas été ouverte par Merja.",
+        en: "This session was not opened by Merja.",
+    };
+    let session = session().ok_or(unknown.now())?;
     let paths = Paths::from_env().map_err(|error| error.to_string())?;
-    let silent = || "Merja n'a pas répondu.".to_owned();
+    let silent =
+        || Said { fr: "Merja n'a pas répondu.", en: "Merja did not answer." }.now().to_owned();
     if let Ok(stream) = UnixStream::connect(paths.admin_socket()) {
         let body = serde_json::to_vec(&WaitCall { session, order }).map_err(|e| e.to_string())?;
         let _ = stream.set_read_timeout(Some(ANSWER_LIMIT));
@@ -153,8 +168,15 @@ fn answered(order: Order) -> ExitCode {
 }
 
 fn usage() -> ExitCode {
-    let _ = writeln!(std::io::stderr(), "{HELP}");
+    let _ = writeln!(std::io::stderr(), "{}", HELP.now());
     ExitCode::from(2)
+}
+
+/// Ces commandes sont des processus à part, sans requête : la langue notée par l'agent.
+fn restore_language() {
+    if let Ok(paths) = Paths::from_env() {
+        language::restore(&paths);
+    }
 }
 
 /// `--minutes N`, ou rien.
@@ -167,14 +189,15 @@ fn minutes(words: &[OsString]) -> Option<Option<u32>> {
 }
 
 pub fn main(arguments: &[OsString]) -> ExitCode {
+    restore_language();
     let first = arguments.first().and_then(|word| word.to_str());
     match (first, arguments.get(1..).unwrap_or_default()) {
         (None | Some("help" | "--help" | "-h"), _) | (Some("wait"), []) => {
-            say(HELP);
+            say(HELP.now());
             ExitCode::SUCCESS
         }
         (Some(_), [flag]) if flag == "--help" || flag == "-h" => {
-            say(HELP);
+            say(HELP.now());
             ExitCode::SUCCESS
         }
         (Some("wait"), [event, target, rest @ ..]) => {
@@ -215,6 +238,7 @@ pub fn main(arguments: &[OsString]) -> ExitCode {
 
 /// `via-merja [--later [--minutes N]] [--] commande args…`
 pub fn launch(arguments: &[OsString]) -> ExitCode {
+    restore_language();
     let (mut rest, mut after, mut limit, mut detached) = (arguments, false, None, None);
     let command = loop {
         match rest {
@@ -243,14 +267,22 @@ pub fn launch(arguments: &[OsString]) -> ExitCode {
 }
 
 fn later(command: &[OsString], minutes: Option<u32>) -> ExitCode {
-    let Ok(id) = random_hex(8) else { return complain("pas de nombres aléatoires") };
+    let Ok(id) = random_hex(8) else {
+        return complain(Said { fr: "pas de nombres aléatoires", en: "no random numbers" }.now());
+    };
     let label: Vec<_> = command.iter().map(|word| word.to_string_lossy()).collect();
     let label = waits::clean(&label.join(" "), 60);
     let named = folders()
         .into_iter()
         .find(|folder| write_atomic(&folder.join(format!("{id}.name")), label.as_bytes()).is_ok());
     if named.is_none() {
-        return complain("aucun dossier où noter ce lancement : lance-le sans --later");
+        return complain(
+            Said {
+                fr: "aucun dossier où noter ce lancement : lance-le sans --later",
+                en: "no folder to record this run in: run it without --later",
+            }
+            .now(),
+        );
     }
     let order = Order::Wait { event: WaitEvent::Command, target: id.clone(), minutes };
     let way = match send(order) {
@@ -260,7 +292,7 @@ fn later(command: &[OsString], minutes: Option<u32>) -> ExitCode {
     };
     if way == Way::Drop {
         say(
-            "Bac à sable : la commande reste au premier plan, garde-la ouverte. Merja t'écrira à la fin.",
+            Said { fr: "Bac à sable : la commande reste au premier plan, garde-la ouverte. Merja t'écrira à la fin.", en: "Sandbox: the command stays in the foreground, keep it open. Merja will write when it ends." }.now(),
         );
         return run(command, Some(&id), false);
     }
@@ -277,7 +309,11 @@ fn later(command: &[OsString], minutes: Option<u32>) -> ExitCode {
     });
     match detached {
         Ok(_) => {
-            say("Lancée en arrière-plan. Finis ton tour : Merja t'écrira à la fin.");
+            say(Said {
+                fr: "Lancée en arrière-plan. Finis ton tour : Merja t'écrira à la fin.",
+                en: "Started in the background. End your turn: Merja will write when it ends.",
+            }
+            .now());
             ExitCode::SUCCESS
         }
         Err(error) => complain(&error.to_string()),
@@ -398,9 +434,10 @@ impl Digest {
         if !self.line.is_empty() {
             self.end_line();
         }
-        let head = format!("[merja] code {code}, {seconds} s, {} lignes\n", self.lines);
-        let cut = if log.cut { " (coupé à 100 Mo)" } else { "" };
-        let foot = format!("Journal{cut} : {}\n", log.path.display());
+        let head = say!(fr: "[merja] code {code}, {seconds} s, {} lignes\n", en: "[merja] code {code}, {seconds} s, {} lines\n", self.lines);
+        let cut = Said { fr: " (coupé à 100 Mo)", en: " (cut at 100 MB)" };
+        let cut = if log.cut { cut.now() } else { "" };
+        let foot = say!(fr: "Journal{cut} : {}\n", en: "Log{cut}: {}\n", log.path.display());
         let room = SHOWN.saturating_sub(head.chars().count() + foot.chars().count() + 20);
         // La fin d'abord : c'est elle qui conclut. Les erreurs prennent le reste.
         let mut tail: Vec<&String> = Vec::new();
@@ -424,10 +461,10 @@ impl Digest {
         }
         let mut shown = head;
         if !errors.is_empty() {
-            shown += "Erreurs :\n";
+            shown += Said { fr: "Erreurs :\n", en: "Errors:\n" }.now();
             errors.iter().for_each(|line| shown += &format!("{line}\n"));
         }
-        shown += "Fin :\n";
+        shown += Said { fr: "Fin :\n", en: "End:\n" }.now();
         tail.iter().rev().for_each(|line| shown += &format!("{line}\n"));
         shown + &foot
     }
@@ -448,7 +485,13 @@ fn run(command: &[OsString], id: Option<&str>, quiet: bool) -> ExitCode {
     let id = id.filter(|id| !id.is_empty() && id.bytes().all(|byte| byte.is_ascii_hexdigit()));
     let log = id.and_then(create_log);
     let Ok(runtime) = tokio::runtime::Builder::new_current_thread().enable_all().build() else {
-        return complain("le moteur asynchrone n'a pas démarré");
+        return complain(
+            Said {
+                fr: "le moteur asynchrone n'a pas démarré",
+                en: "the async runtime did not start",
+            }
+            .now(),
+        );
     };
     let end = log.as_ref().map(|log| log.path.with_extension("end"));
     let start = Instant::now();
@@ -491,7 +534,15 @@ async fn execute(command: &[OsString], mut log: Option<Log>, start: Instant) -> 
     let interrupt = signal(SignalKind::interrupt());
     let terminate = signal(SignalKind::terminate());
     let (Ok(mut interrupt), Ok(mut terminate)) = (interrupt, terminate) else {
-        return (1, "merja: les signaux ne peuvent pas être suivis\n".to_owned());
+        return (
+            1,
+            Said {
+                fr: "merja: les signaux ne peuvent pas être suivis\n",
+                en: "merja: signals cannot be watched\n",
+            }
+            .now()
+            .to_owned(),
+        );
     };
     // Au premier plan d'un terminal, la commande reçoit déjà Ctrl-C elle-même.
     let foreground = rustix::termios::tcgetpgrp(std::io::stdin())

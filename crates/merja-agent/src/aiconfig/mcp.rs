@@ -7,6 +7,8 @@ use merja_protocol::tools::ToolId;
 use serde_json::{Map, Value};
 
 use super::{Sources, problem, read_config, sort_problems, text};
+use crate::language::Said;
+use crate::say;
 
 /// Ce qui est commun à tous les serveurs d'une même table.
 #[derive(Clone, Copy)]
@@ -93,13 +95,25 @@ fn read_json(path: &Path, problems: &mut Vec<ConfigProblem>) -> Option<Value> {
     match serde_json::from_str::<Value>(&content) {
         Ok(value) if value.is_object() => Some(value),
         Ok(_) => {
-            problem(problems, path, "JSON inattendu : un objet est attendu à la racine");
+            problem(
+                problems,
+                path,
+                Said {
+                    fr: "JSON inattendu : un objet est attendu à la racine",
+                    en: "Unexpected JSON: an object is expected at the top level",
+                }
+                .now(),
+            );
             None
         }
         // Le texte de l'erreur peut citer le fichier : seule la position est gardée.
         Err(error) => {
-            let message =
-                format!("JSON invalide (ligne {}, colonne {})", error.line(), error.column());
+            let message = say!(
+                fr: "JSON invalide (ligne {}, colonne {})",
+                en: "Invalid JSON (line {}, column {})",
+                error.line(),
+                error.column()
+            );
             problem(problems, path, message);
             None
         }
@@ -120,12 +134,25 @@ fn json_servers(
 ) {
     let Some(servers) = holder.get("mcpServers") else { return };
     let Some(servers) = servers.as_object() else {
-        problem(&mut out.problems, origin.source, "`mcpServers` n'est pas un objet");
+        problem(
+            &mut out.problems,
+            origin.source,
+            Said { fr: "`mcpServers` n'est pas un objet", en: "`mcpServers` is not an object" }
+                .now(),
+        );
         return;
     };
     for (name, entry) in servers {
         let Some(entry) = entry.as_object() else {
-            problem(&mut out.problems, origin.source, "serveur MCP qui n'est pas un objet");
+            problem(
+                &mut out.problems,
+                origin.source,
+                Said {
+                    fr: "serveur MCP qui n'est pas un objet",
+                    en: "an MCP server is not an object",
+                }
+                .now(),
+            );
             continue;
         };
         let mut server = describe(name, entry, origin);
@@ -182,20 +209,36 @@ fn codex_file(
             let before = &content.as_bytes()[..offset.min(content.len())];
             let line = before.iter().filter(|byte| **byte == b'\n').count() + 1;
             let column = before.iter().rev().take_while(|byte| **byte != b'\n').count() + 1;
-            let message = format!("TOML invalide (ligne {line}, colonne {column})");
+            let message = say!(
+                fr: "TOML invalide (ligne {line}, colonne {column})",
+                en: "Invalid TOML (line {line}, column {column})"
+            );
             problem(&mut out.problems, path, message);
             return;
         }
     };
     let Some(servers) = root.get("mcp_servers") else { return };
     let Some(servers) = servers.as_table() else {
-        problem(&mut out.problems, path, "`mcp_servers` n'est pas une table");
+        problem(
+            &mut out.problems,
+            path,
+            Said { fr: "`mcp_servers` n'est pas une table", en: "`mcp_servers` is not a table" }
+                .now(),
+        );
         return;
     };
     let origin = Origin { tool: ToolId::Codex, scope, account_id, project, source: path };
     for (name, entry) in servers {
         let Ok(Value::Object(entry)) = serde_json::to_value(entry) else {
-            problem(&mut out.problems, path, "serveur MCP qui n'est pas une table");
+            problem(
+                &mut out.problems,
+                path,
+                Said {
+                    fr: "serveur MCP qui n'est pas une table",
+                    en: "an MCP server is not a table",
+                }
+                .now(),
+            );
             continue;
         };
         let mut server = describe(name, &entry, origin);

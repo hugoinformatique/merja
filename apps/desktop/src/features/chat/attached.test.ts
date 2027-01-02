@@ -55,6 +55,16 @@ describe("fichiers joints d'un message", () => {
     expect(attached(`Fichier joint :\n${scan}`)).toEqual({ text: "", files: [plain("scan.pdf")] });
   });
 
+  it("lit aussi ce qu'un agent a écrit en anglais", () => {
+    const original = `${path("a.pdf")} (original, only if the text is not enough)`;
+    expect(attached(`Attached files:\n${path("a.pdf.md")}\n${original}`)).toEqual({
+      text: "",
+      files: [read("a.pdf")],
+    });
+    const scan = `${path("scan.pdf")} (no text to extract, open it as is)`;
+    expect(attached(`Attached file:\n${scan}`)).toEqual({ text: "", files: [plain("scan.pdf")] });
+  });
+
   it("laisse un fichier seul tel quel", () => {
     expect(attached(path("facture.pdf")).files).toEqual([plain("facture.pdf")]);
     expect(attached(path("facture.pdf.md")).files).toEqual([plain("facture.pdf.md")]);

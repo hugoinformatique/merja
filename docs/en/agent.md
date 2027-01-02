@@ -82,7 +82,7 @@ show the page. Each binary message is a piece of the stream. A port that `/v1/po
 
 `GET /v1/security` describes what protects the server, without administrator rights: a `null` value means that the agent
 cannot know. `POST /v1/security` opens a terminal where `sudo` runs the script
-[`apply.sh`](../../crates/merja-agent/src/security/apply.sh), the same one returned in the `script` field. The agent
+[`apply.sh`](../../crates/merja-agent/src/security/apply.sh), the same one returned in the `script` field, where each `⟦français¦english⟧` passage keeps only your language. The agent
 itself never becomes an administrator. `scripts/test-security.sh` applies this script to real, disposable Debian and
 Ubuntu systems.
 

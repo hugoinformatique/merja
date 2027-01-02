@@ -23,6 +23,7 @@ pub mod images;
 pub mod install;
 pub mod jobs;
 pub mod labels;
+pub mod language;
 pub mod launch;
 pub mod legacy;
 pub mod library;

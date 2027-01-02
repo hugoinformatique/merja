@@ -52,12 +52,13 @@ use crate::voice::Dictation;
 use crate::waits::{self, Waits};
 use crate::weight::Weights;
 use crate::{
-    aiconfig, dropbox, git, github, handover, history, legacy, library, needs, process, proofs,
-    recap, team, topic,
+    aiconfig, dropbox, git, github, handover, history, language, legacy, library, needs, process,
+    proofs, recap, team, topic,
 };
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
-const CAPABILITIES: [&str; 74] = [
+const CAPABILITIES: [&str; 75] = [
+    "language",
     "sessions",
     "sessions.reopen",
     "sessions.account",
@@ -203,6 +204,7 @@ pub fn build_id() -> std::io::Result<String> {
 
 impl App {
     pub async fn start(paths: Paths, mode: ServiceMode) -> std::io::Result<Arc<Self>> {
+        language::restore(&paths);
         let events = Events::default();
         let service = Service::new(mode, paths.clone());
         let tmux = Tmux::locate(&paths).await;

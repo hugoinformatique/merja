@@ -1,5 +1,6 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
+use crate::language::{Language, speaking};
 use std::io::Write;
 use std::os::unix::fs::{PermissionsExt, symlink};
 use std::path::{Path, PathBuf};
@@ -558,4 +559,17 @@ async fn a_plugin_disguised_as_a_skill_is_refused() {
     let commit = world.store.bank("me/bank").await.unwrap().commit;
     let refused = world.store.preview("me/bank", &commit, "skills/ruse").await;
     assert_eq!(refused.err().unwrap().code, "unsafe_skill");
+}
+
+/// Le champ servi reste `summary`, dans la langue de qui demande.
+#[test]
+fn the_catalog_summaries_follow_the_language() {
+    let catalog = catalog();
+    assert!(catalog.banks.iter().all(|bank| !bank.summary_en.is_empty()));
+    assert!(catalog.picks.iter().all(|pick| !pick.summary_en.is_empty()));
+    let pick = &catalog.picks[0];
+    let shown = |language| speaking(language, || pick.shown().summary);
+    assert_eq!(shown(Language::Fr), pick.pick.summary);
+    assert_eq!(shown(Language::En), pick.summary_en);
+    assert_ne!(shown(Language::En), shown(Language::Fr));
 }

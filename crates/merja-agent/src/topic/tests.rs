@@ -1,3 +1,4 @@
+use crate::language::{Language, speaking};
 use serde_json::json;
 
 use super::*;
@@ -59,14 +60,19 @@ fn only_the_user_closes_a_card_by_writing() {
 /// Lu à chaque tour : 120 tokens au plus, à 4 caractères l'un.
 #[test]
 fn the_tool_stays_small() {
-    let size = serde_json::to_string(&tool()).unwrap().chars().count();
-    assert!(size <= 480, "{size}");
-    // Avec les outils d'attente et les consignes, hors équipe : 600 tokens au plus.
-    let codex =
-        std::path::Path::new("/home/utilisateur-au-nom-long/.local/state/merja/bin/via-merja");
-    let own = serde_json::to_string(&waits::tools()).unwrap().chars().count();
-    let shown = serde_json::to_string(&captures::tool()).unwrap().chars().count();
-    let guide = waits::codex_guide(codex, captures::GUIDE).chars().count();
-    let total = size + own + shown + guide;
-    assert!(total <= 2_400, "{total}");
+    for language in [Language::Fr, Language::En] {
+        speaking(language, || {
+            let size = serde_json::to_string(&tool()).unwrap().chars().count();
+            assert!(size <= 480, "{size}");
+            // Avec les outils d'attente et les consignes, hors équipe : 600 tokens au plus.
+            let codex = std::path::Path::new(
+                "/home/utilisateur-au-nom-long/.local/state/merja/bin/via-merja",
+            );
+            let own = serde_json::to_string(&waits::tools()).unwrap().chars().count();
+            let shown = serde_json::to_string(&captures::tool()).unwrap().chars().count();
+            let guide = waits::codex_guide(codex, captures::GUIDE.now()).chars().count();
+            let total = size + own + shown + guide;
+            assert!(total <= 2_400, "{total}");
+        });
+    }
 }

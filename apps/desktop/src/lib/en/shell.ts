@@ -53,7 +53,7 @@ export const shell = {
     otherTool: "Another tool",
     active: "active",
     resumes: "Will resume by itself",
-    waiting: "needs an answer",
+    waiting: "needs you",
     waitingHint: "Needs your answer",
     waitingFor: {
       question: "Needs your answer to a question",

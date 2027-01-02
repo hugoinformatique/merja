@@ -205,7 +205,9 @@ function OfferRow({ offer, cores }: { offer: Offer; cores: number }) {
           <Facts of={text.specs(offer, cores)} />
           <small data-stock={offer.stock}>
             {text.stock[offer.stock]}
-            {offer.stock === "available" && offer.regions.length > 0 ? text.at(offer.regions) : ""}
+            {offer.stock === "available" && offer.regions.length > 0
+              ? text.at(offer.regions.map((city) => text.cities[city] ?? city))
+              : ""}
           </small>
         </span>
         <span>

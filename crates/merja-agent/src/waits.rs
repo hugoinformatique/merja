@@ -22,8 +22,10 @@ use crate::dropbox;
 use crate::error::{ApiError, ApiResult};
 use crate::events::Events;
 use crate::github::{self, PullChecks};
+use crate::language::Said;
 use crate::paths::Paths;
 use crate::present::Tool;
+use crate::say;
 use crate::sessions::Sessions;
 use crate::shortcmd;
 use crate::team;
@@ -45,7 +47,7 @@ const REFUSED_MS: i64 = 30_000;
 const NOTE_LIMIT: usize = 100;
 const LABEL_LIMIT: usize = 60;
 const FAILED_NAMED: usize = 5;
-const RESUME: &str = "Reprends où tu en étais.";
+const RESUME: Said = Said { fr: "Reprends où tu en étais.", en: "Pick up where you left off." };
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
@@ -124,7 +126,7 @@ pub(crate) fn clean(text: &str, limit: usize) -> String {
         .chars()
         .filter(|c| !hidden(*c))
         .map(|c| if c.is_control() { ' ' } else { c })
-        .map(|c| if matches!(c, '«' | '»') { '"' } else { c })
+        .map(|c| if matches!(c, '«' | '»' | '“' | '”') { '"' } else { c })
         .collect();
     let words = text.split_whitespace().collect::<Vec<_>>().join(" ");
     words.chars().take(limit).collect()
@@ -134,8 +136,14 @@ pub(crate) fn clean(text: &str, limit: usize) -> String {
 fn verdict(checks: &PullChecks) -> Option<String> {
     let number = checks.number;
     match checks.state {
-        PullState::Merged => return Some(format!("la PR {number} est fusionnée")),
-        PullState::Closed => return Some(format!("la PR {number} est fermée sans fusion")),
+        PullState::Merged => {
+            return Some(say!(fr: "la PR {number} est fusionnée", en: "PR {number} is merged"));
+        }
+        PullState::Closed => {
+            return Some(
+                say!(fr: "la PR {number} est fermée sans fusion", en: "PR {number} was closed without merging"),
+            );
+        }
         PullState::Open => {}
     }
     let running = checks.unfinished
@@ -148,16 +156,19 @@ fn verdict(checks: &PullChecks) -> Option<String> {
         .list
         .iter()
         .filter(|check| check.state == CheckState::Failed)
-        .map(|check| format!("« {} »", clean(&check.name, LABEL_LIMIT)))
+        .map(|check| say!(fr: "« {} »", en: "“{}”", clean(&check.name, LABEL_LIMIT)))
         .collect();
-    let start = format!("contrôles de la PR {number} terminés");
+    let start =
+        say!(fr: "contrôles de la PR {number} terminés", en: "checks for PR {number} finished");
     Some(match failed.len() {
         // La liste est bornée : l'état d'ensemble peut en savoir plus.
-        0 if checks.overall == Some(CheckState::Failed) => format!("{start}, avec des échecs"),
-        0 => format!("{start}, sans échec"),
+        0 if checks.overall == Some(CheckState::Failed) => {
+            say!(fr: "{start}, avec des échecs", en: "{start}, with failures")
+        }
+        0 => say!(fr: "{start}, sans échec", en: "{start}, none failed"),
         count => {
             let named = failed.iter().take(FAILED_NAMED).cloned().collect::<Vec<_>>().join(", ");
-            format!("{start}, {count} en échec : {named}")
+            say!(fr: "{start}, {count} en échec : {named}", en: "{start}, {count} failed: {named}")
         }
     })
 }
@@ -169,17 +180,29 @@ fn checks_interval(age_ms: i64) -> i64 {
 fn expired(stored: &Stored) -> String {
     let target = &stored.wait.target;
     let what = match stored.what {
-        What::Checks { .. } => format!("les contrôles de la PR {target} ne sont pas terminés"),
-        What::Port { .. } => format!("le port {target} ne répond toujours pas"),
-        What::Session { .. } => format!("« {target} » n'a pas fini"),
-        What::Command { .. } => format!("la commande « {target} » n'a pas fini"),
+        What::Checks { .. } => {
+            say!(fr: "les contrôles de la PR {target} ne sont pas terminés", en: "checks for PR {target} are not finished")
+        }
+        What::Port { .. } => {
+            say!(fr: "le port {target} ne répond toujours pas", en: "port {target} still does not answer")
+        }
+        What::Session { .. } => {
+            say!(fr: "« {target} » n'a pas fini", en: "“{target}” has not finished")
+        }
+        What::Command { .. } => {
+            say!(fr: "la commande « {target} » n'a pas fini", en: "command “{target}” has not finished")
+        }
     };
-    format!("délai dépassé, {what}")
+    say!(fr: "délai dépassé, {what}", en: "time limit reached, {what}")
 }
 
 fn notice(stored: &Stored, result: &str) -> String {
-    let note = stored.wait.note.as_ref().map(|note| format!(" (note : « {note} »)"));
-    format!("{result}{}. {RESUME}", note.unwrap_or_default())
+    let note = stored
+        .wait
+        .note
+        .as_ref()
+        .map(|note| say!(fr: " (note : « {note} »)", en: " (note: “{note}”)"));
+    format!("{result}{}. {}", note.unwrap_or_default(), RESUME.now())
 }
 
 async fn answers(port: u16) -> bool {
@@ -189,13 +212,15 @@ async fn answers(port: u16) -> bool {
 
 /// Ce qu'une session est devenue. `None` : elle a encore à faire.
 fn finished(target: Option<&Session>, name: &str) -> Option<(String, i64)> {
-    let Some(session) = target else { return Some((format!("« {name} » a été fermée"), 0)) };
+    let Some(session) = target else {
+        return Some((say!(fr: "« {name} » a été fermée", en: "“{name}” was closed"), 0));
+    };
     if session.state == SessionState::Interrupted {
-        return Some((format!("« {name} » est interrompue"), 0));
+        return Some((say!(fr: "« {name} » est interrompue", en: "“{name}” is interrupted"), 0));
     }
     let rest = team::rest(session, session.tool_left)?;
     let rest = if session.tool_left { 0 } else { rest };
-    Some((format!("« {name} » a fini"), rest))
+    Some((say!(fr: "« {name} » a fini", en: "“{name}” has finished"), rest))
 }
 
 /// Dossiers où un lancement de `via-merja` a pu écrire.
@@ -224,8 +249,9 @@ fn ended(folders: &[PathBuf], run: &str, label: &str) -> Option<String> {
     let (folder, content) = run_file(folders, run, "end")?;
     let End { code, seconds } = serde_json::from_slice(&content).ok()?;
     let log = folder.join(format!("{run}.log"));
-    Some(format!(
-        "la commande « {label} » est terminée (code {code}, {seconds} s), journal : {}",
+    Some(say!(
+        fr: "la commande « {label} » est terminée (code {code}, {seconds} s), journal : {}",
+        en: "command “{label}” is done (code {code}, {seconds} s), log: {}",
         log.display()
     ))
 }
@@ -338,7 +364,9 @@ impl Waits {
                 let port = target.parse().ok().filter(|port| *port > 0);
                 let port: u16 =
                     port.ok_or_else(|| target_invalid("a port number is expected, such as 3000"))?;
-                let result = answers(port).await.then(|| format!("le port {port} répond"));
+                let result = answers(port)
+                    .await
+                    .then(|| say!(fr: "le port {port} répond", en: "port {port} answers"));
                 Ok((What::Port { port }, port.to_string(), result))
             }
             WaitEvent::Session => {
@@ -468,12 +496,15 @@ impl Waits {
 
 fn answer_text(app_reply: &WaitAnswer) -> String {
     match (&app_reply.wait, &app_reply.result) {
-        (Some(wait), _) => format!(
-            "Attente {} enregistrée pour {} min. Finis ton tour : Merja t'écrira.",
+        (Some(wait), _) => say!(
+            fr: "Attente {} enregistrée pour {} min. Finis ton tour : Merja t'écrira.",
+            en: "Wait {} saved for {} min. End your turn: Merja will write to you.",
             wait.id,
             (wait.until_ms - wait.created_at_ms) / MINUTE_MS
         ),
-        (None, result) => format!("Déjà fait : {}.", result.as_deref().unwrap_or_default()),
+        (None, result) => {
+            say!(fr: "Déjà fait : {}.", en: "Already done: {}.", result.as_deref().unwrap_or_default())
+        }
     }
 }
 
@@ -484,9 +515,10 @@ pub async fn order(app: &App, session: &str, order: Order) -> Reply {
             let request = AddWait { event, target, minutes, note: None };
             app.waits.add(app, session, request).await.map(|answer| answer_text(&answer))
         }
-        Order::Cancel { id } => {
-            app.waits.cancel(&app.sessions, session, &id).map(|_| "Attente annulée.".to_owned())
-        }
+        Order::Cancel { id } => app
+            .waits
+            .cancel(&app.sessions, session, &id)
+            .map(|_| Said { fr: "Attente annulée.", en: "Wait canceled." }.now().to_owned()),
         Order::Topic { title, request } => {
             app.topics.propose(app, session, &title, &request).await.map(str::to_owned)
         }
@@ -499,13 +531,40 @@ pub async fn order(app: &App, session: &str, order: Order) -> Reply {
 
 fn refusal(error: &ApiError) -> String {
     match error.code {
-        "github_tool_missing" => "gh n'est pas installé sur ce serveur.".to_owned(),
-        "github_signed_out" => "gh n'est pas connecté à GitHub.".to_owned(),
-        "not_on_github" => "Ce dossier n'a pas de dépôt sur GitHub.".to_owned(),
-        "waits_full" => "Déjà 10 attentes : annules-en une.".to_owned(),
-        "pull_not_found" => "Aucune PR de ce numéro dans ce dépôt.".to_owned(),
-        "session_not_found" => "Aucune session de ce nom.".to_owned(),
-        _ => format!("Refusé : {error}"),
+        "github_tool_missing" => Said {
+            fr: "gh n'est pas installé sur ce serveur.",
+            en: "gh is not installed on this server.",
+        }
+        .now()
+        .to_owned(),
+        "github_signed_out" => {
+            Said { fr: "gh n'est pas connecté à GitHub.", en: "gh is not signed in to GitHub." }
+                .now()
+                .to_owned()
+        }
+        "not_on_github" => Said {
+            fr: "Ce dossier n'a pas de dépôt sur GitHub.",
+            en: "This folder has no repository on GitHub.",
+        }
+        .now()
+        .to_owned(),
+        "waits_full" => {
+            Said { fr: "Déjà 10 attentes : annules-en une.", en: "Already 10 waits: cancel one." }
+                .now()
+                .to_owned()
+        }
+        "pull_not_found" => Said {
+            fr: "Aucune PR de ce numéro dans ce dépôt.",
+            en: "No PR with this number in this repository.",
+        }
+        .now()
+        .to_owned(),
+        "session_not_found" => {
+            Said { fr: "Aucune session de ce nom.", en: "No session with this name." }
+                .now()
+                .to_owned()
+        }
+        _ => say!(fr: "Refusé : {error}", en: "Refused: {error}"),
     }
 }
 
@@ -516,33 +575,40 @@ pub fn tools() -> Vec<Value> {
     vec![
         json!({
             "name": "notify_when",
-            "description": "Merja t'écrit quand c'est fini, au lieu de vérifier en boucle.",
+            "description": Said { fr: "Merja t'écrit quand c'est fini, au lieu de vérifier en boucle.", en: "Merja writes to you when it is done, so never poll." }.now(),
             "inputSchema": { "type": "object", "required": ["event", "target"], "properties": {
                 "event": { "enum": ["checks", "port", "session", "command"] },
-                "target": { "type": "string", "description": "PR, port, nom de session ou run" },
+                "target": { "type": "string", "description": Said { fr: "PR, port, nom de session ou run", en: "PR, port, session name or run" }.now() },
                 "minutes": { "type": "integer" },
             } },
         }),
         json!({
             "name": "cancel_notice",
-            "description": "Annule une attente.",
+            "description": Said { fr: "Annule une attente.", en: "Cancels a wait." }.now(),
             "inputSchema": { "type": "object", "required": ["id"], "properties": { "id": text } },
         }),
     ]
 }
 
 /// Consignes du serveur MCP.
-pub const GUIDE: &str = "Pour attendre, jamais de boucle ni de sleep : appelle notify_when, puis finis \
-    ton tour. Merja t'écrit quand c'est prêt.";
+pub const GUIDE: Said = Said {
+    fr: "Pour attendre, jamais de boucle ni de sleep : appelle notify_when, puis finis \
+    ton tour. Merja t'écrit quand c'est prêt.",
+    en: "To wait, never loop or sleep: call notify_when, then end your turn. Merja writes to you when it \
+        is ready.",
+};
 
 /// Les mêmes pour Codex, qui n'en montre que les 250 premiers caractères au modèle. `command` : chemin
 /// de `via-merja`, qu'il n'a pas dans son PATH. `more` : une consigne d'une ligne, ou rien.
 #[must_use]
 pub fn codex_guide(command: &Path, more: &str) -> String {
-    format!(
-        "Pour attendre, ni boucle ni sleep : notify_when, puis finis ton tour, Merja t'écrira. {more}\
-         Tests, build ou commande longue : passe par `{} commande args`, sortie abrégée (`--later` \
-         avant la commande : Merja t'écrit à la fin).",
+    say!(
+        fr: "Pour attendre, ni boucle ni sleep : notify_when, puis finis ton tour, Merja t'écrira. {more}\
+             Tests, build ou commande longue : passe par `{} commande args`, sortie abrégée (`--later` \
+             avant la commande : Merja t'écrit à la fin).",
+        en: "To wait, no loop or sleep: notify_when, then end your turn, Merja will write. {more}\
+             Tests, build or long command: run it with `{} command args`, short output (`--later` \
+             before the command: Merja writes when it ends).",
         command.display()
     )
 }
@@ -571,7 +637,11 @@ pub async fn call(
         }
         _ => return None,
     };
-    let Some(request) = request else { return Some(Err("Arguments incomplets.".to_owned())) };
+    let Some(request) = request else {
+        return Some(Err(Said { fr: "Arguments incomplets.", en: "Missing arguments." }
+            .now()
+            .to_owned()));
+    };
     let reply = order(app, session, request).await;
     Some(if reply.ok { Ok(reply.text) } else { Err(reply.text) })
 }
@@ -613,7 +683,12 @@ fn receive(app: &Arc<App>) {
                 let read = content.and_then(|content| serde_json::from_slice(&content).ok());
                 let reply = match read {
                     Some(request) => order(&app, &session, request).await,
-                    None => Reply { ok: false, text: "Demande illisible.".to_owned() },
+                    None => Reply {
+                        ok: false,
+                        text: Said { fr: "Demande illisible.", en: "Unreadable request." }
+                            .now()
+                            .to_owned(),
+                    },
                 };
                 let Ok(reply) = serde_json::to_vec(&reply) else { return };
                 let _ = dropbox::put(&folder, &format!("{stem}.rep"), &reply);
@@ -659,7 +734,9 @@ async fn look(app: &Arc<App>, seen: &mut Seen) {
                 let last = seen.ports.entry(id.clone()).or_insert(now);
                 if now - *last >= PORT_EVERY_MS {
                     *last = now;
-                    answers(*port).await.then(|| format!("le port {port} répond"))
+                    answers(*port)
+                        .await
+                        .then(|| say!(fr: "le port {port} répond", en: "port {port} answers"))
                 } else {
                     None
                 }

@@ -12,7 +12,7 @@ use serde_json::Value;
 
 use crate::captures;
 use crate::paths::Paths;
-use crate::team::NOTICE;
+use crate::team::is_notice;
 use crate::usage::current_session;
 use crate::util::random_hex;
 
@@ -45,7 +45,7 @@ impl HookCall {
         let prompt = self.input["prompt"].as_str().unwrap_or_default().trim_start();
         self.input["hook_event_name"] == "UserPromptSubmit"
             && self.input["agent_id"].is_null()
-            && !(prompt.is_empty() || prompt.starts_with('/') || prompt.starts_with(NOTICE))
+            && !(prompt.is_empty() || prompt.starts_with('/') || is_notice(prompt))
     }
 }
 
@@ -57,6 +57,8 @@ pub fn run() {
     }
     let Ok(paths) = Paths::from_env() else { return };
     let Some(session) = current_session(&paths) else { return };
+    // Ce processus n'est pas l'agent : ce qu'il écrit suit la langue notée par lui.
+    crate::language::restore(&paths);
     let Ok(input) = serde_json::from_slice::<Value>(&input) else { return };
     match input["hook_event_name"].as_str() {
         // Réglé ici, sans l'agent : une image ne fait pas le détour, et rien d'autre ne l'intéresse.

@@ -21,6 +21,7 @@ use crate::chat::Position;
 use crate::error::{ApiError, ApiResult};
 use crate::events::Events;
 use crate::git;
+use crate::language::Said;
 use crate::paths::Paths;
 use crate::present::Tool;
 use crate::sessions::Sessions;
@@ -29,15 +30,29 @@ use crate::util::{create_private_dir, now_ms, read_json, write_json};
 
 /// Première ligne d'une reprise, à relire avec le reste : sans elle, l'outil qui la reçoit commente
 /// le texte au lieu de se mettre au travail.
-const BY_AGENT: &str =
-    "Reprends ce travail, commencé dans une autre conversation, à partir de « Reste à faire ».";
-const BY_MERJA: &str = "Reprends ce travail, commencé dans une autre conversation. Vérifie d'abord où il en est dans le dossier.";
+const BY_AGENT: Said = Said {
+    fr: "Reprends ce travail, commencé dans une autre conversation, à partir de « Reste à faire ».",
+    en: "Resume this work, started in another conversation, from “Remaining”.",
+};
+const BY_MERJA: Said = Said {
+    fr: "Reprends ce travail, commencé dans une autre conversation. Vérifie d'abord où il en est dans le dossier.",
+    en: "Resume this work, started in another conversation. First check where it stands in the folder.",
+};
 /// Début de la demande, qui la fait retrouver dans le fil.
-pub(crate) const MARK: &str = "Merja : écris la reprise de cette conversation";
-const REQUEST: &str = "Merja : écris la reprise de cette conversation, pour quelqu'un qui ne l'a pas lue. \
+pub(crate) const MARK: Said = Said {
+    fr: "Merja : écris la reprise de cette conversation",
+    en: "Merja: write the recap of this conversation",
+};
+const REQUEST: Said = Said {
+    fr: "Merja : écris la reprise de cette conversation, pour quelqu'un qui ne l'a pas lue. \
 Rubriques, en omettant les vides : But, Décisions, Fait, Reste à faire, Fichiers, Pièges, Contrôles. \
 600 mots au plus. Ni secret, ni jeton, ni mot de passe. N'utilise aucun outil et ne modifie rien. \
-Réponds par la reprise seule.";
+Réponds par la reprise seule.",
+    en: "Merja: write the recap of this conversation, for someone who has not read it. \
+Sections, leaving out empty ones: Goal, Decisions, Done, Remaining, Files, Pitfalls, Checks. \
+600 words at most. No secret, token or password. Use no tool and change nothing. \
+Reply with the recap only.",
+};
 const TICK: Duration = Duration::from_millis(500);
 /// Temps laissé à l'outil, compté à partir de l'envoi et non de la mise en file.
 const LIMIT_MS: i64 = 3 * 60_000;
@@ -106,7 +121,7 @@ struct Answer {
 
 fn answer_in(items: &[ChatItem], asked_ms: i64) -> Option<Answer> {
     let asked = items.iter().rposition(|item| {
-        matches!(&item.content, ChatContent::User { text, .. } if text.contains(MARK))
+        matches!(&item.content, ChatContent::User { text, .. } if MARK.all().iter().any(|mark| text.contains(mark)))
             && item.at_ms.is_none_or(|at| at >= asked_ms - SKEW_MS)
     })?;
     let mut said: Vec<&str> = Vec::new();
@@ -172,7 +187,7 @@ impl Parts {
                     if !said.is_empty() {
                         answer = std::mem::take(&mut said);
                     }
-                    ours = text.starts_with(team::NOTICE);
+                    ours = team::is_notice(text);
                     if !ours && !text.trim().is_empty() {
                         asked.push(plain(text, MAX_ASKED));
                     }
@@ -211,13 +226,19 @@ impl Parts {
         let list = |lines: &[String]| {
             lines.iter().map(|line| format!("- {line}")).collect::<Vec<_>>().join("\n")
         };
-        part("Première demande", self.first.unwrap_or_default());
-        part("Dernières demandes", list(&self.last));
-        part("Dernière réponse", self.answer.unwrap_or_default());
-        part("Fichiers modifiés", list(&self.files));
-        part("Dossier", self.folder);
-        part("Branche", self.branch.unwrap_or_default());
-        plain(&format!("{BY_MERJA}\n\n{}", parts.join("\n\n")), MAX_TEXT)
+        part(
+            Said { fr: "Première demande", en: "First request" }.now(),
+            self.first.unwrap_or_default(),
+        );
+        part(Said { fr: "Dernières demandes", en: "Latest requests" }.now(), list(&self.last));
+        part(
+            Said { fr: "Dernière réponse", en: "Last reply" }.now(),
+            self.answer.unwrap_or_default(),
+        );
+        part(Said { fr: "Fichiers modifiés", en: "Changed files" }.now(), list(&self.files));
+        part(Said { fr: "Dossier", en: "Folder" }.now(), self.folder);
+        part(Said { fr: "Branche", en: "Branch" }.now(), self.branch.unwrap_or_default());
+        plain(&format!("{}\n\n{}", BY_MERJA.now(), parts.join("\n\n")), MAX_TEXT)
     }
 }
 
@@ -336,7 +357,7 @@ impl Recaps {
                     return Ok(one.recap.clone());
                 }
                 let asked_ms = now_ms();
-                app.queue.ask_recap(app, id, REQUEST).ok().map(|item| {
+                app.queue.ask_recap(app, id, REQUEST.now()).ok().map(|item| {
                     let recap = Recap {
                         state: RecapState::Writing,
                         source: Some(RecapSource::Agent),
@@ -472,7 +493,7 @@ impl Recaps {
                         return;
                     };
                     one.recap.state = RecapState::Ready;
-                    one.recap.text = Some(format!("{BY_AGENT}\n\n{text}"));
+                    one.recap.text = Some(format!("{}\n\n{text}", BY_AGENT.now()));
                     one.recap.created_at_ms = Some(now);
                     self.save(&list);
                 }

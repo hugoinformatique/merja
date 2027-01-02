@@ -1,3 +1,4 @@
+use crate::language::{Language, speaking};
 use merja_protocol::pulls::PullCheck;
 
 use super::*;
@@ -117,13 +118,19 @@ fn an_order_never_names_its_session() {
 /// caractères l'un. Aucun n'exécute quoi que ce soit.
 #[test]
 fn the_tools_stay_small_and_run_nothing() {
+    for language in [Language::Fr, Language::En] {
+        speaking(language, check_the_tools);
+    }
+}
+
+fn check_the_tools() {
     let tools = tools();
     let names: Vec<&str> = tools.iter().map(|tool| tool["name"].as_str().unwrap()).collect();
     assert_eq!(names, ["notify_when", "cancel_notice"]);
     let tools_size = serde_json::to_string(&tools).unwrap().chars().count();
     let codex = Path::new("/home/utilisateur-au-nom-long/.local/state/merja/bin/via-merja");
-    let for_codex = codex_guide(codex, crate::captures::GUIDE);
-    for guide in [GUIDE, &for_codex] {
+    let for_codex = codex_guide(codex, crate::captures::GUIDE.now());
+    for guide in [GUIDE.now(), &for_codex] {
         let size = tools_size + guide.chars().count();
         assert!(size < 1_200, "{size}");
     }
@@ -135,18 +142,32 @@ fn the_tools_stay_small_and_run_nothing() {
     let taken: Vec<&String> =
         tools[0]["inputSchema"]["properties"].as_object().unwrap().keys().collect();
     assert_eq!(taken, ["event", "target", "minutes"]);
-    assert!(!GUIDE.contains("via-merja"), "Claude sait déjà attendre une commande");
+    assert!(!GUIDE.now().contains("via-merja"), "Claude sait déjà attendre une commande");
     // Les notes de Gemini et Vibe : courtes, et jamais montrées, même à deux.
-    let topic = crate::chat::TOPIC_NOTE;
+    let topic = crate::chat::TOPIC_NOTE.now();
     assert!(topic.chars().count() <= 320, "{}", topic.chars().count());
-    let tool = crate::chat::TOPIC_TOOL;
+    let tool = crate::chat::TOPIC_TOOL.now();
     assert!(tool.chars().count() <= 320, "{}", tool.chars().count());
     assert_eq!(crate::chat::unnoted(&format!("Ajoute un essai\n{tool}")), "Ajoute un essai");
-    for note in [crate::chat::NOTE, crate::chat::FREE_NOTE] {
+    for note in [crate::chat::NOTE.now(), crate::chat::FREE_NOTE.now()] {
         assert!(note.chars().count() <= 240, "{}", note.chars().count());
         for joined in [note.to_owned(), topic.to_owned(), format!("{note}\n{topic}")] {
             let sent = format!("Ajoute un essai\n{joined}");
             assert_eq!(crate::chat::unnoted(&sent), "Ajoute un essai");
+        }
+    }
+}
+
+/// Une conversation garde les notes du jour : elles sont retirées quelle que soit la langue d'aujourd'hui.
+#[test]
+fn notes_of_the_other_language_are_still_removed() {
+    use crate::chat::{FREE_NOTE, NOTE, TOPIC_NOTE, TOPIC_TOOL, unnoted};
+    for note in [NOTE, FREE_NOTE, TOPIC_NOTE, TOPIC_TOOL] {
+        for language in [Language::Fr, Language::En] {
+            let read = speaking(language, || {
+                note.all().map(|said| unnoted(&format!("Add a test\n{said}")).to_owned())
+            });
+            assert_eq!(read, ["Add a test", "Add a test"]);
         }
     }
 }

@@ -12,6 +12,7 @@ use futures_util::future::join_all;
 use merja_protocol::assistants::Assistant;
 use serde::Deserialize;
 
+use crate::language;
 use crate::tools::{self, Found, Plan};
 
 const NPM_INSTALL: &str = include_str!("install.sh");
@@ -89,7 +90,7 @@ impl Entry {
             // Sans `pipefail`, un téléchargement raté passerait pour une réussite.
             Install::Script(script) => (format!("set -o pipefail; {script}"), script.clone()),
             Install::Npm(package) => {
-                (NPM_INSTALL.to_owned(), format!("npm install -g {package}@latest"))
+                (language::script(NPM_INSTALL), format!("npm install -g {package}@latest"))
             }
         };
         let mut args = vec!["-c".to_owned(), script, "merja".to_owned()];
@@ -200,6 +201,7 @@ pub async fn list(home: &Path, versions: &Versions) -> Vec<Assistant> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::language::{Language, speaking};
     use std::collections::HashSet;
     use std::os::unix::fs::PermissionsExt;
 
@@ -310,5 +312,15 @@ mod tests {
         let (old, ()) = tokio::join!(versions.read(&path), update);
         assert_eq!(old.as_deref(), Some("1.0.0"));
         assert_eq!(versions.read(&path).await.as_deref(), Some("1.1.0"));
+    }
+
+    #[test]
+    fn the_npm_script_is_valid_in_both_languages() {
+        for language in [Language::Fr, Language::En] {
+            let script = speaking(language, || crate::language::script(NPM_INSTALL));
+            assert!(!script.contains(['⟦', '¦', '⟧']));
+            let mut command = std::process::Command::new("sh");
+            assert!(command.args(["-n", "-c", &script]).status().unwrap().success());
+        }
     }
 }
