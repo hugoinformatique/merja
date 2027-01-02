@@ -239,6 +239,8 @@ export const shell = {
     title: "Réglages",
     appearance: "Apparence",
     appearances: { system: on("Comme le Mac", "Comme Windows"), light: "Clair", dark: "Sombre" },
+    language: "Langue",
+    likeSystem: on("Comme le Mac", "Comme Windows"),
     server: "Serveur",
     serverName: "Nom affiché",
     address: "Adresse",

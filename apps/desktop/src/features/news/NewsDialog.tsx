@@ -4,10 +4,11 @@ import { Button, Dialog, Disclosure } from "@/ui";
 import css from "./news.module.css";
 import { older, RELEASES, type Item, type News, type Release } from "./notes";
 import { destination, type Places } from "./open";
+import { locale } from "@/lib/language";
 
 const text = t.news;
 
-const day = new Intl.DateTimeFormat("fr-FR", {
+const day = new Intl.DateTimeFormat(locale(), {
   day: "numeric",
   month: "long",
   year: "numeric",

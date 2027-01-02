@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-query";
 import { useSyncExternalStore } from "react";
 import type { AppState, Job, Schemas } from "./api";
+import { leave } from "./kept";
 import { call, transport, type CoreEvent, type Failure, type LinkStatus } from "./transport";
 
 type Topic = Schemas["Topic"];
@@ -113,6 +114,9 @@ export function handle(event: CoreEvent): void {
   if (event.type === "link") {
     links.set({ ...links.get(), [event.server]: event.status });
     if (event.status.state === "online") chatChanged(event.server);
+  } else if (event.type === "language") {
+    leave();
+    location.reload();
   } else if (event.type === "agent") {
     const change = event.event;
     if (change.type === "job") {

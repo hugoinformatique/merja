@@ -7,6 +7,7 @@ import { assistants } from "./assistants";
 import { chat } from "./chat";
 import { config } from "./config";
 import { effort, effortFailures } from "./effort";
+import { format } from "./format";
 import { library } from "./library";
 import { news } from "./news";
 import { panel } from "./panel";
@@ -706,6 +707,7 @@ const failures: Record<string, { what: string; fix: string }> = {
 };
 
 export const fr = {
+  format,
   routines,
   prompts,
   today,
@@ -731,6 +733,8 @@ export const fr = {
     later: "Plus tard",
     loading: "Chargement",
     unavailable: "indisponible",
+    /** Touches nommées sur un clavier de PC. Le Mac montre ses symboles. */
+    keys: { shift: "Maj", enter: "Entrée", esc: "Échap" },
     megabytes: (bytes: number) => `${Math.round(bytes / 1_048_576)} Mo`,
   },
 

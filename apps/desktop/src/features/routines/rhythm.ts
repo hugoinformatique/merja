@@ -1,6 +1,7 @@
 /** Le rythme d'une tâche en toutes lettres, et le calcul de son prochain passage sur cet appareil. */
 import type { Schemas } from "@/lib/api";
 import { t } from "@/lib/text";
+import { locale } from "@/lib/language";
 
 type Rhythm = Schemas["Rhythm"];
 type Weekday = Schemas["Weekday"];
@@ -25,8 +26,8 @@ export const hourOf = (at: number): string => {
   return `${two(date.getHours())}:${two(date.getMinutes())}`;
 };
 
-const month = new Intl.DateTimeFormat("fr-FR", { month: "long" });
-const weekday = new Intl.DateTimeFormat("fr-FR", { weekday: "long" });
+const month = new Intl.DateTimeFormat(locale(), { month: "long" });
+const weekday = new Intl.DateTimeFormat(locale(), { weekday: "long" });
 const midnight = (at: number) => new Date(at).setHours(0, 0, 0, 0);
 
 /** « 3 janvier », « 1er mars 2028 ». */

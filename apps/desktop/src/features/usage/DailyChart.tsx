@@ -3,10 +3,11 @@ import { count } from "@/lib/format";
 import { t } from "@/lib/text";
 import { parseDay, weight, type Tokens } from "./data";
 import css from "./usage.module.css";
+import { locale } from "@/lib/language";
 
 const text = t.usage;
-const long = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" });
-const short = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" });
+const long = new Intl.DateTimeFormat(locale(), { weekday: "long", day: "numeric", month: "long" });
+const short = new Intl.DateTimeFormat(locale(), { day: "numeric", month: "short" });
 const PARTS = [
   ["input", text.input],
   ["output", text.output],

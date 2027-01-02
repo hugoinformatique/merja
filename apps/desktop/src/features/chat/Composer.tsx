@@ -27,6 +27,7 @@ import { useCan } from "@/app/data";
 import type { ChatCommand } from "@/lib/api";
 import { weight } from "@/lib/format";
 import { useAction, useLink } from "@/lib/server";
+import { hold, kept } from "@/lib/kept";
 import { t } from "@/lib/text";
 import { Button, FailureNotice, IconButton, Spinner } from "@/ui";
 import { claimFocus } from "@/ui/focus";
@@ -39,9 +40,11 @@ import { Waits, type Watching } from "./Waits";
 const text = t.chat.composer;
 const TALLEST = 200;
 const LISTED = 60;
+const DRAFTS = "merja:drafts";
 
-/** Brouillons et messages passés, le temps de la fenêtre. */
-const drafts = new Map<string, string>();
+/** Brouillons et messages passés, le temps de la fenêtre. Un changement de langue la recharge : ils y survivent. */
+const drafts = new Map<string, string>(kept(DRAFTS));
+hold(DRAFTS, () => drafts);
 const listeners = new Set<() => void>();
 const past = new Map<string, string[]>();
 

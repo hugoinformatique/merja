@@ -6,9 +6,10 @@ import { t } from "@/lib/text";
 import { level, weight } from "./data";
 import { Meter } from "./Meter";
 import css from "./usage.module.css";
+import { locale } from "@/lib/language";
 
 const text = t.usage;
-const money = new Intl.NumberFormat("fr-FR", {
+const money = new Intl.NumberFormat(locale(), {
   style: "currency",
   currency: "USD",
   currencyDisplay: "narrowSymbol",

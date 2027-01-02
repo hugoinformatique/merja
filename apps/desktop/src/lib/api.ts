@@ -1,3 +1,4 @@
+import type { Language, Spoken } from "./language";
 import type { components } from "./openapi";
 import type { SetupState, Via } from "./transport";
 
@@ -68,6 +69,9 @@ export interface AppState {
   version: string;
   device: string;
   appearance: Appearance;
+  /** Le choix des réglages, puis la langue réellement affichée. */
+  language: Language;
+  spoken: Spoken;
   /** Installer les nouvelles versions de l'app sans demander. */
   auto_update: boolean;
   sounds: Sounds;

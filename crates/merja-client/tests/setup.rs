@@ -48,6 +48,8 @@ impl App {
             web: Web::Folder(vps::root().join("crates/merja-client/dev/reponses")),
             emit: Arc::new(move |event| sink.lock().unwrap().push(event)),
             appear: Arc::new(move |appearance| window.lock().unwrap().push(appearance)),
+            locale: "fr-FR".into(),
+            speak: Arc::new(|_| ()),
             pulse: Arc::new(|_| ()),
             play: Arc::new(|_| ()),
         };
@@ -686,4 +688,23 @@ async fn the_chosen_appearance_reaches_the_window_and_survives_a_restart() {
     let app = App::open(app.dir, app.secrets);
     assert_eq!(*app.shown.lock().unwrap(), [Appearance::Dark]);
     assert_eq!(app.call("state", json!({})).await["appearance"], "dark");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn the_language_follows_the_system_then_the_choice_and_survives_a_restart() {
+    let app = App::new();
+    let state = app.call("state", json!({})).await;
+    assert_eq!((&state["language"], &state["spoken"]), (&json!("system"), &json!("fr")));
+
+    // La langue du système, choisie à la main : rien ne change à l'écran, les fenêtres ne sont pas rechargées.
+    app.call("language", json!({ "language": "fr" })).await;
+    assert!(!app.events.lock().unwrap().iter().any(|event| event["type"] == "language"));
+
+    app.call("language", json!({ "language": "en" })).await;
+    let told = json!({ "type": "language", "spoken": "en" });
+    assert!(app.events.lock().unwrap().contains(&told));
+
+    let app = App::open(app.dir, app.secrets);
+    let state = app.call("state", json!({})).await;
+    assert_eq!((&state["language"], &state["spoken"]), (&json!("en"), &json!("en")));
 }

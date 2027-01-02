@@ -1,6 +1,7 @@
 import { isoDay } from "@/features/routines/rhythm";
+import { locale } from "@/lib/language";
 
-const long = new Intl.DateTimeFormat("fr-FR", { weekday: "long", month: "long" });
+const long = new Intl.DateTimeFormat(locale(), { weekday: "long", month: "long" });
 
 /** Midi : un changement d'heure ne fait pas sauter de jour. */
 const noon = (day: string) => new Date(`${day}T12:00`);

@@ -27,6 +27,7 @@ use crate::facts::{self, Facts};
 use crate::failure::{Failure, Outcome};
 use crate::forward::{Dial, Forwards};
 use crate::install::{self, Agents};
+use crate::language::{Language, Spoken};
 use crate::link::{Guard, Link, Status, Via};
 use crate::network;
 use crate::offers;
@@ -44,6 +45,7 @@ use crate::{keys, preference, verify};
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 const APPEARANCE: &str = "appearance.json";
 const AUTO_UPDATE: &str = "auto-update.json";
+const LANGUAGE: &str = "language.json";
 /// Dernière version dont les nouveautés ont été montrées.
 const SEEN_VERSION: &str = "seen-version.json";
 const SOUNDS: &str = "sounds.json";
@@ -71,6 +73,10 @@ pub struct Host {
     pub web: Web,
     /// Applique l'apparence à la fenêtre : au démarrage, puis à chaque changement.
     pub appear: Arc<dyn Fn(Appearance) + Send + Sync>,
+    /// Langue du système, telle qu'il la donne : « fr-FR ».
+    pub locale: String,
+    /// Écrit dans cette langue ce que la coque affiche elle-même, ses menus : à chaque changement.
+    pub speak: Arc<dyn Fn(Spoken) + Send + Sync>,
     /// Montre ce que font les agents, à chaque changement.
     pub pulse: Arc<dyn Fn(Pulse) + Send + Sync>,
     pub play: Arc<dyn Fn(Cue) + Send + Sync>,
@@ -204,6 +210,11 @@ struct Appear {
 }
 
 #[derive(Deserialize)]
+struct Speak {
+    language: Language,
+}
+
+#[derive(Deserialize)]
 struct Hear {
     sounds: Sounds,
 }
@@ -269,6 +280,15 @@ impl Core {
         }))
     }
 
+    fn language(&self) -> Language {
+        preference::load(&self.host.data.join(LANGUAGE))
+    }
+
+    /// Langue affichée, connue dès l'ouverture : la coque en a besoin pour ses menus.
+    pub fn spoken(&self) -> Spoken {
+        self.language().spoken(&self.host.locale)
+    }
+
     /// Exécute une commande de l'interface.
     pub async fn dispatch(self: &Arc<Self>, name: &str, value: Value) -> Outcome<Value> {
         match name {
@@ -277,6 +297,8 @@ impl Core {
                 "version": VERSION,
                 "device": self.host.device,
                 "appearance": preference::load::<Appearance>(&self.host.data.join(APPEARANCE)),
+                "language": self.language(),
+                "spoken": self.spoken(),
                 "sounds": self.sounds(),
                 "auto_update": preference::load::<bool>(&self.host.data.join(AUTO_UPDATE)),
                 "seen_version": preference::load::<Option<String>>(&self.host.data.join(SEEN_VERSION)),
@@ -285,6 +307,18 @@ impl Core {
                 let Appear { appearance } = args(value)?;
                 preference::save(&self.host.data.join(APPEARANCE), &appearance)?;
                 (self.host.appear)(appearance);
+                Ok(Value::Null)
+            }
+            "language" => {
+                let Speak { language } = args(value)?;
+                let before = self.spoken();
+                preference::save(&self.host.data.join(LANGUAGE), &language)?;
+                let spoken = self.spoken();
+                if spoken != before {
+                    (self.host.speak)(spoken);
+                    // Chaque fenêtre relit ses textes.
+                    (self.host.emit)(json!({ "type": "language", "spoken": spoken }));
+                }
                 Ok(Value::Null)
             }
             "sounds" => {

@@ -1,8 +1,10 @@
 //! Icône de la barre de menus du Mac, ou de la zone de notification de Windows : ce que font les agents,
 //! même fenêtre fermée.
 
+use std::sync::Arc;
 use std::time::Duration;
 
+use merja_client::core::Core;
 use merja_client::glyph;
 use merja_client::panel::MAIN;
 use merja_client::pulse::{Mood, Pulse};
@@ -12,6 +14,7 @@ use tauri::{AppHandle, Manager, Wry};
 use tokio::sync::watch;
 
 use crate::panel;
+use crate::words::{self, Words};
 
 pub const ID: &str = "activity";
 pub const SHOW: &str = "show";
@@ -36,15 +39,16 @@ fn still() -> bool {
 /// Le clic droit, pour qui ne veut que la fenêtre ou quitter. Windows n'a pas de barre de menus : ce qu'elle
 /// contient d'utile hors de la fenêtre est ici.
 fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
+    let words = spoken(app);
     let item = |id: &str, text: &str| MenuItem::with_id(app, id, text, true, None::<&str>);
-    let menu = Menu::with_items(app, &[&item(SHOW, "Ouvrir Merja")?])?;
+    let menu = Menu::with_items(app, &[&item(SHOW, words.open)?])?;
     #[cfg(windows)]
     {
-        menu.append(&item("settings", "Réglages")?)?;
-        menu.append(&item("update", "Rechercher une mise à jour")?)?;
+        menu.append(&item("settings", words.settings)?)?;
+        menu.append(&item("update", words.update)?)?;
         menu.append(&tauri::menu::PredefinedMenuItem::separator(app)?)?;
     }
-    menu.append(&item(QUIT, "Quitter Merja")?)?;
+    menu.append(&item(QUIT, words.quit)?)?;
     Ok(menu)
 }
 
@@ -78,16 +82,24 @@ fn clicked(tray: &TrayIcon<Wry>, event: &TrayIconEvent) {
     }
 }
 
-fn hint(pulse: &Pulse) -> String {
+fn hint(pulse: &Pulse, words: &Words) -> String {
     let count = |mood| pulse.lines.iter().filter(|line| line.mood == mood).count();
     match (count(Mood::Asking), count(Mood::Working), count(Mood::Done)) {
         (0, 0, 0) => "Merja".to_owned(),
-        (0, 0, _) => "Merja : travail terminé".to_owned(),
-        (0, 1, _) => "Merja : un agent au travail".to_owned(),
-        (0, working, _) => format!("Merja : {working} agents au travail"),
-        (1, ..) => "Merja : une réponse attendue".to_owned(),
-        (asking, ..) => format!("Merja : {asking} réponses attendues"),
+        (0, 0, _) => words.done.to_owned(),
+        (0, working, _) => (words.working)(working),
+        (asking, ..) => (words.asking)(asking),
     }
+}
+
+fn spoken(app: &AppHandle) -> &'static Words {
+    words::of(app.state::<Arc<Core>>().spoken())
+}
+
+/// Réécrit le menu de l'icône après un changement de langue. L'infobulle suit dès qu'un agent change d'état.
+pub fn speak(app: &AppHandle) -> tauri::Result<()> {
+    let Some(tray) = app.tray_by_id(ID) else { return Ok(()) };
+    tray.set_menu(Some(menu(app)?))
 }
 
 /// Pose l'icône et la tient à jour. Une erreur d'affichage ne doit pas gêner l'app.
@@ -179,7 +191,7 @@ async fn live(tray: TrayIcon<Wry>, mut pulses: watch::Receiver<Pulse>) {
                     return;
                 }
                 let pulse = pulses.borrow_and_update().clone();
-                let _ = tray.set_tooltip(Some(hint(&pulse)));
+                let _ = tray.set_tooltip(Some(hint(&pulse, spoken(tray.app_handle()))));
                 if pulse.mood == mood {
                     continue;
                 }

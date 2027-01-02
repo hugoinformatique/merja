@@ -2,6 +2,7 @@ import { useNames } from "@/features/projects/trees";
 import type { Port, Project } from "@/lib/api";
 import { useAction, useApi, useLink } from "@/lib/server";
 import { call, transport, type Failure } from "@/lib/transport";
+import { locale } from "@/lib/language";
 
 /** Rien n'annonce qu'une app démarre ou s'arrête : tant que la fenêtre est visible, on relit. */
 const LIVE = { refetchInterval: 5000 };
@@ -52,7 +53,7 @@ export function appsOf(list: App[], project: Project): App[] {
     .sort(
       (a, b) =>
         elsewhere(a) - elsewhere(b) ||
-        placeOf(a).localeCompare(placeOf(b), "fr", { numeric: true }) ||
+        placeOf(a).localeCompare(placeOf(b), locale(), { numeric: true }) ||
         Number(b.page) - Number(a.page) ||
         a.port - b.port,
     );

@@ -1,6 +1,7 @@
+import { locale } from "@/lib/language";
 export const LANGUAGES = ["fr", "en", "es", "de", "it", "pt", "nl"];
 
-const names = new Intl.DisplayNames("fr", { type: "language" });
+const names = new Intl.DisplayNames(locale(), { type: "language" });
 
 export function languageName(code: string): string {
   const name = names.of(code) ?? code;

@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import type { Project, Session, SessionKind } from "@/lib/api";
 import { t } from "@/lib/text";
+import { locale } from "@/lib/language";
 
 export type View =
   | { kind: "home" }
@@ -206,7 +207,7 @@ export interface Shelves {
  */
 export function shelve(projects: Project[], used: (id: string) => boolean): Shelves {
   const sorted = [...projects].sort((a, b) =>
-    a.name.localeCompare(b.name, "fr", { numeric: true }),
+    a.name.localeCompare(b.name, locale(), { numeric: true }),
   );
   return {
     active: sorted.filter(({ id }) => used(id)),

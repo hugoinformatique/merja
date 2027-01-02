@@ -12,6 +12,7 @@ mod panel;
 mod sound;
 mod tray;
 mod update;
+mod words;
 
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, PoisonError};
@@ -162,6 +163,7 @@ fn core(
 ) -> Result<Arc<Core>, Box<dyn std::error::Error>> {
     let window = app.clone();
     let speaker = app.clone();
+    let menus = app.clone();
     // Sur Windows, le dossier « Roaming » suivrait l'utilisateur sur d'autres PC, où les secrets ne sont pas.
     #[cfg(windows)]
     let data = app.path().app_local_data_dir()?;
@@ -191,11 +193,29 @@ fn core(
                 Appearance::Dark => Some(Theme::Dark),
             });
         }),
+        // La langue de l'interface du système, pas son format régional.
+        locale: sys_locale::get_locale().unwrap_or_default(),
+        speak: Arc::new(move |_| {
+            let app = menus.clone();
+            // Les menus du Mac ne se touchent que depuis le fil principal.
+            let _ = menus.run_on_main_thread(move || {
+                if let Err(error) = speak(&app) {
+                    tracing::warn!(%error, "the menus kept their former language");
+                }
+            });
+        }),
         pulse: Arc::new(move |pulse| drop(pulses.send(pulse))),
         play: Arc::new(move |cue| sound::play(&speaker, cue)),
     };
     // Le cœur lance des tâches : il lui faut l'exécuteur de Tauri.
     Ok(tauri::async_runtime::block_on(async { Core::new(host) })?)
+}
+
+/// Écrit les menus dans la langue de l'app : à l'ouverture, puis à chaque changement.
+fn speak(app: &AppHandle) -> tauri::Result<()> {
+    #[cfg(target_os = "macos")]
+    app.set_menu(menu::build(app, &words::of(app.state::<Arc<Core>>().spoken()).menu)?)?;
+    tray::speak(app)
 }
 
 fn main() -> tauri::Result<()> {
@@ -209,8 +229,6 @@ fn main() -> tauri::Result<()> {
     // Relancer Merja montre celle qui tourne déjà. macOS s'en charge seul. À déclarer en premier.
     #[cfg(windows)]
     let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _, _| tray::show(app)));
-    #[cfg(target_os = "macos")]
-    let builder = builder.menu(menu::build);
     #[cfg(windows)]
     let builder = builder.manage(frame::opening::Opened::default()).on_permission_request(
         // Sinon WebView2 demande en anglais si « tauri.localhost » peut utiliser le micro. La page est celle de
@@ -251,6 +269,7 @@ fn main() -> tauri::Result<()> {
             let core = core(app.handle(), listener, sender)?;
             app.manage(core);
             tray::start(app.handle(), pulses)?;
+            speak(app.handle())?;
             panel::create(app.handle())?;
             #[cfg(windows)]
             frame::opening::limit(app.handle().clone());

@@ -111,6 +111,9 @@ async fn main() {
         emit: Arc::new(move |event| drop(sender.send(event.to_string()))),
         // Un navigateur garde sa propre apparence : les parcours la changent eux-mêmes.
         appear: Arc::new(|_| ()),
+        // Les parcours sont écrits en français ; l'un d'eux change de langue.
+        locale: std::env::var("MERJA_LOCALE").unwrap_or_else(|_| "fr-FR".into()),
+        speak: Arc::new(|_| ()),
         pulse: Arc::new(move |pulse| *shown.lock().unwrap() = pulse),
         play: Arc::new(move |cue| {
             speaker.lock().unwrap().push(json!({ "name": cue.name, "gain": cue.gain }));

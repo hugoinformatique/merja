@@ -12,6 +12,7 @@ import { ToolList } from "@/features/tools/ToolList";
 import { VoiceSetting } from "@/features/voice/VoiceSetting";
 import type { Appearance, AppState, Schemas, Security, Server } from "@/lib/api";
 import { ago, gigabytes, percent } from "@/lib/format";
+import { LANGUAGES, NAMES, type Language } from "@/lib/language";
 import { api, client, refreshState, useAction, useApi, useAppState, useLink } from "@/lib/server";
 import { t } from "@/lib/text";
 import { call } from "@/lib/transport";
@@ -42,6 +43,9 @@ export function SettingsView({
     <Page title={text.title}>
       <Section title={text.appearance}>
         <Look />
+      </Section>
+      <Section title={text.language}>
+        <Tongue />
       </Section>
       <SoundSetting />
       <Section title={text.server}>
@@ -103,6 +107,31 @@ function Look() {
         label={text.appearance}
         value={state.appearance}
         options={LOOKS}
+        onChange={(value) => choose.mutate(value)}
+      />
+      {choose.error && <FailureNotice failure={choose.error} />}
+    </>
+  );
+}
+
+const TONGUES = [
+  { value: "system" as const, label: text.likeSystem },
+  ...LANGUAGES.map((value) => ({ value, label: NAMES[value] })),
+];
+
+function Tongue() {
+  const state = useAppState().data;
+  // Si la langue affichée change, la page se recharge d'elle-même : voir `main.tsx`.
+  const choose = useAction((language: Language) =>
+    call("language", { language }).finally(refreshState),
+  );
+  if (!state) return null;
+  return (
+    <>
+      <Segments
+        label={text.language}
+        value={state.language}
+        options={TONGUES}
         onChange={(value) => choose.mutate(value)}
       />
       {choose.error && <FailureNotice failure={choose.error} />}

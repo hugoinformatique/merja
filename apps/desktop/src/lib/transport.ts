@@ -1,4 +1,5 @@
 import type { Schemas } from "./api";
+import type { Spoken } from "./language";
 
 /** Échec transmis par le cœur Rust. Le texte affiché vient du catalogue, d'après `code`. */
 export class Failure extends Error {
@@ -35,6 +36,8 @@ export type CoreEvent =
   | { type: "setup"; server: string; step: string; state: SetupState }
   | { type: "link"; server: string; status: LinkStatus }
   | { type: "agent"; server: string; event: Schemas["Event"] }
+  /** La langue a changé : chaque fenêtre relit ses textes. */
+  | { type: "language"; spoken: Spoken }
   /** Émis par le menu de l'app. */
   | { type: "menu"; id: string }
   /** Windows : la fenêtre a été agrandie ou rétablie. */

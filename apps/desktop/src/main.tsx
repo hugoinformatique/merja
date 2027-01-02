@@ -1,33 +1,17 @@
-import { getCurrentWindow } from "@tauri-apps/api/window";
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import { App } from "./app/App";
-import { Caption } from "./app/Caption";
-import { Panel } from "./features/panel/Panel";
-import { watchPanel } from "./features/panel/shown";
-import { WINDOWS } from "./lib/platform";
-import { listen } from "./lib/server";
+import { speak, type Spoken } from "./lib/language";
+import { call } from "./lib/transport";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/windows.css";
 
-// La même page sert les deux fenêtres : le nom de la fenêtre dit laquelle montrer.
-const panel = __BRIDGE__
-  ? new URLSearchParams(location.search).get("window") === "panel"
-  : getCurrentWindow().label === "panel";
+/** Langue de la page si le cœur ne répond pas : il dira lui-même pourquoi une fois l'app affichée. */
+const guess = (): Spoken => (navigator.language.startsWith("fr") ? "fr" : "en");
 
+// La langue d'abord : les textes se lisent au chargement des modules que `start` importe.
 const root = document.getElementById("root");
 if (root) {
-  void listen();
-  if (panel) {
-    document.documentElement.dataset.window = "panel";
-    watchPanel();
-  }
-  if (WINDOWS) document.documentElement.dataset.system = "windows";
-  createRoot(root).render(
-    <StrictMode>
-      {panel ? <Panel /> : <App />}
-      {WINDOWS && !panel && <Caption />}
-    </StrictMode>,
-  );
+  const state = await call<{ spoken: Spoken }>("state").catch(() => undefined);
+  speak(state?.spoken ?? guess());
+  const { start } = await import("./start");
+  start(root);
 }

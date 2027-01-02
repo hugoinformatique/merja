@@ -93,7 +93,10 @@ public enum Format {
   /// Dernier élément d'un chemin.
   public static func name(of path: String) -> String { path.split(separator: "/").last.map(String.init) ?? path }
 
-  public static func plural(_ count: Int, _ one: String, _ many: String) -> String { "\(count)\u{a0}\(count < 2 ? one : many)" }
+  /// « 3 fichiers ». La clé de traduction est « %@ fichier|%@ fichiers ».
+  public static func plural(_ count: Int, _ one: String, _ many: String) -> String {
+    tr(count, one: Phrase(counted: one, count), many: Phrase(counted: many, count))
+  }
 
   /// « Camille, Noé et Lina ».
   public static func list(_ names: [String]) -> String {

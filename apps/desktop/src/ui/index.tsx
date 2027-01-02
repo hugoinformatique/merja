@@ -100,9 +100,10 @@ export function Button({
 
 /** Affiche `mod+shift+k` avec les symboles de la plateforme. */
 export function keys(combo: string): string {
+  const named = t.common.keys;
   const symbols: Record<string, string> = MAC
     ? { mod: "⌘", shift: "⇧", alt: "⌥", enter: "↵", esc: "Esc" }
-    : { mod: "Ctrl+", shift: "Maj+", alt: "Alt+", enter: "Entrée", esc: "Échap" };
+    : { mod: "Ctrl+", shift: `${named.shift}+`, alt: "Alt+", enter: named.enter, esc: named.esc };
   const parts = combo.split("+");
   // Ailleurs que sur Mac, les raccourcis de l'app demandent aussi Maj : le terminal garde Ctrl seul.
   if (!MAC && parts[0] === "mod" && parts[1] !== "enter" && !parts.includes("shift")) {

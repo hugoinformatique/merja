@@ -4,7 +4,9 @@
 use tauri::menu::{AboutMetadata, Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::{AppHandle, Wry};
 
-pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
+use crate::words::Bar;
+
+pub fn build(app: &AppHandle, words: &Bar) -> tauri::Result<Menu<Wry>> {
     let item =
         |id: &str, text: &str, keys: Option<&str>| MenuItem::with_id(app, id, text, true, keys);
     let line = || PredefinedMenuItem::separator(app);
@@ -17,69 +19,69 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         "Merja",
         true,
         &[
-            &PredefinedMenuItem::about(app, Some("À propos de Merja"), Some(about))?,
-            &item("update", "Rechercher une mise à jour…", None)?,
+            &PredefinedMenuItem::about(app, Some(words.about), Some(about))?,
+            &item("update", words.update, None)?,
             &line()?,
-            &item("settings", "Réglages…", Some("Cmd+,"))?,
+            &item("settings", words.settings, Some("Cmd+,"))?,
             &line()?,
-            &PredefinedMenuItem::hide(app, Some("Masquer Merja"))?,
-            &PredefinedMenuItem::hide_others(app, Some("Masquer les autres"))?,
-            &PredefinedMenuItem::show_all(app, Some("Tout afficher"))?,
+            &PredefinedMenuItem::hide(app, Some(words.hide))?,
+            &PredefinedMenuItem::hide_others(app, Some(words.hide_others))?,
+            &PredefinedMenuItem::show_all(app, Some(words.show_all))?,
             &line()?,
-            &PredefinedMenuItem::quit(app, Some("Quitter Merja"))?,
+            &PredefinedMenuItem::quit(app, Some(words.quit))?,
         ],
     )?;
     let session = Submenu::with_items(
         app,
-        "Session",
+        words.session,
         true,
         &[
-            &item("session", "Nouvelle session…", Some("Cmd+N"))?,
-            &item("terminal", "Nouveau terminal", Some("Cmd+T"))?,
+            &item("session", words.new_session, Some("Cmd+N"))?,
+            &item("terminal", words.new_terminal, Some("Cmd+T"))?,
             &line()?,
-            &item("close", "Fermer l’onglet", Some("Cmd+W"))?,
+            &item("close", words.close, Some("Cmd+W"))?,
         ],
     )?;
     let edit = Submenu::with_items(
         app,
-        "Édition",
+        words.edit,
         true,
         &[
-            &PredefinedMenuItem::undo(app, Some("Annuler"))?,
-            &PredefinedMenuItem::redo(app, Some("Rétablir"))?,
+            &PredefinedMenuItem::undo(app, Some(words.undo))?,
+            &PredefinedMenuItem::redo(app, Some(words.redo))?,
             &line()?,
-            &PredefinedMenuItem::cut(app, Some("Couper"))?,
-            &PredefinedMenuItem::copy(app, Some("Copier"))?,
-            &PredefinedMenuItem::paste(app, Some("Coller"))?,
-            &PredefinedMenuItem::select_all(app, Some("Tout sélectionner"))?,
+            &PredefinedMenuItem::cut(app, Some(words.cut))?,
+            &PredefinedMenuItem::copy(app, Some(words.copy))?,
+            &PredefinedMenuItem::paste(app, Some(words.paste))?,
+            &PredefinedMenuItem::select_all(app, Some(words.select_all))?,
             &line()?,
-            &item("find", "Rechercher dans la session", Some("Cmd+F"))?,
+            &item("find", words.find, Some("Cmd+F"))?,
         ],
     )?;
     let view = Submenu::with_items(
         app,
-        "Présentation",
+        words.view,
         true,
         &[
-            &item("palette", "Aller à…", Some("Cmd+K"))?,
+            &item("palette", words.palette, Some("Cmd+K"))?,
             &line()?,
-            &item("mode", "Passer du chat au terminal", Some("Cmd+J"))?,
-            &item("sidebar", "Barre latérale", Some("Cmd+B"))?,
-            &item("inspector", "Modifications du projet", Some("Cmd+I"))?,
+            &item("mode", words.mode, Some("Cmd+J"))?,
+            &item("sidebar", words.sidebar, Some("Cmd+B"))?,
+            &item("inspector", words.inspector, Some("Cmd+I"))?,
             &line()?,
-            &PredefinedMenuItem::fullscreen(app, Some("Plein écran"))?,
+            &PredefinedMenuItem::fullscreen(app, Some(words.fullscreen))?,
         ],
     )?;
     let window = Submenu::with_items(
         app,
-        "Fenêtre",
+        words.window,
         true,
         &[
-            &PredefinedMenuItem::minimize(app, Some("Placer dans le Dock"))?,
-            &PredefinedMenuItem::maximize(app, Some("Réduire ou agrandir"))?,
+            &PredefinedMenuItem::minimize(app, Some(words.minimize))?,
+            &PredefinedMenuItem::maximize(app, Some(words.zoom))?,
             &line()?,
-            &item("previous", "Onglet précédent", None)?,
-            &item("next", "Onglet suivant", None)?,
+            &item("previous", words.previous, None)?,
+            &item("next", words.next, None)?,
         ],
     )?;
     Menu::with_items(app, &[&merja, &session, &edit, &view, &window])

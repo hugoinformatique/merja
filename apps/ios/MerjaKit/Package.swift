@@ -18,7 +18,8 @@ let package = Package(
     .package(url: "https://github.com/apple/swift-crypto.git", "4.0.0"..<"6.0.0"),
   ],
   targets: [
-    .target(name: "MerjaKit", swiftSettings: settings),
+    // Les traductions du cœur et de l'app : voir docs/fr/langues.md.
+    .target(name: "MerjaKit", resources: [.process("Resources")], swiftSettings: settings),
     .testTarget(name: "MerjaKitTests", dependencies: ["MerjaKit"]),
     .target(
       name: "MerjaSSH",
