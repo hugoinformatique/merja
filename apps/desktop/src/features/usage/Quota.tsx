@@ -109,7 +109,7 @@ function Bar({
         data-level={state}
         data-unknown={!window || undefined}
         role="meter"
-        aria-label={`${account}, ${hint}`}
+        aria-label={`${account}${t.format.comma}${hint}`}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={value === undefined ? undefined : Math.round(value)}

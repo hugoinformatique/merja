@@ -66,7 +66,10 @@ export function Agents({
               </span>
               <span className={css.name} dir="auto">
                 {name}
-                <span className="visually-hidden">, {text.states[agent.state]}</span>
+                <span className="visually-hidden">
+                  {t.format.comma}
+                  {text.states[agent.state]}
+                </span>
               </span>
               <span className={css.time}>{spent}</span>
             </button>

@@ -217,8 +217,8 @@ function Row({
     <li>
       <button type="button" className={css.row} onClick={onClick}>
         <span className={css.main}>
-          <strong>{title}</strong>
-          <span>{body}</span>
+          <strong dir="auto">{title}</strong>
+          <span dir="auto">{body}</span>
         </span>
         {has && <span className={css.has}>{text.has}</span>}
         <CaretRight size={12} weight="bold" aria-hidden="true" />

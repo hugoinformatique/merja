@@ -52,7 +52,7 @@ export function Sessions({
                   name
                 )}
               </h3>
-              <p>{project ? `${project}, ${model}` : model}</p>
+              <p>{project ? `${project}${t.format.comma}${model}` : model}</p>
             </div>
             <dl>
               <div data-level={context == null ? undefined : level(context)}>

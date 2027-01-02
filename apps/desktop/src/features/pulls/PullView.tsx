@@ -229,7 +229,7 @@ function Checks({ pull }: { pull: PullDetail }) {
                 <span>{check.name}</span>
                 <small data-tone={check.state === "failed" ? "warn" : undefined}>
                   {labels.states[check.state]}
-                  {check.required && `, ${labels.required}`}
+                  {check.required && `${t.format.comma}${labels.required}`}
                 </small>
                 {check.url && (
                   <Button
@@ -270,7 +270,9 @@ function Reviews({ pull }: { pull: PullDetail }) {
       {agree.length > 0 && <p>{labels.approved(agree)}</p>}
       {older.length > 0 && (
         <p>
-          {labels.approved(older)}, {labels.older}
+          {labels.approved(older)}
+          {t.format.comma}
+          {labels.older}
         </p>
       )}
       {pull.waiting_for.length > 0 && <p>{labels.waiting(pull.waiting_for)}</p>}
@@ -364,7 +366,7 @@ function Remarks({ list }: { list: Remark[] }) {
             <>
               <p className={css.place}>
                 <code>{text.line(remark.path, remark.line)}</code>
-                {remark.outdated && `, ${text.outdated}`}
+                {remark.outdated && `${t.format.comma}${text.outdated}`}
               </p>
               {remark.comments.map((comment, at) => (
                 <Said key={at} {...comment} />

@@ -36,7 +36,10 @@ export function AccountLine({
   return (
     // Le clic des barres remonte jusqu'ici ; au clavier, le bouton couvre la ligne.
     <div className={css.quota} onClick={change ? onSwitch : onUsage}>
-      <button type="button" aria-label={reached ? `${reached}, ${action}` : action} />
+      <button
+        type="button"
+        aria-label={reached ? `${reached}${t.format.comma}${action}` : action}
+      />
       {/* Un seul compte : les barres prennent la place du nom. */}
       {several && (
         <span className={css.name} aria-hidden="true">

@@ -163,6 +163,11 @@
   display: flex;
   min-width: 0;
   white-space: nowrap;
+  direction: ltr;
+}
+
+:global(:root[dir="rtl"]) .path {
+  justify-content: flex-end;
 }
 
 /* Le nom du fichier reste toujours lisible, le dossier s'efface d'abord. */

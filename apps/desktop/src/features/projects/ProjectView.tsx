@@ -181,10 +181,15 @@ function Branches({ server, project }: { server: string; project: string }) {
           <GitBranch size={15} aria-hidden="true" />
           <span className={css.main}>
             {branch.name}
-            {branch.current && <span className={css.quiet}>, {text.current}</span>}
+            {branch.current && (
+              <span className={css.quiet}>
+                {t.format.comma}
+                {text.current}
+              </span>
+            )}
           </span>
           <span className={css.side}>
-            {!branch.remote && `${syncText(branch)}, `}
+            {!branch.remote && `${syncText(branch)}${t.format.comma}`}
             {branch.last_commit && ago(branch.last_commit.committed_at_ms)}
           </span>
         </li>

@@ -19,6 +19,8 @@ export const format = {
 
   /** Un nom et ce qu’il vaut. La valeur peut manquer quand l’écran la met en forme lui-même. */
   labelled: (label: string, value = "") => `${label}: ${value}`,
+  /** Entre deux mots que l’écran pose côte à côte. */
+  comma: ", ",
   /** Plusieurs choses à la suite. Ce qui manque est passé. */
   list: (items: readonly (string | false | null | undefined)[]) => items.filter(Boolean).join(", "),
   percent: (value: number) => `${value}%`,

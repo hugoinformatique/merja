@@ -118,7 +118,9 @@ export function ProjectUsage({ server, project }: { server: string; project: str
   return (
     <Section title={text.title}>
       <p className={css.total}>
-        {over(7)}, {over(30)}
+        {over(7)}
+        {t.format.comma}
+        {over(30)}
       </p>
       <DailyChart days={days} />
     </Section>

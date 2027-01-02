@@ -102,21 +102,26 @@ export function Graph({
                       <strong
                         key={ref.name}
                         data-tint={row.tint}
-                        title={ref.worktree ? `${ref.name}, ${text.elsewhere}` : ref.name}
+                        title={
+                          ref.worktree ? `${ref.name}${t.format.comma}${text.elsewhere}` : ref.name
+                        }
                       >
                         <span className="visually-hidden">{text.branch} </span>
                         {ref.name}
                         {ref.worktree && (
                           <>
                             <FolderSimple size={13} aria-hidden="true" />
-                            <span className="visually-hidden">, {text.elsewhere}</span>
+                            <span className="visually-hidden">
+                              {t.format.comma}
+                              {text.elsewhere}
+                            </span>
                           </>
                         )}
                       </strong>
                     ))}
                     <span>
                       {/* À côté d'un nom de branche, la date compte plus que l'auteur. */}
-                      {refs.length === 0 && `${item.commit.author}, `}
+                      {refs.length === 0 && `${item.commit.author}${t.format.comma}`}
                       {ago(item.commit.committed_at_ms)}
                     </span>
                   </small>

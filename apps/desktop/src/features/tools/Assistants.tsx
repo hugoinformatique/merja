@@ -85,7 +85,7 @@ function Row({
                 : version
                   ? t.tools.version(version)
                   : t.tools.versionUnknown
-              : `${vendor}${access ? `, ${access}` : ""}`}
+              : `${vendor}${access ? `${t.format.comma}${access}` : ""}`}
           </small>
         </div>
         {!installed ? (

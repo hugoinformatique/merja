@@ -81,7 +81,7 @@ export function Copies({
               </span>
               <span className={css.side}>
                 {copy.branch ?? text.detached}
-                {copy.main && `, ${text.main}`}
+                {copy.main && `${t.format.comma}${text.main}`}
               </span>
               {/* Celui du dossier principal est déjà en haut de la page. */}
               {!copy.main && (

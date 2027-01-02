@@ -129,7 +129,10 @@ function Tasks({ tool }: { tool: ChatTool }) {
           </span>
           <span>
             {task.label}
-            <span className="visually-hidden">, {text.taskStates[task.state]}</span>
+            <span className="visually-hidden">
+              {t.format.comma}
+              {text.taskStates[task.state]}
+            </span>
           </span>
         </li>
       ))}

@@ -182,7 +182,7 @@ function Parts({ weight, onCut }: { weight: Weight; onCut: Cut }) {
                 {part.items.length > 0 && (
                   <small>
                     {text.count(part.items.length)}
-                    {cut > 0 && `, ${text.cutCount(cut)}`}
+                    {cut > 0 && `${t.format.comma}${text.cutCount(cut)}`}
                   </small>
                 )}
               </span>

@@ -265,6 +265,7 @@ export function TerminalView({
       )}
       <div
         ref={host}
+        dir="ltr"
         className={css.screen}
         data-shown={shown || undefined}
         data-dim={stopped || phase.name === "reconnecting" || undefined}

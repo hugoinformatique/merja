@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { direction } from "@/lib/language";
 import css from "./page.module.css";
 
 /** Cadre des écrans autres que le terminal. Le titre reçoit le focus à l'arrivée. */
@@ -24,7 +25,7 @@ export function Page({
       <div className={css.inner}>
         {above && <div className={css.above}>{above}</div>}
         <header className={css.bar} data-tauri-drag-region>
-          <h1 ref={heading} dir="auto" tabIndex={-1} data-long={long || undefined}>
+          <h1 ref={heading} dir={direction(title)} tabIndex={-1} data-long={long || undefined}>
             {title}
           </h1>
           {actions}

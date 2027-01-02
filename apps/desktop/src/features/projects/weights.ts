@@ -19,7 +19,7 @@ export interface Weighed {
 
 function named({ tool, label }: Account): string {
   const kind = t.shell.session.kinds[tool];
-  return label === kind ? kind : `${kind}, ${label}`;
+  return label === kind ? kind : `${kind}${t.format.comma}${label}`;
 }
 
 /** Les comptes connectés, puis les autres outils installés qui savent dire leur poids. */

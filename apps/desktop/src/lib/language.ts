@@ -28,6 +28,13 @@ export function speak(language: Spoken): void {
 /** L’interface se lit de droite à gauche. Code, chemins et terminal gardent leur sens. */
 export const rtl = (): boolean => current === "ar";
 
+/**
+ * Sens d'un titre qui vient de l'app ou de l'utilisateur. Le premier mot ne suffit pas : « MCP والتعليمات »
+ * se lit de droite à gauche, même si « MCP » est en lettres latines.
+ */
+export const direction = (text: string): "rtl" | "ltr" =>
+  /[\u0590-\u08ff]/.test(text) ? "rtl" : "ltr";
+
 /** Les flèches du clavier qui vont vers l’élément suivant et le précédent d’une rangée. */
 export const next = () => (rtl() ? "ArrowLeft" : "ArrowRight");
 export const previous = () => (rtl() ? "ArrowRight" : "ArrowLeft");

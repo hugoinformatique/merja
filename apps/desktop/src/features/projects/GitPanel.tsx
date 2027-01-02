@@ -41,7 +41,7 @@ export function GitPanel({
           <BranchName git={git} name={name} />
           <p className={css.quiet}>
             {name
-              ? `${git.branch ?? text.detached}, ${syncText(git).toLowerCase()}`
+              ? `${git.branch ?? text.detached}${t.format.comma}${syncText(git).toLowerCase()}`
               : syncText(git)}
           </p>
         </section>

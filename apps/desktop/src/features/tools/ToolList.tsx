@@ -118,7 +118,7 @@ function ToolRow({
     : tool.update_available && tool.latest_version
       ? text.newer(version, tool.latest_version)
       : version;
-  const signedIn = only && tool.installed ? `, ${loginText(only)}` : "";
+  const signedIn = only && tool.installed ? `${t.format.comma}${loginText(only)}` : "";
 
   return (
     <li className={css.tool}>

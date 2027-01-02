@@ -120,7 +120,14 @@
 .path {
   overflow-wrap: anywhere;
   font-family: var(--mono);
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: left;
   font-size: var(--text-s);
+}
+
+:global(:root[dir="rtl"]) .path {
+  text-align: right;
 }
 
 /* --- Consignes */

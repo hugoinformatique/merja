@@ -6,7 +6,7 @@
   overflow-wrap: anywhere;
 }
 
-.markdown [dir="auto"] {
+.markdown [dir="auto"][dir="auto"] {
   text-align: start;
 }
 

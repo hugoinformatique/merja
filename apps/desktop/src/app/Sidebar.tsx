@@ -388,7 +388,10 @@ function SessionRow({
             {copy && <small>{copy}</small>}
           </span>
           {agent && agent !== labelOf(session) && (
-            <span className="visually-hidden">, {agent}</span>
+            <span className="visually-hidden">
+              {t.format.comma}
+              {agent}
+            </span>
           )}
           <span
             className={css.meta}

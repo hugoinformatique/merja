@@ -215,7 +215,9 @@ function Usage({ server, accounts }: { server: string; accounts: Digest["account
           return (
             <div key={account_id}>
               <dt>
-                {account ? `${toolName(account.tool)}, ${nameOf(account)}` : text.unknownAccount}
+                {account
+                  ? `${toolName(account.tool)}${t.format.comma}${nameOf(account)}`
+                  : text.unknownAccount}
               </dt>
               <dd>{t.usage.dayTotal(count(weight(usage)))}</dd>
             </div>

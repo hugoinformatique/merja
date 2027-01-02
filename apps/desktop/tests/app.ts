@@ -3,6 +3,7 @@ import type { Terminal } from "@xterm/xterm";
 import { spawn, type ChildProcess } from "node:child_process";
 import { once } from "node:events";
 import { fileURLToPath } from "node:url";
+import { ar } from "../src/lib/ar";
 import { en } from "../src/lib/en";
 import { fr } from "../src/lib/fr";
 import type { Catalogue } from "../src/lib/text";
@@ -25,7 +26,7 @@ export interface Vps {
 }
 
 /** Textes de l'interface pour une langue du système. */
-export const catalog = (system: string): Catalogue => (system.startsWith("fr") ? fr : en);
+export const catalog = (system: string): Catalogue => ({ fr, ar })[system.split("-")[0]!] ?? en;
 
 export interface Stage {
   /** Textes que l'app montre avec la langue de ce test. */

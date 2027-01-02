@@ -121,7 +121,7 @@ export function useChoices(server: string): Choice[] {
       .map((account) => ({
         key: account.id,
         kind,
-        name: `${name}, ${nameOf(account)}`,
+        name: `${name}${t.format.comma}${nameOf(account)}`,
         account: account.id,
         ready,
         limits: limits(account.id, nameOf(account)),
@@ -187,7 +187,7 @@ export function NewSessionItems({
           }
         >
           {choice.name}
-          {choice.ready === false && `, ${text.toInstall}`}
+          {choice.ready === false && `${t.format.comma}${text.toInstall}`}
           {choice.advice && <small className={css.advised}> {t.usage.quota.advised}</small>}
         </MenuItem>
       ))}

@@ -163,7 +163,9 @@ export function Palette({
                       >
                         <PortIcon port={port} />
                         <span className={css.name}>
-                          {text.ports.openShort(placeOf(port))}, {port.port}
+                          {text.ports.openShort(placeOf(port))}
+                          {t.format.comma}
+                          {port.port}
                         </span>
                         <span className={css.meta}>{project}</span>
                       </Command.Item>

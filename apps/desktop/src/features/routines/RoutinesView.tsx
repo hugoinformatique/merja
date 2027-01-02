@@ -162,7 +162,9 @@ export function RoutinesView({ server, onShow }: { server: string; onShow: (view
                   </span>
                   {run && (
                     <span data-tone={toneOf(run)}>
-                      {outcomeText(run)}, {moment(run.at_ms)}
+                      {outcomeText(run)}
+                      {t.format.comma}
+                      {moment(run.at_ms)}
                     </span>
                   )}
                 </button>
@@ -234,7 +236,7 @@ function Detail({
         {[
           ...summary(routine),
           place,
-          several && account ? `${tool}, ${nameOf(account)}` : tool,
+          several && account ? `${tool}${t.format.comma}${nameOf(account)}` : tool,
           routine.copy ? text.form.copy.toLowerCase() : "",
         ]
           .filter(Boolean)
