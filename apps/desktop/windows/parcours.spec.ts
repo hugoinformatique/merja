@@ -8,6 +8,7 @@ import {
   OUT,
   attach,
   expectWritten,
+  choose,
   closed,
   keys,
   open,
@@ -36,7 +37,7 @@ const start = async (project: string, kind: string) => {
 
 // Après un échec, l'essai reprend dans un nouveau processus : l'app, elle, est peut-être restée ouverte.
 test.beforeEach(async () => {
-  if (test.info().title.startsWith("1 ")) return;
+  if (/^[01] /.test(test.info().title)) return;
   page ??= await reach();
   // Une configuration laissée en route par l'essai précédent.
   const back = page.getByRole("button", { name: /^Revenir à/ });
@@ -48,6 +49,16 @@ test.afterEach(async () => {
     .title.split(" :")[0]!
     .replaceAll(/[^a-z0-9]+/gi, "-");
   await screen(`parcours-${name}`);
+});
+
+// Le Windows de GitHub est en anglais. La suite se lit en français, comme chez qui l'a choisi.
+test("0 langue : celle de Windows, icône comprise, puis celle choisie", async () => {
+  page = await open();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("button", { name: /^On a VPS/ })).toBeVisible();
+  await screen("anglais");
+  await quit("Quit Merja");
+  choose("fr");
 });
 
 test("1 configuration : mot de passe, agent installé, serveur prêt", async () => {

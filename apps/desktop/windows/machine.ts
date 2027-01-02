@@ -1,6 +1,6 @@
 import { chromium, expect, type Page } from "@playwright/test";
 import { execFile, spawn } from "node:child_process";
-import { mkdirSync, openSync } from "node:fs";
+import { mkdirSync, openSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -84,9 +84,16 @@ export async function closed(): Promise<void> {
   await expect.poll(left, { timeout: 30_000 }).toBe("0");
 }
 
-/** Clic droit sur l'icône près de l'horloge, puis « Quitter Merja ». */
-export async function quit(): Promise<void> {
-  await act("-Menu", "Quitter Merja");
+/** Le choix de Réglages, Langue, qui demande un serveur configuré : écrit ici comme l'app l'écrit. */
+export const choose = (language: string) =>
+  writeFileSync(
+    `${process.env.LOCALAPPDATA}\\fr.hugoinformatique.merja\\language.json`,
+    JSON.stringify(language),
+  );
+
+/** Clic droit sur l'icône près de l'horloge, puis ce choix. */
+export async function quit(words = "Quitter Merja"): Promise<void> {
+  await act("-Menu", words);
   await closed();
 }
 
