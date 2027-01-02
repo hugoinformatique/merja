@@ -271,7 +271,7 @@ private struct CarryForm: View {
 
   @ViewBuilder private func limit(_ other: (tool: String, account: String)) -> some View {
     if let found = store.accounts?.accounts.first(where: { $0.id == other.account }) {
-      let name = "\(found.tool.name), \(found.shownName)"
+      let name = Format.joined([found.tool.name, found.shownName])
       Section {
         Text(tr("Limite du compte atteinte")).foregroundStyle(Ink.danger)
         Button(tr("Continuer avec \(name)")) {

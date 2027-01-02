@@ -4,6 +4,17 @@
     "Demander à un agent avec ${applicationName}" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "اسأل وكيلًا في ${applicationName}",
+              "اسأل ${applicationName}",
+              "أرسل طلبًا عبر ${applicationName}",
+              "اسأل ${session} في ${applicationName}"
+            ]
+          }
+        },
         "en" : {
           "stringSet" : {
             "state" : "translated",
@@ -31,6 +42,16 @@
     "Dernière réponse de ${applicationName}" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "آخر رد من ${applicationName}",
+              "ماذا قال ${applicationName}",
+              "آخر رد من ${session} في ${applicationName}"
+            ]
+          }
+        },
         "en" : {
           "stringSet" : {
             "state" : "translated",
@@ -56,6 +77,15 @@
     "Que font mes agents dans ${applicationName}" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "ماذا يفعل وكلائي في ${applicationName}",
+              "حالة ${applicationName}"
+            ]
+          }
+        },
         "en" : {
           "stringSet" : {
             "state" : "translated",
@@ -79,6 +109,15 @@
     "Nouvelle session ${applicationName}" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "جلسة جديدة في ${applicationName}",
+              "شغّل وكيلًا عبر ${applicationName}"
+            ]
+          }
+        },
         "en" : {
           "stringSet" : {
             "state" : "translated",
@@ -102,6 +141,14 @@
     "Ouvrir ${target} dans ${applicationName}" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "افتح ${target} في ${applicationName}"
+            ]
+          }
+        },
         "en" : {
           "stringSet" : {
             "state" : "translated",

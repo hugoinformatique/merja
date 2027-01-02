@@ -19,10 +19,10 @@ if [ "$look" = montre ]; then
     read -r mm device <<< "$size"
     xcrun simctl bootstatus "$device" -b > /dev/null
     xcrun simctl install "$device" "$app"
-    # Tout en français, et deux écrans en anglais.
-    for shown in accueil autres session question demande envoi attente injoignable accueil-en question-en; do
-      screen=${shown%-en} tongue=fr region=fr_FR
-      [ "$screen" = "$shown" ] || { tongue=en region=en_GB; }
+    # Tout en français, et deux écrans dans chacune des autres langues.
+    for shown in accueil autres session question demande envoi attente injoignable accueil-en question-en accueil-ar question-ar; do
+      screen=${shown%-??} tongue=fr region=fr_FR
+      case "$shown" in *-en) tongue=en region=en_GB ;; *-ar) tongue=ar region=ar_EG ;; esac
       xcrun simctl terminate "$device" "$bundle" > /dev/null 2>&1 || true
       xcrun simctl launch "$device" "$bundle" -merjaDemo "$screen" -AppleLanguages "($tongue)" -AppleLocale "$region" > /dev/null
       # Le premier lancement d'une montre simulée neuve est lent.

@@ -16,7 +16,7 @@ public struct Weighed: Hashable, Identifiable, Sendable {
   public static func all(_ accounts: [Account], _ assistants: [Assistant]) -> [Weighed] {
     let own = accounts.filter { $0.login == .loggedIn }.map { account in
       let kind = account.tool == .codex ? "Codex" : "Claude Code"
-      return Weighed(tool: account.tool.rawValue, account: account.id, name: account.label == kind ? kind : "\(kind), \(account.label)")
+      return Weighed(tool: account.tool.rawValue, account: account.id, name: account.label == kind ? kind : Format.joined([kind, account.label]))
     }
     return own + assistants.filter { $0.installed && $0.weighs }.map { Weighed(tool: $0.id, name: $0.name) }
   }
@@ -73,7 +73,7 @@ public enum WeightWords {
     guard !part.items.isEmpty else { return nil }
     let cut = part.items.count { $0.off }
     let all = Format.plural(part.items.count, "élément", "éléments")
-    return cut == 0 ? all : "\(all), \(Format.plural(cut, "coupé", "coupés"))"
+    return cut == 0 ? all : Format.joined([all, Format.plural(cut, "coupé", "coupés")])
   }
 
   /// Ce qu'on sait d'un élément, sous son nom. Deux consignes portent souvent le même : leur chemin les distingue.

@@ -169,5 +169,6 @@ private struct HandsFreeMark: View {
           .offset(x: DropShape.heart.width * size, y: DropShape.heart.height * size)
           .contentTransition(.symbolEffect(.replace))
       }
+      .latin()
   }
 }

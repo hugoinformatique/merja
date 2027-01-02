@@ -166,7 +166,7 @@ struct JobTrouble: View {
       Text(tr("L’opération a échoué")).font(.subheadline).foregroundStyle(Ink.danger)
       let end = job.output.split(separator: "\n").suffix(14).joined(separator: "\n")
       if !end.isEmpty {
-        DisclosureGroup(tr("Dernières lignes")) { Text(end).font(.caption.monospaced()).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 6) }
+        DisclosureGroup(tr("Dernières lignes")) { Text(end).font(.caption.monospaced()).latin().textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 6) }
           .font(.footnote).foregroundStyle(Ink.soft)
       }
     }
@@ -185,7 +185,7 @@ struct NeedsNotice: View {
           Text(needs.command == nil ? tr("Il manque un programme sur le serveur") : tr("Une commande reste à lancer sur le serveur")).font(.headline)
           ForEach(needs.missing, id: \.self) { Text(why($0)).font(.subheadline).foregroundStyle(Ink.soft) }
           if let command = needs.command {
-            Text(command).font(.footnote.monospaced()).textSelection(.enabled)
+            Text(command).font(.footnote.monospaced()).latin().textSelection(.enabled)
             if needs.canRun { Button { door = .needs } label: { Text(tr("Ouvrir un terminal")).frame(maxWidth: .infinity) }.listButton() } else {
               Text(tr("Elle demande les droits administrateur, que votre compte ne semble pas avoir.")).font(.subheadline).foregroundStyle(Ink.soft)
             }

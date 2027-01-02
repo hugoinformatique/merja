@@ -95,7 +95,7 @@ private struct SetupMachines: View {
         VStack(alignment: .leading, spacing: 2) {
           Text(machine.name ?? machine.address).foregroundStyle(.primary)
           Text("\(machine.systemName), \(machine.isOnTailscale ? tr("sur Tailscale") : tr("sur le Wi-Fi"))").font(.caption).foregroundStyle(Ink.soft)
-          if machine.name != nil { Text(machine.address).font(.caption.monospaced()).foregroundStyle(Ink.soft) }
+          if machine.name != nil { Text(machine.address).font(.caption.monospaced()).latin().foregroundStyle(Ink.soft) }
         }
         Spacer()
         Image(systemName: "chevron.forward").font(.caption.weight(.semibold)).foregroundStyle(Ink.soft).accessibilityHidden(true)

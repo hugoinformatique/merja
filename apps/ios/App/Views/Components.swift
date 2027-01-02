@@ -112,7 +112,7 @@ struct FailureView: View {
           .buttonStyle(.bordered)
       }
       if let detail = failure.detail {
-        DisclosureGroup(tr("Détail technique")) { Text(detail).font(.caption.monospaced()).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }
+        DisclosureGroup(tr("Détail technique")) { Text(detail).font(.caption.monospaced()).latin().textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }
           .font(.footnote).foregroundStyle(Ink.soft)
       }
     }
@@ -150,6 +150,35 @@ struct Quiet: View {
   }
 }
 
+/// Le chevron d'une ligne qui s'ouvre : vers la suite de la ligne, puis vers le bas.
+struct Caret: View {
+  @Environment(\.layoutDirection) private var direction
+  var isOpen: Bool
+  var body: some View {
+    let back = direction == .rightToLeft
+    Image(systemName: back ? "chevron.left" : "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
+      .rotationEffect(.degrees(isOpen ? (back ? -90 : 90) : 0)).latin()
+  }
+}
+
+extension View {
+  /// Du code, un chemin, un terminal, une somme de lignes : de gauche à droite dans toutes les langues.
+  func latin() -> some View { environment(\.layoutDirection, .leftToRight) }
+
+  /// Un texte que l'app n'a pas écrit garde le sens de sa langue, et s'aligne comme elle.
+  func reading(_ text: String, fills: Bool = true) -> some View { modifier(Reading(text: text, fills: fills)) }
+}
+
+private struct Reading: ViewModifier {
+  @Environment(\.layoutDirection) private var direction
+  var text: String
+  var fills: Bool
+  func body(content: Content) -> some View {
+    let own: LayoutDirection = text.readsRightToLeft.map { $0 ? .rightToLeft : .leftToRight } ?? direction
+    content.frame(maxWidth: fills && own != direction ? .infinity : nil, alignment: .leading).environment(\.layoutDirection, own)
+  }
+}
+
 /// « +12 −3 », lisible sans les couleurs.
 struct Lines: View {
   var added: Int
@@ -159,9 +188,9 @@ struct Lines: View {
       if added > 0 { Text("+\(added)").foregroundStyle(Ink.ok) }
       if removed > 0 { Text("−\(removed)").foregroundStyle(Ink.danger) }
     }
-    .font(.caption.weight(.semibold)).monospacedDigit()
+    .font(.caption.weight(.semibold)).monospacedDigit().latin()
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel("\(Format.plural(added, "ligne ajoutée", "lignes ajoutées")), \(Format.plural(removed, "ligne retirée", "lignes retirées"))")
+    .accessibilityLabel(Format.joined([Format.plural(added, "ligne ajoutée", "lignes ajoutées"), Format.plural(removed, "ligne retirée", "lignes retirées")]))
   }
 }
 
@@ -188,6 +217,7 @@ struct DiffView: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { room = $0 }
       }
     }
+    .latin()
     .padding(.vertical, 6)
     .background(Ink.sunken, in: .rect(cornerRadius: 14))
     .clipShape(.rect(cornerRadius: 14))
@@ -241,7 +271,7 @@ struct FileChangeRow: View {
           }
           Spacer(minLength: 8)
           Lines(added: file.added, removed: file.removed)
-          Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary).rotationEffect(.degrees(isOpen ? 90 : 0))
+          Caret(isOpen: isOpen)
         }
         .contentShape(.rect)
       }

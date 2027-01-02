@@ -283,7 +283,7 @@ private struct PushView: View {
 
   private var sealTrail: String {
     guard let trail = Vault.shared.string(forKey: Vault.sealTrailKey) else { return tr("Aucune pour l’instant") }
-    return "\(trail), \(Format.when(ms: Vault.shared.integer(forKey: Vault.sealTrailAtKey) * 1000))"
+    return Format.joined([trail, Format.when(ms: Vault.shared.integer(forKey: Vault.sealTrailAtKey) * 1000)])
   }
 
   var body: some View {
@@ -379,7 +379,7 @@ private struct LicensesView: View {
   var body: some View {
     ScrollView {
       Text((Bundle.main.url(forResource: "Licenses", withExtension: "txt").flatMap { try? String(contentsOf: $0, encoding: .utf8) }) ?? tr("indisponible"))
-        .font(.footnote.monospaced()).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding(20)
+        .font(.footnote.monospaced()).latin().textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding(20)
     }
     .background(Ink.page).navigationTitle(tr("Licences")).toolbarTitleDisplayMode(.inline)
   }

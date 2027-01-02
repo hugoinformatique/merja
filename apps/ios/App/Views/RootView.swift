@@ -14,7 +14,7 @@ struct RootView: View {
     .sheet(item: $model.sheet) { sheet in
       Group {
         switch sheet {
-        case .newSession(let folder, let draft): NewSessionView(folder: folder, message: draft)
+        case .newSession(let folder, let draft): NewSessionView(folder: folder, message: draft.bare)
         case .settings: SettingsView()
         case .pairing(let link): PairingView(link: link, isFound: false)
         case .found(let link): PairingView(link: link, isFound: true)

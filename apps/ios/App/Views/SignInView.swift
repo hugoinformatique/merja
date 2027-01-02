@@ -85,7 +85,7 @@ private struct SignInView: View {
     } else {
       VStack(alignment: .leading, spacing: 14) {
         Text(request.help).font(.subheadline).foregroundStyle(Ink.soft).fixedSize(horizontal: false, vertical: true)
-        if let code { Text(code).font(.title2.monospaced().weight(.semibold)).textSelection(.enabled).accessibilityLabel(tr("Code \(code)")) }
+        if let code { Text(code).font(.title2.monospaced().weight(.semibold)).latin().textSelection(.enabled).accessibilityLabel(tr("Code \(code)")) }
         if request.door != .needs { actions }
       }
       .frame(maxWidth: .infinity, alignment: .leading)

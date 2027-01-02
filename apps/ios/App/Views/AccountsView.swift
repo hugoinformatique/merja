@@ -82,7 +82,7 @@ struct AccountsView: View {
     HStack(spacing: 10) {
       VStack(alignment: .leading, spacing: 1) {
         Text(folder.label)
-        Text("\(folder.tool.name), \(folder.configDir)").font(.caption).foregroundStyle(Ink.soft)
+        Text(Format.joined([folder.tool.name, folder.configDir])).font(.caption).foregroundStyle(Ink.soft)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .accessibilityElement(children: .combine)
@@ -105,7 +105,7 @@ struct AccountsView: View {
     case .unknown: tr("Connexion inconnue")
     }
     if endsSoon(account), let end = account.loginExpiresAtMs { return tr("La connexion expire \(Format.when(ms: end))") }
-    return ([account.identity, account.plan?.capitalized].compactMap(\.self) + [login]).joined(separator: ", ")
+    return Format.joined([account.identity, account.plan?.capitalized].compactMap(\.self) + [login])
   }
 
   /// Claude Code prévient lui aussi pendant les trois derniers jours.

@@ -29,7 +29,7 @@ private struct CommandRows: View {
   var flow: SetupFlow
 
   var body: some View {
-    Text(command).font(.footnote.monospaced()).textSelection(.enabled)
+    Text(command).font(.footnote.monospaced()).latin().textSelection(.enabled)
     CopyRow(text: command, label: tr("Copier la commande"))
     Button(tr("Ouvrir un terminal")) { flow.path.append(.terminal(command)) }.frame(minHeight: 44)
   }

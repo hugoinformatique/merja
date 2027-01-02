@@ -1,16 +1,18 @@
 import MerjaKit
 import SwiftUI
 
-/// Une demande d'un agent. On glisse vers la droite pour autoriser, vers la gauche pour refuser ; les
-/// boutons font la même chose. Un cran se sent sous le doigt quand le geste devient décidé.
+/// Une demande d'un agent. On glisse vers la droite pour autoriser, vers la gauche pour refuser, et l'inverse en
+/// arabe : toujours du côté du bouton qui fait la même chose. Un cran se sent sous le doigt quand le geste devient décidé.
 struct AskCard: View {
   @Environment(AppModel.self) private var model
   @Environment(ServerStore.self) private var store
   @Environment(\.accessibilityReduceMotion) private var still
   @Environment(\.dynamicTypeSize) private var typeSize
+  @Environment(\.layoutDirection) private var direction
   var ask: Ask
   /// Dans la conversation, le nom de la session est déjà en haut de l'écran.
   var showsSession = true
+  /// Positif du côté de l'accord.
   @State private var shift: CGFloat = 0
   @State private var isPast = false
   @State private var isSending = false
@@ -51,10 +53,12 @@ struct AskCard: View {
     .clipShape(.rect(cornerRadius: 28))
     .compositingGroup()
     .shadow(color: .black.opacity(0.07), radius: 18, y: 8)
-    .offset(x: shift)
-    .rotationEffect(.degrees(still ? 0 : shift / 34), anchor: .bottom)
+    .environment(\.layoutDirection, direction)
+    .offset(x: shift * way)
+    .rotationEffect(.degrees(still ? 0 : shift * way / 34), anchor: .bottom)
+    .latin()
     .opacity(isSending ? 0.55 : 1)
-    .gesture(HorizontalPan(isEnabled: canSwipe && !isSending, changed: moved, ended: dropped))
+    .gesture(HorizontalPan(isEnabled: canSwipe && !isSending, changed: { moved($0 * way) }, ended: { dropped($0 * way, $1) }))
     .sheet(isPresented: $reading) { if case .plan(let body) = content { PlanSheet(text: body.plan) } }
     .accessibilityElement(children: .contain)
     .accessibilityActions {
@@ -65,6 +69,7 @@ struct AskCard: View {
     }
   }
 
+  private var way: CGFloat { direction == .rightToLeft ? -1 : 1 }
   private var canSwipe: Bool { !ask.request.terminal && ask.request.content.choices.approval != nil && ask.request.content.choices.refusal != nil }
 
   /// Rien ne se répond d'ici : le chemin pour y aller.
@@ -185,7 +190,7 @@ private struct Approval: View {
       if let subject = tool.subject {
         HStack(alignment: .top, spacing: 10) {
           Image(systemName: tool.action.symbol).foregroundStyle(Ink.soft).font(.footnote).padding(.top, 2).accessibilityHidden(true)
-          Text(subject).font(.footnote.monospaced()).textSelection(.enabled).lineLimit(isWhole ? nil : 8)
+          Text(subject).font(.footnote.monospaced()).latin().textSelection(.enabled).lineLimit(isWhole ? nil : 8)
           Spacer(minLength: 0)
           if let file = tool.files.first, tool.files.count == 1, !typeSize.isAccessibilitySize { Lines(added: file.added, removed: file.removed) }
         }
@@ -258,7 +263,7 @@ private struct Folder: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
       Text(tr("Travailler dans ce dossier ?")).font(.title3.weight(.semibold))
-      Text(path).font(.footnote.monospaced()).padding(12).frame(maxWidth: .infinity, alignment: .leading).background(Ink.sunken, in: .rect(cornerRadius: 14))
+      Text(path).font(.footnote.monospaced()).latin().padding(12).frame(maxWidth: .infinity, alignment: .leading).background(Ink.sunken, in: .rect(cornerRadius: 14))
       Text(tr("\(tool) pourra y lire et modifier des fichiers. Un dossier peut aussi contenir des réglages qui lancent du code : n’approuvez que ceux que vous connaissez."))
         .font(.footnote).foregroundStyle(Ink.soft)
     }

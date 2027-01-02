@@ -358,7 +358,7 @@ private struct CommitRow: View {
     VStack(alignment: .leading, spacing: 2) {
       Text(entry.commit.subject).font(.body).lineLimit(2)
       HStack(spacing: 6) {
-        Text("\(entry.commit.author), \(Format.ago(ms: entry.commit.committedAtMs))").lineLimit(1)
+        Text(Format.joined([entry.commit.author, Format.ago(ms: entry.commit.committedAtMs)])).lineLimit(1)
         ForEach(entry.refs.filter { !$0.remote }.prefix(2), id: \.name) { Text($0.name).fontWeight(.medium).foregroundStyle(Ink.accent).lineLimit(1) }
       }
       .font(.subheadline).foregroundStyle(Ink.soft)

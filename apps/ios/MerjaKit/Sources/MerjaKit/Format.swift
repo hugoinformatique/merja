@@ -49,7 +49,7 @@ public enum Format {
     calendar.dateComponents([.day], from: calendar.startOfDay(for: start), to: calendar.startOfDay(for: end)).day ?? 0
   }
 
-  /// En français le motif est fixé ; en anglais, les champs voulus sont rangés comme le fait la région.
+  /// En français le motif est fixé ; ailleurs, les champs voulus sont rangés comme le fait la région.
   static func text(_ date: Date, fr: String, en: String, _ zone: TimeZone) -> String {
     let tongue = Tongue.current
     let format = DateFormatter()
@@ -116,14 +116,21 @@ public enum Format {
 
   /// « 1er », « 2 » ; en anglais « 1st », « 2nd ».
   static func ordinal(_ day: Int) -> String {
-    guard Tongue.current == .en else { return day == 1 ? "1er" : "\(day)" }
+    guard Tongue.current == .en else { return day == 1 && Tongue.current == .fr ? "1er" : "\(day)" }
     let end = (11...13).contains(day % 100) ? "th" : [1: "st", 2: "nd", 3: "rd"][day % 10] ?? "th"
     return "\(day)\(end)"
+  }
+
+  /// « Claude Code, Principal » : des mots à la suite, sans « et ».
+  public static func joined(_ parts: some Sequence<String>) -> String {
+    Tongue.current == .ar ? parts.map(\.isolated).joined(separator: "، ") : parts.joined(separator: ", ")
   }
 
   /// « Camille, Noé et Lina ».
   public static func list(_ names: [String]) -> String {
     guard names.count > 1 else { return names.first ?? "" }
+    // En arabe, « et » se colle au dernier mot.
+    if Tongue.current == .ar { return "\(joined(names.dropLast())) و\(names[names.count - 1].isolated)" }
     // L'anglais américain met une virgule avant « and » à partir de trois.
     let head = names.dropLast().joined(separator: ", ") + (Tongue.current == .en && names.count > 2 ? "," : "")
     return tr("\(head) et \(names[names.count - 1])")

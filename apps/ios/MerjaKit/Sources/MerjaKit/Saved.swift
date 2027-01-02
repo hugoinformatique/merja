@@ -21,6 +21,7 @@ public enum Saved {
 
   /// La demande choisie s'ajoute au brouillon, sans l'effacer.
   public static func added(_ draft: String, _ text: String) -> String {
+    let text = text.bare
     var kept = draft
     while kept.last?.isWhitespace == true { kept.removeLast() }
     return kept.isEmpty ? text : "\(kept)\n\n\(text)"
@@ -28,6 +29,7 @@ public enum Saved {
 
   /// Retire ce que `added` avait ajouté, sans toucher au reste. Un brouillon retouché reste tel quel.
   public static func removed(_ draft: String, _ text: String) -> String {
+    let text = text.bare
     if draft == text { return "" }
     let tail = "\n\n\(text)"
     return draft.hasSuffix(tail) ? String(draft.dropLast(tail.count)) : draft

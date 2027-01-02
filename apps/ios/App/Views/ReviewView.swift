@@ -69,7 +69,7 @@ struct ReviewView: View {
   /// On y enregistre un commit : la branche reste lisible à côté du nom.
   private var subtitle: String {
     let name = folder.map { store.worktrees.name(at: $0) } ?? store.worktrees.main(project)?.name
-    return [name, changes?.branch].compactMap(\.self).joined(separator: ", ")
+    return Format.joined([name, changes?.branch].compactMap(\.self))
   }
 
   // MARK: Relire
@@ -120,11 +120,11 @@ struct ReviewView: View {
     HStack(spacing: 8) {
       VStack(alignment: .leading, spacing: 1) {
         Text(Format.name(of: file.path)).font(.subheadline.weight(.medium)).lineLimit(1)
-        Text("\(file.change.word), \(file.path)").font(.caption).foregroundStyle(Ink.soft).lineLimit(1).truncationMode(.middle)
+        Text(Format.joined([file.change.word, file.path])).font(.caption).foregroundStyle(Ink.soft).lineLimit(1).truncationMode(.middle)
       }
       Spacer(minLength: 8)
       Lines(added: file.added, removed: file.removed)
-      Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary).rotationEffect(.degrees(open.contains(file.path) ? 90 : 0))
+      Caret(isOpen: open.contains(file.path))
     }
     .contentShape(.rect)
   }
@@ -133,7 +133,7 @@ struct ReviewView: View {
   private func ask(_ text: String) {
     guard let session else { return }
     let conversation = store.conversation(session)
-    conversation.draft = [conversation.draft.trimmingCharacters(in: .whitespacesAndNewlines), text].filter { !$0.isEmpty }.joined(separator: "\n\n")
+    conversation.draft = [conversation.draft.trimmingCharacters(in: .whitespacesAndNewlines), text.bare].filter { !$0.isEmpty }.joined(separator: "\n\n")
     dismiss()
   }
 
@@ -200,7 +200,7 @@ private struct Refusal: View {
       Text(failure.what).font(.subheadline.weight(.semibold))
       Text(failure.fix).font(.footnote).foregroundStyle(Ink.soft)
       if let detail = failure.detail, failure.code == "commit_refused" {
-        ScrollView { Text(detail).font(.caption.monospaced()).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }
+        ScrollView { Text(detail).font(.caption.monospaced()).latin().textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }
           .frame(maxHeight: 110).fixedSize(horizontal: false, vertical: true)
         if let ask {
           Button(tr("Demander à l’agent")) { ask(tr("Le commit est refusé par les contrôles du projet. Corrige ce qui bloque, sans enregistrer :\n\n\(detail)")) }

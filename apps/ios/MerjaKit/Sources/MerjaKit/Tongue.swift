@@ -2,20 +2,30 @@ import Foundation
 
 /// Langue affichée : celle que le système a retenue pour l'app parmi celles qu'elle propose. iOS permet d'en changer pour Merja seule.
 public enum Tongue: String, Sendable, CaseIterable {
-  case fr, en
+  case fr, en, ar
 
   /// Impose une langue le temps d'un test.
   @TaskLocal public static var forced: Tongue?
 
   public static var current: Tongue { forced ?? system }
 
-  /// Format des dates et des nombres. En anglais, la région de l'appareil : un Britannique n'écrit pas ses dates comme un Américain.
-  public var locale: Locale {
+  /// Région de l'appareil : un Britannique n'écrit pas ses dates comme un Américain, ni un Marocain comme un Égyptien.
+  private var region: String {
     switch self {
-    case .fr: Locale(identifier: "fr_FR")
-    case .en: Locale(identifier: "en_\(Locale.current.region?.identifier ?? "US")")
+    case .fr: "FR"
+    case .en: Locale.current.region?.identifier ?? "US"
+    case .ar: Locale.current.region?.identifier ?? "SA"
     }
   }
+
+  /// Format des dates et des nombres. En arabe, toujours les chiffres 0 à 9 et le calendrier grégorien : ce sont ceux
+  /// des terminaux, des commits et des sites autour.
+  public var locale: Locale { Locale(identifier: "\(rawValue)_\(region)\(self == .ar ? "@calendar=gregorian;numbers=latn" : "")") }
+
+  /// La langue et sa région, comme les nomment les voix du système : « fr-FR ».
+  public var voice: String { "\(rawValue)-\(region)" }
+
+  public var isRightToLeft: Bool { self == .ar }
 
   /// Sous Linux, où ne tournent que les tests, aucune app ne propose de langue.
   #if os(Linux)
@@ -29,6 +39,15 @@ public enum Tongue: String, Sendable, CaseIterable {
     switch self {
     case .fr: abs(count) < 2 ? "one" : "other"
     case .en: abs(count) == 1 ? "one" : "other"
+    case .ar:
+      switch (abs(count), abs(count) % 100) {
+      case (1, _): "one"
+      case (2, _): "two"
+      case (_, 3...10): "few"
+      case (_, 11...99): "many"
+      // Zéro compris : nos phrases écrivent le nombre.
+      default: "other"
+      }
     }
   }
 
@@ -88,6 +107,7 @@ public struct Phrase: ExpressibleByStringInterpolation, Sendable {
 
   /// Remplace « %@ » dans l'ordre, ou « %2$@ » par sa place, quand la langue range les mots autrement.
   static func fill(_ template: String, _ values: [String]) -> String {
+    let values = Tongue.current.isRightToLeft ? values.map(\.isolated) : values
     var (text, next, rest) = ("", 0, Substring(template))
     while let sign = rest.firstIndex(of: "%") {
       text += rest[..<sign]
@@ -106,6 +126,20 @@ public struct Phrase: ExpressibleByStringInterpolation, Sendable {
       }
     }
     return text + rest
+  }
+}
+
+extension String {
+  /// Un nom, un chemin ou une durée au milieu d'une phrase arabe : sans ces deux marques invisibles, ses morceaux et la
+  /// ponctuation autour changeraient de place. Un nombre seul s'en passe.
+  var isolated: String { contains { !$0.isNumber && !".,".contains($0) } ? "\u{2068}\(self)\u{2069}" : self }
+
+  /// Sans ces marques : ce que l'on envoie à un agent n'en porte aucune, un chemin doit s'y lire tel quel.
+  public var bare: String { String(String.UnicodeScalarView(unicodeScalars.filter { $0 != "\u{2068}" && $0 != "\u{2069}" })) }
+
+  /// Le sens de lecture, d'après la première lettre. `nil` sans aucune lettre.
+  public var readsRightToLeft: Bool? {
+    unicodeScalars.first(where: \.properties.isAlphabetic).map { (0x0590...0x08FF).contains($0.value) || (0xFB1D...0xFEFC).contains($0.value) }
   }
 }
 

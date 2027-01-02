@@ -27,7 +27,7 @@ public enum Spoken {
     guard all.count > limit else { return Speech(text: all) }
     var sentences = sentences
     let last = sentences[sentences.count - 1]
-    let question = sentences.count > 1 && last.hasSuffix("?") && last.count <= limit / 2 ? sentences.removeLast() : nil
+    let question = sentences.count > 1 && (last.hasSuffix("?") || last.hasSuffix("؟")) && last.count <= limit / 2 ? sentences.removeLast() : nil
     let room = limit - (question.map { $0.count + 1 } ?? 0)
     var head: [String] = []
     var size = 0
@@ -74,13 +74,13 @@ public enum Spoken {
     var line = plain(text)
     guard line.contains(where: { $0.isLetter || $0.isNumber }) else { return [] }
     // « Voici la commande : » devant un bloc que l'on ne lit pas.
-    while let last = line.last, ":;,".contains(last) || last == " " { line.removeLast() }
-    if let last = line.last, !".!?…".contains(last) { line.append(".") }
+    while let last = line.last, ":;,؛،".contains(last) || last == " " { line.removeLast() }
+    if let last = line.last, !".!?…؟".contains(last) { line.append(".") }
     var out: [String] = []
     var current = ""
     var previous: Character = " "
     for character in line {
-      if character == " ", ".!?…".contains(previous) {
+      if character == " ", ".!?…؟".contains(previous) {
         out.append(current)
         current = ""
       } else {
@@ -107,7 +107,7 @@ public enum Spoken {
     text = text.replacing(/\*\*|__|~~/, with: "")
     text = text.replacing(/\*(\S(?:[^*]*\S)?)\*/) { String($0.1) }
     text = text.replacing(/(^|[\s(«])_(\S(?:[^_]*\S)?)_/) { String($0.1) + String($0.2) }
-    text = text.replacing(/\s*(?:→|->|=>)\s*/, with: ", ")
+    text = text.replacing(/\s*(?:→|->|=>)\s*/, with: Tongue.current == .ar ? "، " : ", ")
     text = String(String.UnicodeScalarView(text.unicodeScalars.filter {
       !$0.properties.isEmojiPresentation && !(0x2600...0x27BF).contains($0.value) && $0.value != 0xFE0F
     }))
@@ -115,7 +115,7 @@ public enum Spoken {
       // La ponctuation qui suit un chemin reste à sa place.
       var path = Substring(word)
       var tail = ""
-      while let last = path.last, ".,;:!?)»".contains(last) { tail.insert(path.removeLast(), at: tail.startIndex) } // fr : ponctuation, guillemet compris
+      while let last = path.last, ".,;:!?)»،؛؟”".contains(last) { tail.insert(path.removeLast(), at: tail.startIndex) } // fr : ponctuation, guillemet compris
       guard path.count(where: { $0 == "/" }) > 1 || (path.count > 24 && path.contains("/")) else { return String(word) }
       return short(String(path)) + tail
     }.joined(separator: " ")
@@ -169,10 +169,26 @@ public enum Spoken {
 
   /// Les mots, sans accents ni ponctuation. « 9 h » et « 9h » se valent.
   static func words(_ text: String) -> [String] {
-    let folded = text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Tongue.current.locale)
+    let folded = letters(text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Tongue.current.locale))
     return String(folded.map { $0.isLetter || $0.isNumber ? $0 : " " })
       .replacing(/(\d) h\b/) { "\($0.1)h" }
       .split(separator: " ").map(String.init)
+  }
+
+  /// En arabe, la même lettre s'écrit de plusieurs façons selon qui transcrit : avec ou sans hamza, « ة » ou « ه »,
+  /// « ى » ou « ي », voyelles marquées ou non.
+  private static func letters(_ text: String) -> String {
+    guard Tongue.current == .ar else { return text }
+    return String(String.UnicodeScalarView(text.decomposedStringWithCanonicalMapping.unicodeScalars.compactMap { letter in
+      switch letter.value {
+      case 0x0610...0x061A, 0x0640, 0x064B...0x065F, 0x0670: nil
+      case 0x0671: "\u{0627}"
+      case 0x0629: "\u{0647}"
+      case 0x0649: "\u{064A}"
+      case 0x0660...0x0669: Unicode.Scalar(letter.value - 0x0660 + 0x30)
+      default: letter
+      }
+    }))
   }
 
   /// Les commandes vocales sont celles de la langue affichée : la phrase entière, jamais un mot pris au milieu.
@@ -180,6 +196,7 @@ public enum Spoken {
     let commands = switch Tongue.current {
     case .fr: ["stop", "stop stop", "arrete", "arrete toi", "stop merja", "arrete merja"] // fr : commandes vocales
     case .en: ["stop", "stop stop", "stop it", "stop merja", "merja stop"]
+    case .ar: ["توقف", "توقف توقف", "قف", "كفى", "اسكت", "ستوب", "توقف ميرجا", "ميرجا توقف"].map { words($0).joined(separator: " ") }
     }
     return commands.contains(words(heard).joined(separator: " "))
   }
@@ -188,6 +205,7 @@ public enum Spoken {
     let commands = switch Tongue.current {
     case .fr: ["suite", "la suite", "lis la suite", "continue", "continuer"] // fr : commandes vocales
     case .en: ["more", "read more", "read the rest", "continue", "go on", "keep going"]
+    case .ar: ["المزيد", "اقرأ المزيد", "اقرأ الباقي", "الباقي", "أكمل", "تابع", "واصل", "استمر"].map { words($0).joined(separator: " ") }
     }
     return commands.contains(words(heard).joined(separator: " "))
   }
@@ -204,7 +222,13 @@ public enum Spoken {
     }
   }
 
-  private static var vocabulary: Vocabulary { Tongue.current == .fr ? french : english }
+  private static var vocabulary: Vocabulary {
+    switch Tongue.current {
+    case .fr: french
+    case .en: english
+    case .ar: arabic
+    }
+  }
 
   /// « non » et « pas » ne sont pas du remplissage.
   private static let french = Vocabulary(
@@ -226,6 +250,20 @@ public enum Spoken {
     ],
     filler: ["the", "number", "answer", "option", "choice", "i", "ll", "take", "pick", "choose", "want", "it", "s", "is", "please", "yes", "thanks"],
     last: ["last"])
+
+  /// Écrit comme `words` le rend : sans hamza, « ه » pour « ة », « ي » pour « ى ». « لا » et « ليس » ne sont pas du remplissage,
+  /// et « الاثنين » est aussi le lundi : il ne compte pas.
+  private static let arabic = Vocabulary(
+    spellings: [
+      ["1", "واحد", "واحده", "اول", "الاول", "الاولي"], ["2", "اثنان", "اثنين", "اثنتان", "اثنتين", "ثاني", "الثاني", "الثانيه"],
+      ["3", "ثلاثه", "ثلاث", "الثالث", "الثالثه"], ["4", "اربعه", "اربع", "الرابع", "الرابعه"], ["5", "خمسه", "خمس", "الخامس", "الخامسه"],
+      ["6", "سته", "ست", "السادس", "السادسه"], ["7", "سبعه", "سبع", "السابع", "السابعه"], ["8", "ثمانيه", "ثمان", "ثماني", "الثامن", "الثامنه"],
+      ["9", "تسعه", "تسع", "التاسع", "التاسعه"],
+    ],
+    filler: [
+      "رقم", "الرقم", "خيار", "الخيار", "اجابه", "الاجابه", "الجواب", "انا", "اختار", "ساختار", "اريد", "اخذ", "ساخذ", "هو", "هي", "من", "فضلك", "لو", "سمحت", "نعم", "شكرا",
+    ],
+    last: ["الاخير", "الاخيره"])
 
   /// En anglais, « one » désigne aussi « celui » : « the first one » est le premier, « the one » et « that one »
   /// ne désignent rien. `nil` : le mot est ambigu.
@@ -272,7 +310,12 @@ public enum Spoken {
     case .other: break
     }
     if question.multiple {
-      let joints = Tongue.current == .fr ? /,|;|\bet\b|\bpuis\b/ : /,|;|\b[Aa]nd\b|\b[Tt]hen\b/
+      let joints = switch Tongue.current {
+      case .fr: /,|;|\bet\b|\bpuis\b/
+      case .en: /,|;|\b[Aa]nd\b|\b[Tt]hen\b/
+      // « و » se colle au mot qui suit.
+      case .ar: /,|;|،|؛|\sثم\s|\sو/
+      }
       let parts = said.split(separator: joints).map { words(String($0)) }.filter { !$0.isEmpty }
       let labels = parts.compactMap { part -> String? in if case .option(let label) = choice(part, question.options) { label } else { nil } }
       if !parts.isEmpty, labels.count == parts.count { return labels }

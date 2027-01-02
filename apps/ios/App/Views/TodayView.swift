@@ -50,7 +50,7 @@ struct TodayView: View {
               } label: {
                 VStack(alignment: .leading, spacing: 2) {
                   Text(passage.name).font(.body.weight(.semibold))
-                  Text("\(Planning.hour(ms: passage.run.atMs)), \(Planning.outcome(passage.run))").font(.subheadline).foregroundStyle(passage.run.tint)
+                  Text(Format.joined([Planning.hour(ms: passage.run.atMs), Planning.outcome(passage.run)])).font(.subheadline).foregroundStyle(passage.run.tint)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
               }

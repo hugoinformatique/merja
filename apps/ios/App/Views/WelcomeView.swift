@@ -48,7 +48,7 @@ struct WelcomeView: View {
               HStack {
                 VStack(alignment: .leading, spacing: 1) {
                   Text(link.name).foregroundStyle(.primary)
-                  Text(link.host).font(.caption.monospaced()).foregroundStyle(Ink.soft)
+                  Text(link.host).font(.caption.monospaced()).latin().foregroundStyle(Ink.soft)
                 }
                 Spacer()
                 Image(systemName: "chevron.forward").font(.caption.weight(.semibold)).foregroundStyle(Ink.soft)

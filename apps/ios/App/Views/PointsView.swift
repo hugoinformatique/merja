@@ -119,7 +119,7 @@ private struct PointView: View {
           if detail.filesTotal > 0 { Note([tr("Les lignes marquées + reviennent dans vos fichiers, les lignes marquées − en sortent."), detail.files.count < detail.filesTotal ? tr("\(detail.files.count) fichiers affichés sur \(detail.filesTotal).") : nil].compactMap(\.self).joined(separator: " ")) }
         }
         if !detail.skipped.isEmpty {
-          Section { ForEach(detail.skipped, id: \.self) { Text($0).font(.footnote.monospaced()).rowCard() } } header: { Note(tr("Trop lourds pour avoir été gardés, ces fichiers restent tels quels")).textCase(nil) }
+          Section { ForEach(detail.skipped, id: \.self) { Text($0).font(.footnote.monospaced()).latin().rowCard() } } header: { Note(tr("Trop lourds pour avoir été gardés, ces fichiers restent tels quels")).textCase(nil) }
         }
         Section {
           if let commits = detail.commitsSince {

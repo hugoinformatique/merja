@@ -68,7 +68,7 @@ nonisolated extension Live {
   /// Sous le nom de la session : ce qu'elle fait, ou où elle est.
   var caption: String {
     guard let line = leading else { return headline }
-    if ask != nil { return [line.toolName, line.folder].compactMap(\.self).joined(separator: ", ") }
+    if ask != nil { return Format.joined([line.toolName, line.folder].compactMap(\.self)) }
     if line.mood == .working { return line.step?.sentence ?? line.folder ?? line.toolName }
     return line.mood == .limited ? tr("Limite du compte atteinte") : line.workedMs.map { tr("Terminé en \(Format.lasting(ms: $0))") } ?? tr("Terminé")
   }

@@ -282,7 +282,7 @@ private struct UserBubble: View {
 
   private var spoken: String {
     let joined = (images > 0 ? [Format.plural(images, "image jointe", "images jointes")] : []) + files.map { $0.extracted ? tr("fichier \($0.name), texte extrait") : tr("fichier \($0.name)") }
-    return ([tr("Vous : \(text)")] + joined).joined(separator: ", ")
+    return Format.joined([tr("Vous : \(text)")] + joined)
   }
 
   var body: some View {
@@ -290,7 +290,7 @@ private struct UserBubble: View {
       if !text.isEmpty {
         // Le menu de sélection d'iOS répond au même appui long que celui de Merja et le remplaçait parfois : plus de
         // « Revenir avant cette demande ». Il ne reste que sur un message en attente, qui n'a pas de menu.
-        Group { if isWaiting { Text(text).textSelection(.enabled) } else { Text(text) } }.padding(.horizontal, 15).padding(.vertical, 10)
+        Group { if isWaiting { Text(text).textSelection(.enabled) } else { Text(text) } }.reading(text, fills: false).padding(.horizontal, 15).padding(.vertical, 10)
           .background(Ink.accent.opacity(0.15), in: .rect(cornerRadii: .init(topLeading: 20, bottomLeading: 20, bottomTrailing: 6, topTrailing: 20)))
           .opacity(isWaiting ? 0.65 : 1)
       }
@@ -322,7 +322,7 @@ private struct NoticeRow: View {
     }
     VStack(alignment: .leading, spacing: 4) {
       Text(title).font(.footnote).foregroundStyle(notice.kind == .error ? Ink.danger : Ink.soft)
-      if let text = notice.text, !text.isEmpty { Text(text).font(.footnote.monospaced()).textSelection(.enabled) }
+      if let text = notice.text, !text.isEmpty { Text(text).font(.footnote.monospaced()).latin().textSelection(.enabled) }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
   }

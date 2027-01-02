@@ -61,7 +61,7 @@ struct SetupAccess: View {
         Section {
           VStack(alignment: .leading, spacing: 4) {
             Text(tr("Empreinte du serveur"))
-            Text(fingerprint).font(.caption.monospaced()).foregroundStyle(Ink.soft).textSelection(.enabled)
+            Text(fingerprint).font(.caption.monospaced()).latin().foregroundStyle(Ink.soft).textSelection(.enabled)
           }
           .accessibilityElement(children: .combine)
         } footer: { Note(tr("À comparer avec celle de votre hébergeur s’il la donne.")) }
@@ -88,7 +88,7 @@ struct SetupAccess: View {
     }
     if !isOpen, usesKey, let key = flow.key {
       Section {
-        Text(key.publicLine).font(.caption.monospaced()).textSelection(.enabled).accessibilityLabel(tr("Clé publique de cet iPhone"))
+        Text(key.publicLine).font(.caption.monospaced()).latin().textSelection(.enabled).accessibilityLabel(tr("Clé publique de cet iPhone"))
         CopyRow(text: key.publicLine, label: tr("Copier la clé"))
       } header: { SectionTitle(tr("Clé de cet iPhone")) } footer: {
         Note(tr("Collez-la dans le panneau de votre hébergeur à la création du serveur. Ou ajoutez-la au fichier ~/.ssh/authorized_keys."))

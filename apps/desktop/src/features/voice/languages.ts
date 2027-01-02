@@ -1,5 +1,5 @@
 import { locale } from "@/lib/language";
-export const LANGUAGES = ["fr", "en", "es", "de", "it", "pt", "nl"];
+export const LANGUAGES = ["fr", "en", "ar", "es", "de", "it", "pt", "nl"];
 
 const names = new Intl.DisplayNames(locale(), { type: "language" });
 

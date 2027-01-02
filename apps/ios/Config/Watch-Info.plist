@@ -4,6 +4,7 @@
 <dict>
 	<key>CFBundleLocalizations</key>
 	<array>
+		<string>ar</string>
 		<string>en</string>
 		<string>fr</string>
 	</array>

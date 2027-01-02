@@ -378,6 +378,7 @@ private struct ReviewSheet: View {
 /// Un geste long pour une décision lourde : le curseur doit aller au bout de sa course.
 struct SlideToConfirm: View {
   @Environment(\.accessibilityReduceMotion) private var still
+  @Environment(\.layoutDirection) private var direction
   var label: String
   /// Le verbe seul : « Fusionner ».
   var action: String
@@ -396,7 +397,9 @@ struct SlideToConfirm: View {
   var body: some View {
     GeometryReader { box in
       let course = max(1, box.size.width - knob - 8)
-      ZStack(alignment: .leading) {
+      // Le curseur part du début de la ligne : de la droite, en arabe.
+      let way: CGFloat = direction == .rightToLeft ? -1 : 1
+      ZStack(alignment: way < 0 ? .trailing : .leading) {
         Capsule().fill(Ink.sunken)
         Capsule().fill(Ink.water.opacity(0.35)).frame(width: knob + 8 + shift)
         Text(phase == .done ? done : label).font(.body.weight(.semibold)).frame(maxWidth: .infinity)
@@ -408,12 +411,12 @@ struct SlideToConfirm: View {
         }
         .frame(width: knob, height: knob)
         .glassEffect(.regular.interactive(), in: .circle)
-        .offset(x: 4 + shift)
+        .offset(x: way * (4 + shift))
         .gesture(
           DragGesture(minimumDistance: 2)
             .onChanged { value in
               guard phase == .waiting else { return }
-              shift = min(course, max(0, value.translation.width))
+              shift = min(course, max(0, value.translation.width * way))
               let past = shift > course * 0.94
               if past != isPast {
                 isPast = past
@@ -422,6 +425,7 @@ struct SlideToConfirm: View {
             }
             .onEnded { _ in if isPast, phase == .waiting { confirm(course) } else if phase == .waiting { back() } })
       }
+      .latin()
     }
     .frame(height: knob + 8)
     .accessibilityElement(children: .ignore)

@@ -225,12 +225,11 @@ private final class Speaker: NSObject, TalkMouth, AVSpeechSynthesizerDelegate {
 
   /// La meilleure voix installée dans la langue affichée : « premium », puis « améliorée », celle de la région d'abord.
   private static let voice: AVSpeechSynthesisVoice? = {
-    let language = Tongue.current.rawValue
-    let home = Tongue.current.locale.identifier.replacingOccurrences(of: "_", with: "-")
+    let (language, home) = (Tongue.current.rawValue, Tongue.current.voice)
     return AVSpeechSynthesisVoice.speechVoices()
       .filter { $0.language.hasPrefix(language) && !$0.voiceTraits.contains(.isNoveltyVoice) && !$0.voiceTraits.contains(.isPersonalVoice) }
       .max { ($0.quality.rawValue, $0.language == home ? 1 : 0) < ($1.quality.rawValue, $1.language == home ? 1 : 0) }
-      ?? AVSpeechSynthesisVoice(language: Tongue.current == .fr ? "fr-FR" : "en-US")
+      ?? AVSpeechSynthesisVoice(language: [.fr: "fr-FR", .ar: "ar-001"][Tongue.current] ?? "en-US")
   }()
 
   override init() {

@@ -70,11 +70,11 @@ public enum ProofWords {
     if let passed = proof.passed { said.append(Format.plural(passed, "réussi", "réussis")) }
     if let failed = proof.failed, failed > 0 { said.append(Format.plural(failed, "échoué", "échoués")) }
     if let skipped = proof.skipped, skipped > 0 { said.append(Format.plural(skipped, "ignoré", "ignorés")) }
-    return said.isEmpty ? nil : said.joined(separator: ", ")
+    return said.isEmpty ? nil : Format.joined(said)
   }
 
   /// La ligne entière, lue d'un trait.
-  public static func spoken(_ items: [Proof]) -> String { tr("Preuve de fin : \(items.map(words).joined(separator: ", "))") }
+  public static func spoken(_ items: [Proof]) -> String { tr("Preuve de fin : \(Format.joined(items.map(words)))") }
 
   /// Il reste quelque chose à demander à l'outil.
   public static func runnable(_ items: [Proof]) -> Bool { items.contains { [.notRun, .stale, .unconfirmed].contains($0.state) } }

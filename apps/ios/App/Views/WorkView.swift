@@ -17,13 +17,13 @@ struct WorkView: View {
             Text(title(summary)).font(.subheadline.weight(.medium)).lineLimit(2).multilineTextAlignment(.leading).contentTransition(.opacity)
             Spacer(minLength: 8)
             if let spent = summary.spentMs, summary.running == nil, spent >= 1000 { Text(Format.lasting(ms: spent)).font(.caption).foregroundStyle(Ink.soft).monospacedDigit() }
-            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary).rotationEffect(.degrees(isOpen ? 90 : 0))
+            Caret(isOpen: isOpen)
           }
           if !summary.tasks.isEmpty, summary.running != nil { TaskBar(done: summary.tasks.count { $0.state == .done }, total: summary.tasks.count) }
           if !isOpen, !summary.files.isEmpty {
             ForEach(summary.files.prefix(3)) { file in
               HStack(spacing: 8) {
-                Text(Format.name(of: file.path)).font(.footnote.monospaced()).lineLimit(1)
+                Text(Format.name(of: file.path)).font(.footnote.monospaced()).latin().lineLimit(1)
                 Lines(added: file.added, removed: file.removed)
               }
             }
@@ -77,7 +77,7 @@ private struct StepRow: View {
               Text(title).font(.subheadline.weight(.medium)).lineLimit(2)
               if case .tool(let tool) = step.content, let state = words(tool.state) { Text(state).font(.caption).foregroundStyle(tint) }
             }
-            if case .tool(let tool) = step.content, let subject = tool.subject { Text(subject).font(.footnote.monospaced()).foregroundStyle(Ink.soft).lineLimit(isOpen ? nil : 1).truncationMode(.middle) }
+            if case .tool(let tool) = step.content, let subject = tool.subject { Text(subject).font(.footnote.monospaced()).latin().foregroundStyle(Ink.soft).lineLimit(isOpen ? nil : 1).truncationMode(.middle) }
           }
           .frame(maxWidth: .infinity, alignment: .leading)
           .frame(minHeight: 26)
@@ -149,11 +149,11 @@ private struct StepRow: View {
       ForEach(Array(tool.answers.enumerated()), id: \.offset) { _, given in
         VStack(alignment: .leading, spacing: 1) {
           Text(given.question).font(.footnote).foregroundStyle(Ink.soft)
-          Text(given.answers.isEmpty ? tr("Sans réponse") : given.answers.joined(separator: ", ")).font(.footnote.weight(.medium))
+          Text(given.answers.isEmpty ? tr("Sans réponse") : Format.joined(given.answers)).font(.footnote.weight(.medium))
         }
       }
       if let output = tool.output, !output.isEmpty {
-        ScrollView(.horizontal, showsIndicators: false) { Text(output).font(.caption.monospaced()).textSelection(.enabled).padding(10) }
+        ScrollView(.horizontal, showsIndicators: false) { Text(output).font(.caption.monospaced()).latin().textSelection(.enabled).padding(10) }
           .frame(maxHeight: 260).background(Ink.sunken, in: .rect(cornerRadius: 12))
         if tool.outputTruncated { Text(tr("Suite visible dans le terminal")).font(.caption).foregroundStyle(Ink.soft) }
       }

@@ -49,7 +49,7 @@ struct ConfigView: View {
   private func row(_ server: McpServer, _ health: McpHealth?) -> some View {
     let place = server.projectPath.map(Format.name(of:)) ?? account(server.accountId, server.tool)
     let way = server.command ?? server.origin
-    return row(server.name, [place, way, server.enabled == false ? tr("désactivé") : nil].compactMap(\.self).joined(separator: ", "), health)
+    return row(server.name, Format.joined([place, way, server.enabled == false ? tr("désactivé") : nil].compactMap(\.self)), health)
   }
 
   private func row(_ name: String, _ detail: String, _ health: McpHealth?) -> some View {
@@ -73,7 +73,7 @@ struct ConfigView: View {
           NavigationLink { InstructionView(file: file) } label: {
             VStack(alignment: .leading, spacing: 2) {
               Text(file.projectPath.map(Format.name(of:)) ?? tr("Pour tous vos projets")).font(.body.weight(.semibold))
-              Text([file.name, file.tool.name, file.modifiedAtMs.map { tr("modifié \(Format.when(ms: $0))") }].compactMap(\.self).joined(separator: ", ")).font(.subheadline).foregroundStyle(Ink.soft)
+              Text(Format.joined([file.name, file.tool.name, file.modifiedAtMs.map { tr("modifié \(Format.when(ms: $0))") }].compactMap(\.self))).font(.subheadline).foregroundStyle(Ink.soft)
             }
             .padding(.vertical, 2)
           }
@@ -114,7 +114,7 @@ struct ConfigView: View {
   private func account(_ id: String?, _ tool: ToolId) -> String {
     let known = store.accounts?.accounts.first { $0.id == id }
     guard let known, (store.accounts?.accounts ?? []).count(where: { $0.tool == tool }) > 1 else { return tool.name }
-    return "\(tool.name), \(known.shownName)"
+    return Format.joined([tool.name, known.shownName])
   }
 
   private func read() async {

@@ -208,10 +208,10 @@ struct SessionRow: View {
   /// Une copie qui porte un nom se reconnaît à lui.
   private var whereabouts: String {
     let name = store.worktrees.name(of: session)
-    let place = [session.place, name].compactMap(\.self).joined(separator: ", ")
+    let place = Format.joined([session.place, name].compactMap(\.self))
     if let lead = session.lead.flatMap(store.session) { return tr("\(place), équipe de \(lead.name)") }
     let located = name != nil || session.projectPath == nil ? place : tr("\(place), copie")
-    return "\(located), \(session.toolAndAccount(store.assistants, store.accounts))"
+    return Format.joined([located, session.toolAndAccount(store.assistants, store.accounts)])
   }
 
   /// En très grands caractères, l'heure passe à la ligne et laisse sa place au nom.

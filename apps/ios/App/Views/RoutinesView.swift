@@ -68,8 +68,8 @@ struct RoutinesView: View {
   private func row(_ routine: Routine) -> some View {
     VStack(alignment: .leading, spacing: 3) {
       Text(routine.name).font(.body.weight(.semibold)).foregroundStyle(routine.enabled ? Color.primary : Ink.soft)
-      Text(Format.opening((routine.summary + [store.worktrees.name(at: routine.cwd) ?? routine.place(store.projects)]).joined(separator: ", "))).font(.subheadline).foregroundStyle(Ink.soft)
-      if let run = routine.runs.first { Text("\(Planning.outcome(run)), \(Planning.moment(ms: run.atMs))").font(.subheadline).foregroundStyle(run.tint) }
+      Text(Format.opening(Format.joined(routine.summary + [store.worktrees.name(at: routine.cwd) ?? routine.place(store.projects)]))).font(.subheadline).foregroundStyle(Ink.soft)
+      if let run = routine.runs.first { Text(Format.joined([Planning.outcome(run), Planning.moment(ms: run.atMs)])).font(.subheadline).foregroundStyle(run.tint) }
     }
     .padding(.vertical, 3)
     .accessibilityElement(children: .combine)
@@ -119,7 +119,7 @@ struct RoutineView: View {
   @ViewBuilder private func content(_ routine: Routine) -> some View {
     Section {
       VStack(alignment: .leading, spacing: 6) {
-        Text(Format.opening((routine.summary + [store.worktrees.name(at: routine.cwd) ?? routine.place(store.projects), routine.kind.toolName] + (routine.copy ? [tr("dans une copie")] : [])).joined(separator: ", ")))
+        Text(Format.opening(Format.joined(routine.summary + [store.worktrees.name(at: routine.cwd) ?? routine.place(store.projects), routine.kind.toolName] + (routine.copy ? [tr("dans une copie")] : []))))
           .font(.subheadline).foregroundStyle(Ink.soft)
       }
       .bare(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))

@@ -14,11 +14,11 @@ struct TerminalScreen: View {
   var body: some View {
     ZStack {
       if let link {
-        TerminalCanvas(link: link, fontSize: fontSize)
+        TerminalCanvas(link: link, fontSize: fontSize).latin()
           .padding(.horizontal, 8).padding(.top, 4)
           .simultaneousGesture(pinch)
           .overlay(alignment: .top) { status(link) }
-          .safeAreaBar(edge: .bottom, spacing: 0) { KeyBar(link: link) }
+          .safeAreaBar(edge: .bottom, spacing: 0) { KeyBar(link: link).latin() }
           .task { await link.run() }
       }
     }

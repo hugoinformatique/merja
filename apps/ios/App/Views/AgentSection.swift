@@ -71,7 +71,7 @@ struct AgentSection: View {
   private func trouble(_ title: String, _ reason: String?) -> some View {
     VStack(alignment: .leading, spacing: 4) {
       Text(title).foregroundStyle(Ink.danger)
-      if let reason { Text(reason).font(.footnote.monospaced()).foregroundStyle(Ink.soft).textSelection(.enabled) }
+      if let reason { Text(reason).font(.footnote.monospaced()).latin().foregroundStyle(Ink.soft).textSelection(.enabled) }
     }
   }
 }

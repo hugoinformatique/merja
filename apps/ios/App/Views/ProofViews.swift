@@ -69,7 +69,7 @@ private struct ProofSheet: View {
       VStack(alignment: .leading, spacing: 3) {
         Text(ProofWords.words(proof)).font(.headline).foregroundStyle(proof.state == .failed ? Ink.danger : .primary)
         if let note = ProofWords.note(proof) { Text(note).font(.subheadline).foregroundStyle(Ink.soft) }
-        if let label = proof.label { Text(label).font(.footnote.monospaced()).textSelection(.enabled) }
+        if let label = proof.label { Text(label).font(.footnote.monospaced()).latin().textSelection(.enabled) }
         if !facts.isEmpty { Text(facts.joined(separator: " · ")).font(.footnote).foregroundStyle(Ink.soft) }
       }
     }

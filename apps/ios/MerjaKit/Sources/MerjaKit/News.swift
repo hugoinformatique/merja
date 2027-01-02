@@ -35,7 +35,7 @@ public struct ReleaseNotes: Decodable, Hashable, Sendable {
     ((try? JSONDecoder().decode([ReleaseNotes].self, from: file)) ?? []).map(\.spoken)
   }
 
-  /// La version dans la langue affichée. Une langue sans notes lit l'anglais.
+  /// La version dans la langue affichée. Une langue sans notes, comme l'arabe, lit l'anglais.
   private var spoken: ReleaseNotes {
     guard Tongue.current != .fr, let en, en.items.count == items.count, Self.isLine(en.title, 100),
       en.items.allSatisfy({ Self.isLine($0.title, 60) && Self.isLine($0.body, 160) })

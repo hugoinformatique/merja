@@ -11,7 +11,7 @@ struct SessionEntity: AppEntity {
   var folder: String
   var mood: String
 
-  var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(name)", subtitle: "\(folder), \(mood)") }
+  var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(name)", subtitle: "\(Format.joined([folder, mood]))") }
 
   init(_ line: LiveLine) { (id, name, folder, mood) = (line.session, line.name, line.folder ?? "", line.mood.words) }
 }

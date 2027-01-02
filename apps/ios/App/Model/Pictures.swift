@@ -32,7 +32,7 @@ struct Joined: Identifiable {
 
   var spoken: String {
     let state = saved == nil ? tr("envoi en cours") : reading
-    return state.map { "\(name), \($0)" } ?? name
+    return state.map { Format.joined([name, $0]) } ?? name
   }
 }
 

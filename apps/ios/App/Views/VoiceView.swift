@@ -37,7 +37,7 @@ struct VoiceView: View {
   /// L'accord de cet iPhone pour le service enregistré.
   @State private var isAllowed = false
 
-  private static let languages = ["fr", "en", "es", "de", "it", "pt", "nl"]
+  private static let languages = ["fr", "en", "ar", "es", "de", "it", "pt", "nl"]
   private var isKept: Bool { status?.voice?.service == service && status?.voice?.hasKey == true }
   private var isReady: Bool {
     switch service {

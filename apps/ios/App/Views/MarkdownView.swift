@@ -43,8 +43,8 @@ struct MarkdownView: View {
     var body: some View {
       switch block {
       case .heading(let level, let text):
-        Text(inline(text, code: code)).font(level == 1 ? .title3.weight(.semibold) : .headline).padding(.top, 4).accessibilityAddTraits(.isHeader)
-      case .paragraph(let text): Text(inline(text, code: code)).textSelection(.enabled)
+        Text(inline(text, code: code)).font(level == 1 ? .title3.weight(.semibold) : .headline).padding(.top, 4).reading(text).accessibilityAddTraits(.isHeader)
+      case .paragraph(let text): Text(inline(text, code: code)).textSelection(.enabled).reading(text)
       case .list(let items):
         VStack(alignment: .leading, spacing: 5) {
           ForEach(Array(items.enumerated()), id: \.offset) { _, item in
@@ -55,6 +55,7 @@ struct MarkdownView: View {
             .padding(.leading, CGFloat(item.depth) * 18)
           }
         }
+        .reading(items.first?.text ?? "")
       case .code(let language, let text): CodeBlock(language: language, text: text)
       case .quote(let inner):
         AnyView(Blocks(blocks: inner, code: code)).foregroundStyle(Ink.soft).padding(.leading, 12)
@@ -87,7 +88,7 @@ private struct CodeBlock: View {
       }
       .padding(.leading, 12)
       ScrollView(.horizontal, showsIndicators: false) {
-        Text(text).font(.footnote.monospaced()).textSelection(.enabled).padding(.horizontal, 12).padding(.bottom, 12)
+        Text(text).font(.footnote.monospaced()).latin().textSelection(.enabled).padding(.horizontal, 12).padding(.bottom, 12)
       }
     }
     .background(Ink.sunken, in: .rect(cornerRadius: 14))

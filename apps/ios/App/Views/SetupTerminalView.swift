@@ -15,9 +15,9 @@ struct SetupTerminal: View {
       // Aux très grandes tailles de texte, l'aide défile au lieu de chasser le terminal.
       if typeSize.isAccessibilitySize { ScrollView { help }.frame(height: 240) } else { help }
       if let link {
-        TerminalCanvas(link: link, fontSize: fontSize)
+        TerminalCanvas(link: link, fontSize: fontSize).latin()
           .padding(.horizontal, 8).padding(.top, 4)
-          .safeAreaBar(edge: .bottom, spacing: 0) { KeyBar(link: link) }
+          .safeAreaBar(edge: .bottom, spacing: 0) { KeyBar(link: link).latin() }
           .background(SwiftUI.Color(uiColor: Ink.terminalBack))
       } else {
         Spacer()

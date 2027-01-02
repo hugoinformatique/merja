@@ -46,7 +46,7 @@ extension Session {
     guard visitor != nil, let accounts, let account = accounts.account(of: self),
       accounts.accounts.filter({ $0.tool == account.tool }).count > 1
     else { return toolLabel(assistants) }
-    return "\(toolLabel(assistants)), \(account.shownName)"
+    return Format.joined([toolLabel(assistants), account.shownName])
   }
 }
 
